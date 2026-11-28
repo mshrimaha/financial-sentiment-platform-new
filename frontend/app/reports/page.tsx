@@ -1,11 +1,13 @@
 "use client";
-import { useCallback, useEffect, useState } from "react";
+import { useState } from "react";
 import { Download, FileSpreadsheet, FileText, Loader2, PieChart, RefreshCw } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
-import { Badge, Card, EmptyState, ErrorState, Notice, SectionTitle, Spinner } from "@/components/ui";
+import { Badge, Card, EmptyState, ErrorState, SectionTitle, Skeleton } from "@/components/ui";
+import { FadeIn } from "@/components/Motion";
 import { useToast } from "@/components/Toast";
 import { RequireAuth } from "@/lib/auth";
-import { apiDownload, apiGet, fmtDate, sentimentColor } from "@/lib/api";
+import { apiDownload, fmtDate } from "@/lib/api";
+import { invalidateCache, useCachedQuery } from "@/lib/cache";
 
 type Report = { id: string; title: string; report_type: string; summary: string; created_at: string };
 type EvalData = { results: any[]; dataset_info: Record<string, any> };
@@ -13,39 +15,28 @@ type Analysis = { id: string; modality: string; sentiment: string | null; create
 
 export default function ReportsPage() {
   const { notify } = useToast();
-  const [reports, setReports] = useState<Report[]>([]);
-  const [analyses, setAnalyses] = useState<Analysis[]>([]);
-  const [evalData, setEvalData] = useState<EvalData | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-
   const [reportType, setReportType] = useState<"summary" | "models" | "ticker" | "multimodal">("summary");
   const [tickerFilter, setTickerFilter] = useState("");
   const [busy, setBusy] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
 
-  const load = useCallback(async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      const [r, a, e] = await Promise.all([
-        apiGet<Report[]>("/api/reports"),
-        apiGet<Analysis[]>("/api/analyses"),
-        apiGet<EvalData>("/api/models/results"),
-      ]);
-      setReports(r);
-      setAnalyses(a);
-      setEvalData(e);
-    } catch (e: any) {
-      setError(e?.message || "Could not load reports.");
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+  const {
+    data: reportsData,
+    loading: repLoading,
+    validating,
+    error: repError,
+    reload: reloadReports,
+  } = useCachedQuery<Report[]>("/api/reports", { staleMs: 15_000 });
 
-  useEffect(() => {
-    load();
-  }, [load]);
+  const { data: analysesData, loading: anLoading } = useCachedQuery<Analysis[]>("/api/analyses", { staleMs: 15_000 });
+  const { data: evalData, loading: evalLoading } = useCachedQuery<EvalData>("/api/models/results", {
+    userScoped: false,
+    staleMs: 5 * 60 * 1000,
+  });
+
+  const loading = repLoading || anLoading || evalLoading;
+  const reports = reportsData || [];
+  const analyses = analysesData || [];
 
   async function genPdf() {
     if (reportType === "ticker" && !tickerFilter.trim()) {
@@ -61,8 +52,9 @@ export default function ReportsPage() {
         "POST",
         { report_type: reportType, ticker: reportType === "ticker" ? tickerFilter.trim().toUpperCase() : null }
       );
+      invalidateCache(["/api/reports"]);
       notify("PDF report generated and downloaded.", "success");
-      await load();
+      reloadReports();
     } catch (e: any) {
       setActionError(e?.message || "PDF generation failed.");
     } finally {
@@ -95,17 +87,23 @@ export default function ReportsPage() {
     <RequireAuth>
       <AppShell title="Reports & Exports" subtitle="Generate formatted PDF research reports and export UTF-8 CSV analysis logs">
         {loading ? (
-          <Spinner label="Loading report workspace…" />
-        ) : error ? (
-          <ErrorState message={error} onRetry={load} />
-        ) : (
-          <div className="animate-fade-in space-y-6">
+          <div className="space-y-5">
             <div className="grid gap-4 lg:grid-cols-2">
+              <Skeleton className="h-56 w-full" />
+              <Skeleton className="h-56 w-full" />
+            </div>
+            <Skeleton className="h-52 w-full" />
+          </div>
+        ) : repError ? (
+          <ErrorState message={repError} onRetry={reloadReports} />
+        ) : (
+          <FadeIn className="space-y-6">
+            <div className="grid gap-5 lg:grid-cols-2">
               {/* PDF Generator */}
               <Card className="flex flex-col justify-between">
                 <div>
                   <div className="flex items-center gap-2.5">
-                    <FileText size={18} className="text-bear" />
+                    <FileText size={17} className="text-bear" />
                     <h2 className="text-sm font-semibold text-white">Generate PDF Report</h2>
                   </div>
                   <p className="mt-1.5 text-xs leading-relaxed text-slate-400">
@@ -159,23 +157,23 @@ export default function ReportsPage() {
               <Card className="flex flex-col justify-between">
                 <div>
                   <div className="flex items-center gap-2.5">
-                    <FileSpreadsheet size={18} className="text-bull" />
+                    <FileSpreadsheet size={17} className="text-bull" />
                     <h2 className="text-sm font-semibold text-white">Export Analysis Records (CSV)</h2>
                   </div>
                   <p className="mt-1.5 text-xs leading-relaxed text-slate-400">
-                    Downloads a UTF-8 CSV containing every persisted analysis in your workspace: ID, modality,
-                    classifier used, platform, input text, extracted text, sentiment, confidence, engagement, tickers, and timestamp.
+                    Downloads a UTF-8 CSV containing every persisted analysis in your workspace with sentiment,
+                    confidence, engagement, tickers, and timestamp.
                   </p>
                   <div className="mt-4 grid grid-cols-3 gap-2 text-xs">
-                    <div className="rounded border border-slate-400/15 bg-navy-900 p-2.5">
+                    <div className="rounded-lg border border-white/[0.08] bg-navy-900 p-2.5">
                       <p className="text-[10px] uppercase text-slate-500">Total rows</p>
                       <p className="tabular font-mono text-sm font-semibold text-white">{analyses.length}</p>
                     </div>
-                    <div className="rounded border border-slate-400/15 bg-navy-900 p-2.5">
+                    <div className="rounded-lg border border-white/[0.08] bg-navy-900 p-2.5">
                       <p className="text-[10px] uppercase text-slate-500">Bullish</p>
                       <p className="tabular font-mono text-sm font-semibold text-bull">{bySentiment["positive"] || 0}</p>
                     </div>
-                    <div className="rounded border border-slate-400/15 bg-navy-900 p-2.5">
+                    <div className="rounded-lg border border-white/[0.08] bg-navy-900 p-2.5">
                       <p className="text-[10px] uppercase text-slate-500">Bearish</p>
                       <p className="tabular font-mono text-sm font-semibold text-bear">{bySentiment["negative"] || 0}</p>
                     </div>
@@ -204,7 +202,7 @@ export default function ReportsPage() {
               <div className="-mx-5 overflow-x-auto">
                 <table className="w-full min-w-[540px]">
                   <thead>
-                    <tr className="border-y border-slate-400/15 bg-navy-900/70">
+                    <tr className="border-y border-white/[0.08] bg-navy-900/70">
                       <th className="th">Classifier</th>
                       <th className="th">Twitter Acc</th>
                       <th className="th">Twitter Macro-F1</th>
@@ -212,7 +210,7 @@ export default function ReportsPage() {
                       <th className="th">PhraseBank Macro-F1</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-400/10">
+                  <tbody className="divide-y divide-white/[0.05]">
                     {twitterRows.map((t) => {
                       const p = pbRows.find((r) => r.model === t.model);
                       return (
@@ -236,8 +234,8 @@ export default function ReportsPage() {
                 title="Generated report history"
                 subtitle="Downloadable PDF snapshots stored for your account"
                 action={
-                  <button type="button" onClick={load} className="btn-ghost !py-1.5 text-xs">
-                    <RefreshCw size={12} /> Refresh
+                  <button type="button" onClick={reloadReports} className="btn-ghost !py-1.5 text-xs">
+                    <RefreshCw size={12} className={validating ? "animate-spin" : ""} /> Refresh
                   </button>
                 }
               />
@@ -248,7 +246,7 @@ export default function ReportsPage() {
                   icon={<PieChart className="h-6 w-6" />}
                 />
               ) : (
-                <div className="divide-y divide-slate-400/10">
+                <div className="divide-y divide-white/[0.06]">
                   {reports.map((r) => (
                     <div key={r.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
                       <div className="flex items-center gap-3">
@@ -278,11 +276,7 @@ export default function ReportsPage() {
                 </div>
               )}
             </Card>
-
-            <Notice>
-              Every exported report is generated dynamically from your database records and verified model evaluation JSON.
-            </Notice>
-          </div>
+          </FadeIn>
         )}
       </AppShell>
     </RequireAuth>

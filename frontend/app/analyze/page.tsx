@@ -7,6 +7,7 @@ import {
   AlertTriangle,
   ArrowUpRight,
   CheckCircle2,
+  ChevronDown,
   Image as ImageIcon,
   Info,
   Layers,
@@ -19,17 +20,18 @@ import {
   X,
 } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
-import { Badge, Card, ErrorState, Notice, ProgressBar, SectionTitle } from "@/components/ui";
+import { Badge, Card, ErrorState, ProgressBar, SectionTitle } from "@/components/ui";
 import { EASE_OUT, FadeIn } from "@/components/Motion";
 import { useToast } from "@/components/Toast";
 import { RequireAuth } from "@/lib/auth";
-import { apiGet, apiPost, apiUploadWithProgress, fmtFullDate, sentimentColor } from "@/lib/api";
+import { apiPost, apiUploadWithProgress, fmtFullDate, sentimentColor } from "@/lib/api";
+import { invalidateCache, useCachedQuery } from "@/lib/cache";
 
 type Tab = "text" | "image" | "audio" | "video";
 
 const TABS: { id: Tab; label: string; icon: any }[] = [
   { id: "text", label: "Text & Reactions", icon: Type },
-  { id: "image", label: "Image / Sticker / GIF", icon: ImageIcon },
+  { id: "image", label: "Image / OCR", icon: ImageIcon },
   { id: "audio", label: "Audio / Voice", icon: Mic },
   { id: "video", label: "Video / Reel", icon: Video },
 ];
@@ -58,12 +60,12 @@ function AnalyzeInner() {
   const [ticker, setTicker] = useState("");
   const [platform, setPlatform] = useState("");
   const [modelName, setModelName] = useState("");
-  const [availableModels, setAvailableModels] = useState<string[]>([]);
   const [reactions, setReactions] = useState<Record<string, number>>({});
+  const [showAdvanced, setShowAdvanced] = useState(false);
+
   const [file, setFile] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [manualTranscript, setManualTranscript] = useState("");
-  const [health, setHealth] = useState<{ ocr_available?: boolean; whisper_available?: boolean; ffmpeg_available?: boolean } | null>(null);
 
   const [busy, setBusy] = useState(false);
   const [uploadPct, setUploadPct] = useState(0);
@@ -72,15 +74,22 @@ function AnalyzeInner() {
   const [result, setResult] = useState<any>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
+  const { data: modelInfo } = useCachedQuery<{ available_models?: string[]; best_model?: string }>("/api/models/info", {
+    userScoped: false,
+    staleMs: 5 * 60 * 1000,
+  });
+
+  const { data: health } = useCachedQuery<{ ocr_available?: boolean; whisper_available?: boolean; ffmpeg_available?: boolean }>(
+    "/api/health",
+    { userScoped: false, staleMs: 60 * 1000 }
+  );
+
+  const availableModels = modelInfo?.available_models || [];
   useEffect(() => {
-    apiGet<{ available_models?: string[]; best_model?: string }>("/api/models/info")
-      .then((info) => {
-        if (info.available_models?.length) setAvailableModels(info.available_models);
-        if (info.best_model) setModelName(info.best_model);
-      })
-      .catch(() => {});
-    apiGet<any>("/api/health").then(setHealth).catch(() => {});
-  }, []);
+    if (!modelName && modelInfo?.best_model) {
+      setModelName(modelInfo.best_model);
+    }
+  }, [modelInfo, modelName]);
 
   useEffect(() => {
     if (!file) {
@@ -92,7 +101,14 @@ function AnalyzeInner() {
     return () => URL.revokeObjectURL(url);
   }, [file]);
 
-  const accept = tab === "image" ? ".jpg,.jpeg,.png,.gif,.bmp,.webp" : tab === "audio" ? ".wav,.mp3,.m4a,.ogg,.flac" : tab === "video" ? ".mp4,.mov,.avi,.mkv,.webm" : "";
+  const accept =
+    tab === "image"
+      ? ".jpg,.jpeg,.png,.gif,.bmp,.webp"
+      : tab === "audio"
+      ? ".wav,.mp3,.m4a,.ogg,.flac"
+      : tab === "video"
+      ? ".mp4,.mov,.avi,.mkv,.webm"
+      : "";
 
   function clearFile() {
     setFile(null);
@@ -139,7 +155,7 @@ function AnalyzeInner() {
         if (text.trim().length < 3) {
           throw new Error("Please enter at least 3 characters of financial text.");
         }
-        setStage("Preprocessing text, extracting tickers, running TF-IDF classifier…");
+        setStage("Preprocessing text, extracting tickers, scoring with TF-IDF classifier…");
         const cleanedReactions = Object.fromEntries(Object.entries(reactions).filter(([, v]) => v > 0));
         const r = await apiPost("/api/analyze/text", {
           text,
@@ -149,6 +165,7 @@ function AnalyzeInner() {
           model_name: modelName || null,
         });
         setResult({ kind: "text", data: r });
+        invalidateCache(["/api/dashboard/stats", "/api/analyses", "/api/stocks"]);
         notify("Text analysis saved to history.", "success");
       } else {
         if (!file) throw new Error(`Please select a ${tab} file to analyze.`);
@@ -164,6 +181,7 @@ function AnalyzeInner() {
         }
         const r = await apiUploadWithProgress(`/api/analyze/${tab}`, form, (pct) => setUploadPct(pct));
         setResult({ kind: tab, data: r });
+        invalidateCache(["/api/dashboard/stats", "/api/analyses", "/api/stocks"]);
         notify(`${tab[0].toUpperCase() + tab.slice(1)} analysis completed.`, "success");
       }
     } catch (e: any) {
@@ -178,15 +196,16 @@ function AnalyzeInner() {
   const overallSentiment = fusion?.overall_sentiment ?? result?.data?.sentiment?.sentiment ?? null;
   const perModality: { modality: string; sentiment: string; confidence: number | null }[] =
     result?.data?.modality_results ?? [];
+  const activeReactionCount = Object.values(reactions).reduce((acc, v) => acc + (v || 0), 0);
 
   return (
     <AppShell
       title="Multimodal Analyzer"
-      subtitle="Run text, image/OCR, audio, and video sentiment analysis with confidence-aware fusion"
+      subtitle="Analyze text, chart images, audio, and video clips with confidence-aware fusion"
     >
-      <FadeIn className="grid gap-8 lg:grid-cols-[1.05fr_1fr]">
-        {/* Input Workspace */}
-        <div className="space-y-5">
+      <FadeIn className="grid gap-8 lg:grid-cols-[1.02fr_1fr]">
+        {/* Input Composer */}
+        <div className="space-y-4">
           <div role="tablist" aria-label="Content modality" className="grid grid-cols-2 gap-1 rounded-xl border border-white/[0.1] bg-navy-900 p-1 sm:grid-cols-4">
             {TABS.map(({ id, label, icon: Icon }) => {
               const active = tab === id;
@@ -201,16 +220,9 @@ function AnalyzeInner() {
                     resetAll();
                   }}
                   className={`relative z-10 flex items-center justify-center gap-1.5 rounded-lg px-2 py-2 text-xs font-medium transition-colors ${
-                    active ? "text-white" : "text-slate-400 hover:text-white"
+                    active ? "bg-accent text-white" : "text-slate-400 hover:text-white"
                   }`}
                 >
-                  {active && (
-                    <motion.span
-                      layoutId="analyzer-tab-pill"
-                      className="absolute inset-0 -z-10 rounded-lg bg-accent shadow-sm"
-                      transition={{ type: "spring", stiffness: 380, damping: 32 }}
-                    />
-                  )}
                   <Icon size={14} />
                   <span className="truncate">{label.split(" / ")[0]}</span>
                 </button>
@@ -221,7 +233,7 @@ function AnalyzeInner() {
           <Card>
             <SectionTitle
               title={TABS.find((t) => t.id === tab)?.label || "Input"}
-              subtitle={tab === "text" ? "Enter financial post, headline, or social commentary" : `Upload validated ${tab} file (max 50 MB)`}
+              subtitle={tab === "text" ? "Enter financial post, headline, or social commentary" : `Upload ${tab} file (max 50 MB)`}
               action={
                 tab === "text" && (
                   <div className="flex flex-wrap gap-1.5">
@@ -234,7 +246,7 @@ function AnalyzeInner() {
                           setTicker(s.ticker);
                           setError(null);
                         }}
-                        className="rounded-md border border-white/[0.1] bg-navy-900 px-2.5 py-1 text-[11px] text-slate-300 hover:border-accent/50 hover:text-white"
+                        className="rounded-md border border-white/[0.1] bg-navy-900 px-2.5 py-1 text-[11px] text-slate-300 transition-colors hover:border-accent/50 hover:text-white"
                       >
                         {s.label}
                       </button>
@@ -259,53 +271,8 @@ function AnalyzeInner() {
                     onChange={(e) => setText(e.target.value)}
                   />
                   <div className="mt-1.5 flex items-center justify-between text-[11px] text-slate-500">
-                    <span className="tabular font-mono">{text.length} characters</span>
-                    <span>Cashtags like $AAPL or $NVDA are extracted automatically</span>
-                  </div>
-                </div>
-
-                {availableModels.length > 0 && (
-                  <div>
-                    <label className="label" htmlFor="model-select">
-                      Classifier
-                    </label>
-                    <select
-                      id="model-select"
-                      className="input"
-                      value={modelName}
-                      onChange={(e) => setModelName(e.target.value)}
-                    >
-                      {availableModels.map((m) => (
-                        <option key={m} value={m}>
-                          {m}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                )}
-
-                <div>
-                  <p className="label">
-                    Optional reactions{" "}
-                    <span className="normal-case text-slate-500">(tracked as engagement &amp; emotion — never sentiment)</span>
-                  </p>
-                  <div className="grid grid-cols-3 gap-2">
-                    {REACTIONS.map((r) => (
-                      <div key={r} className="flex items-center justify-between gap-1.5 rounded-lg border border-white/[0.08] bg-navy-900 px-2.5 py-1.5">
-                        <label htmlFor={`rx-${r}`} className="truncate text-[11px] capitalize text-slate-400">
-                          {r.replace("_", " ")}
-                        </label>
-                        <input
-                          id={`rx-${r}`}
-                          type="number"
-                          min={0}
-                          value={reactions[r] ?? ""}
-                          onChange={(e) => setReactions({ ...reactions, [r]: Math.max(0, parseInt(e.target.value || "0", 10) || 0) })}
-                          className="tabular w-12 rounded border border-white/[0.1] bg-canvas px-1.5 py-0.5 text-right font-mono text-[11px] text-slate-200 outline-none focus:border-accent"
-                          placeholder="0"
-                        />
-                      </div>
-                    ))}
+                    <span className="tabular font-mono">{text.length} chars</span>
+                    <span>Cashtags like $AAPL are extracted automatically</span>
                   </div>
                 </div>
               </div>
@@ -318,11 +285,11 @@ function AnalyzeInner() {
                   }}
                   role="button"
                   tabIndex={0}
-                  className="flex cursor-pointer flex-col items-center gap-2 rounded-xl border border-dashed border-white/[0.15] bg-navy-900/60 px-4 py-8 text-center transition-colors hover:border-accent/50 hover:bg-white/[0.03]"
+                  className="flex cursor-pointer flex-col items-center gap-2 rounded-xl border border-dashed border-white/[0.15] bg-navy-900/60 px-4 py-8 text-center transition-colors hover:border-accent/50 hover:bg-white/[0.02]"
                 >
-                  <Upload size={20} className="text-cyan-light" />
+                  <Upload size={19} className="text-accent-light" />
                   <p className="text-sm font-medium text-slate-200">
-                    {file ? file.name : `Select a ${tab} file to analyze`}
+                    {file ? file.name : `Select a ${tab} file`}
                   </p>
                   <p className="text-[11px] text-slate-500">
                     Allowed: {ALLOWED_EXT[tab].join(", ")} · Max 50 MB
@@ -356,9 +323,7 @@ function AnalyzeInner() {
                     {previewUrl && tab === "image" && (
                       <img src={previewUrl} alt="Selected upload preview" className="mt-2.5 max-h-48 w-full rounded bg-canvas object-contain" />
                     )}
-                    {previewUrl && tab === "audio" && (
-                      <audio controls src={previewUrl} className="mt-2.5 w-full" />
-                    )}
+                    {previewUrl && tab === "audio" && <audio controls src={previewUrl} className="mt-2.5 w-full" />}
                     {previewUrl && tab === "video" && (
                       <video controls src={previewUrl} className="mt-2.5 max-h-48 w-full rounded bg-canvas" />
                     )}
@@ -414,6 +379,73 @@ function AnalyzeInner() {
               </div>
             </div>
 
+            {tab === "text" && (
+              <div className="mt-4 border-t border-white/[0.07] pt-3">
+                <button
+                  type="button"
+                  onClick={() => setShowAdvanced((v) => !v)}
+                  className="flex w-full items-center justify-between text-xs font-medium text-slate-300 hover:text-white"
+                >
+                  <span>
+                    Optional: Classifier &amp; reaction counts
+                    {activeReactionCount > 0 ? ` (${activeReactionCount} reactions)` : ""}
+                  </span>
+                  <ChevronDown size={15} className={`transition-transform duration-150 ${showAdvanced ? "rotate-180" : ""}`} />
+                </button>
+
+                {showAdvanced && (
+                  <div className="mt-3 space-y-4">
+                    {availableModels.length > 0 && (
+                      <div>
+                        <label className="label" htmlFor="model-select">
+                          Classifier
+                        </label>
+                        <select
+                          id="model-select"
+                          className="input"
+                          value={modelName}
+                          onChange={(e) => setModelName(e.target.value)}
+                        >
+                          {availableModels.map((m) => (
+                            <option key={m} value={m}>
+                              {m}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                    )}
+
+                    <div>
+                      <p className="label">
+                        Reaction counters{" "}
+                        <span className="normal-case text-slate-500">(engagement &amp; emotion axis only)</span>
+                      </p>
+                      <div className="grid grid-cols-3 gap-2">
+                        {REACTIONS.map((r) => (
+                          <div key={r} className="flex items-center justify-between gap-1.5 rounded-lg border border-white/[0.08] bg-navy-900 px-2.5 py-1.5">
+                            <label htmlFor={`rx-${r}`} className="truncate text-[11px] capitalize text-slate-400">
+                              {r.replace("_", " ")}
+                            </label>
+                            <input
+                              id={`rx-${r}`}
+                              type="number"
+                              min={0}
+                              value={reactions[r] ?? ""}
+                              onChange={(e) =>
+                                setReactions({ ...reactions, [r]: Math.max(0, parseInt(e.target.value || "0", 10) || 0) })
+                              }
+                              className="tabular w-12 rounded border border-white/[0.1] bg-canvas px-1.5 py-0.5 text-right font-mono text-[11px] text-slate-200 outline-none focus:border-accent"
+                              placeholder="0"
+                            />
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
+
             <div className="mt-5 flex items-center gap-2">
               <button type="button" onClick={run} disabled={busy} className="btn-primary flex-1 py-2.5">
                 {busy ? (
@@ -447,17 +479,17 @@ function AnalyzeInner() {
 
             {busy && tab !== "text" && uploadPct > 0 && (
               <div className="mt-3">
-                <ProgressBar value={uploadPct} color="#22d3ee" />
+                <ProgressBar value={uploadPct} color="#3B82F6" />
               </div>
             )}
             {busy && stage && <p className="mt-2 text-center text-[11px] text-slate-400">{stage}</p>}
           </Card>
 
-          <Notice>
-            <strong>Live runtime status:</strong> RapidOCR is {health?.ocr_available ? "active" : "unavailable"} ·
-            ffmpeg is {health?.ffmpeg_available ? "active" : "unavailable"} ·
-            Whisper is {health?.whisper_available ? "active" : "manual transcript fallback"}.
-          </Notice>
+          <p className="text-[11px] text-slate-500">
+            Processors: OCR {health?.ocr_available ? "active" : "unavailable"} · ffmpeg{" "}
+            {health?.ffmpeg_available ? "active" : "unavailable"} · Whisper{" "}
+            {health?.whisper_available ? "active" : "manual transcript fallback"}
+          </p>
         </div>
 
         {/* Report Output Panel */}
@@ -465,14 +497,14 @@ function AnalyzeInner() {
           {error && <ErrorState message={error} onRetry={run} />}
 
           {!result && !error && (
-            <div className="flex min-h-[460px] flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-white/[0.1] bg-white/[0.01] p-8 text-center">
-              <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-white/[0.1] bg-white/[0.03] text-cyan-light">
-                <Layers size={20} />
+            <div className="flex min-h-[420px] flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-white/[0.1] bg-white/[0.01] p-8 text-center">
+              <div className="flex h-10 w-10 items-center justify-center rounded-lg border border-white/[0.1] bg-surface text-slate-400">
+                <Layers size={18} />
               </div>
               <p className="text-sm font-semibold text-white">Analysis output appears here</p>
               <p className="max-w-sm text-xs leading-relaxed text-slate-400">
                 Submit text or media to view predicted sentiment, confidence, class probabilities, matched TF-IDF terms,
-                tickers, and fusion breakdown.
+                and fusion breakdown.
               </p>
             </div>
           )}
@@ -481,13 +513,13 @@ function AnalyzeInner() {
             {result && (
               <motion.div
                 key={result.data.id || "result"}
-                initial={{ opacity: 0, y: 10 }}
+                initial={{ opacity: 0, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.28, ease: EASE_OUT }}
-                className="space-y-6"
+                transition={{ duration: 0.22, ease: EASE_OUT }}
+                className="space-y-5"
               >
-                {/* Open Summary Header */}
-                <div className="border-b border-white/[0.08] pb-5">
+                {/* Summary Header */}
+                <Card>
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div>
                       <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
@@ -514,7 +546,7 @@ function AnalyzeInner() {
                   </div>
 
                   {fusion && (
-                    <div className="mt-4 space-y-2.5">
+                    <div className="mt-4 space-y-2.5 border-t border-white/[0.07] pt-4">
                       <div className="flex items-center justify-between text-xs text-slate-300">
                         <span>Fusion confidence</span>
                         <span className="tabular font-mono font-semibold text-white">
@@ -525,7 +557,7 @@ function AnalyzeInner() {
                       {fusion.weighted_scores && (
                         <div className="grid grid-cols-3 gap-3 pt-1.5">
                           {Object.entries(fusion.weighted_scores).map(([k, v]: any) => (
-                            <div key={k} className="border-l-2 border-white/[0.08] pl-2.5">
+                            <div key={k} className="border-l border-white/[0.1] pl-2.5">
                               <p className="text-[10px] uppercase text-slate-500">{k}</p>
                               <p className="tabular font-mono text-xs font-semibold" style={{ color: sentimentColor(k) }}>
                                 {(v * 100).toFixed(1)}%
@@ -538,13 +570,13 @@ function AnalyzeInner() {
                   )}
 
                   <p className="mt-3 text-xs leading-relaxed text-slate-400">{result.data.explanation || fusion?.explanation}</p>
-                </div>
+                </Card>
 
                 {/* Modality Contributions */}
                 <div>
                   <SectionTitle
                     title="Modality Contributions"
-                    subtitle={perModality.length ? `${perModality.length} active modality prediction(s)` : "No modality produced a sentiment score"}
+                    subtitle={perModality.length ? `${perModality.length} active prediction(s)` : "No modality produced a sentiment score"}
                   />
                   {perModality.length === 0 ? (
                     <div className="rounded-lg border border-amber-400/25 bg-amber-400/5 px-3.5 py-2.5 text-xs text-amber-200/90">
@@ -552,9 +584,9 @@ function AnalyzeInner() {
                       modalities are excluded rather than scored neutral.
                     </div>
                   ) : (
-                    <div className="space-y-3">
+                    <div className="space-y-2.5">
                       {perModality.map((m, i) => (
-                        <div key={i} className="rounded-lg border border-white/[0.08] bg-surface/60 p-3">
+                        <div key={i} className="rounded-lg border border-white/[0.08] bg-surface p-3">
                           <div className="flex items-center justify-between text-xs">
                             <span className="font-medium capitalize text-slate-200">{m.modality.replace(/_/g, " ")}</span>
                             <span className="font-semibold capitalize" style={{ color: sentimentColor(m.sentiment) }}>
@@ -716,13 +748,11 @@ function AnalyzeInner() {
                   </div>
                 </Card>
 
-                {/* Engagement & Emoji (separate axis) */}
-                {result.data.engagement && (
+                {/* Engagement & Emoji (only shown when reactions/emojis exist or text mode) */}
+                {result.data.engagement && (result.data.engagement.engagement_score != null || result.data.emoji_analysis?.emojis_found?.length > 0) && (
                   <Card>
                     <SectionTitle title="Engagement & Emotion Signals" subtitle="Reported separately — never counted as financial sentiment" />
-                    {result.data.engagement.engagement_score == null ? (
-                      <p className="text-xs text-slate-400">{result.data.engagement.note}</p>
-                    ) : (
+                    {result.data.engagement.engagement_score != null && (
                       <div className="space-y-3">
                         <div className="flex items-center justify-between text-xs">
                           <span className="text-slate-300">Log-scaled engagement score</span>
@@ -730,7 +760,7 @@ function AnalyzeInner() {
                             {result.data.engagement.engagement_score} / 100 ({result.data.engagement.level})
                           </span>
                         </div>
-                        <ProgressBar value={result.data.engagement.engagement_score} color="#22d3ee" />
+                        <ProgressBar value={result.data.engagement.engagement_score} color="#38BDF8" />
                         {result.data.engagement.emotion_distribution && (
                           <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
                             {Object.entries(result.data.engagement.emotion_distribution).map(([k, v]: any) => (
@@ -744,7 +774,7 @@ function AnalyzeInner() {
                       </div>
                     )}
                     {result.data.emoji_analysis?.emojis_found?.length > 0 && (
-                      <div className="mt-3 border-t border-white/[0.07] pt-3">
+                      <div className={result.data.engagement.engagement_score != null ? "mt-3 border-t border-white/[0.07] pt-3" : ""}>
                         <p className="label">Emoji emotion hints</p>
                         <div className="flex flex-wrap gap-1.5">
                           {result.data.emoji_analysis.emojis_found.map((e: any, idx: number) => (

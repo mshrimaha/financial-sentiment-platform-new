@@ -15,6 +15,8 @@ def get_conn():
     conn = sqlite3.connect(DB_PATH, timeout=15.0)
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA foreign_keys = ON")
+    conn.execute("PRAGMA temp_store = MEMORY")
+    conn.execute("PRAGMA cache_size = -16000")
     return conn
 
 
@@ -84,6 +86,20 @@ def init_db():
     _ensure_column(conn, "analyses", "probabilities", "TEXT")
     _ensure_column(conn, "analyses", "raw_metadata", "TEXT")
     _ensure_column(conn, "users", "updated_at", "TEXT")
+
+    # Performance pragmas and query indexes
+    conn.execute("PRAGMA journal_mode = WAL")
+    conn.execute("PRAGMA synchronous = NORMAL")
+    c.executescript("""
+    CREATE INDEX IF NOT EXISTS idx_analyses_user_created ON analyses(user_id, created_at DESC);
+    CREATE INDEX IF NOT EXISTS idx_analyses_user_modality ON analyses(user_id, modality);
+    CREATE INDEX IF NOT EXISTS idx_analyses_user_sentiment ON analyses(user_id, sentiment);
+    CREATE INDEX IF NOT EXISTS idx_media_uploads_user ON media_uploads(user_id, media_type);
+    CREATE INDEX IF NOT EXISTS idx_datasets_user_created ON datasets(user_id, created_at DESC);
+    CREATE INDEX IF NOT EXISTS idx_collection_records_user ON collection_records(user_id, created_at DESC);
+    CREATE INDEX IF NOT EXISTS idx_collection_meth_user ON collection_methodology(user_id, created_at DESC);
+    CREATE INDEX IF NOT EXISTS idx_reports_user_created ON reports(user_id, created_at DESC);
+    """)
     conn.commit()
     conn.close()
 

@@ -9,3 +9,6 @@ backend/uploads/
 backend/data/models/*.pkl
 backend/data/phrasebank_raw/
 .DS_Store
+backend/venv/
+venv/
+backend/venv/

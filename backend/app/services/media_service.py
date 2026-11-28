@@ -3,7 +3,10 @@ All functions degrade gracefully with honest status when optional deps/binaries 
 Never fabricates results.
 """
 import os, shutil, subprocess
+from functools import lru_cache
 
+
+@lru_cache(maxsize=1)
 def check_ocr_available():
     if shutil.which("tesseract"):
         return True, "tesseract binary found"
@@ -79,6 +82,7 @@ def analyze_image_basic(image_path: str) -> dict:
         result["reason"] = str(e)
     return result
 
+@lru_cache(maxsize=1)
 def check_whisper_available():
     try:
         import whisper  # noqa
@@ -129,6 +133,7 @@ def extract_video_frames(video_path: str, output_dir: str, interval_sec: int = 2
     except Exception as e:
         return {"status": "failed", "reason": str(e), "frames": []}
 
+@lru_cache(maxsize=1)
 def _get_ffmpeg_exe():
     exe = shutil.which("ffmpeg")
     if exe:
@@ -142,6 +147,7 @@ def _get_ffmpeg_exe():
         pass
     return None
 
+@lru_cache(maxsize=1)
 def check_ffmpeg_available():
     return _get_ffmpeg_exe() is not None
 

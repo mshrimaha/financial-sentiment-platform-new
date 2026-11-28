@@ -1,7 +1,6 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
-import { motion } from "framer-motion";
 import {
   ArrowRight,
   BarChart3,
@@ -21,8 +20,8 @@ import {
 } from "lucide-react";
 import { WorkspaceOrPublic } from "@/components/WorkspaceOrPublic";
 import { Badge, Notice } from "@/components/ui";
-import { FadeIn, StaggerGroup, StaggerItem } from "@/components/Motion";
-import { apiGet } from "@/lib/api";
+import { FadeIn } from "@/components/Motion";
+import { useCachedQuery } from "@/lib/cache";
 
 type Health = {
   models_loaded: boolean;
@@ -91,7 +90,7 @@ const FEATURES: FeatureItem[] = [
     summary: "Converts financial voice clips into text transcripts and classifies spoken opinion without guessing vocal emotion.",
     implementation: "Whisper speech-to-text when installed; manual transcript input always supported.",
     runtimeKey: "whisper_available",
-    fallbackNote: "Manual transcript mode ready (Whisper optional)",
+    fallbackNote: "Manual transcript ready",
   },
   {
     id: "video",
@@ -102,7 +101,7 @@ const FEATURES: FeatureItem[] = [
     summary: "Processes short financial clips and reels by sampling frames, running OCR, and extracting audio tracks.",
     implementation: "OpenCV keyframe sampler + RapidOCR lead-frame scan + ffmpeg audio extraction.",
     runtimeKey: "ffmpeg_available",
-    fallbackNote: "OpenCV frames ready; manual transcript available",
+    fallbackNote: "OpenCV frames ready",
   },
   {
     id: "fusion",
@@ -163,17 +162,10 @@ const FEATURES: FeatureItem[] = [
 
 export default function FeaturesPage() {
   const [filter, setFilter] = useState<"All" | "Core Modalities" | "Research & Analytics">("All");
-  const [health, setHealth] = useState<Health | null>(null);
-  const [healthError, setHealthError] = useState<string | null>(null);
-
-  useEffect(() => {
-    apiGet<Health>("/api/health")
-      .then((h) => {
-        setHealth(h);
-        setHealthError(null);
-      })
-      .catch((e: any) => setHealthError(e?.message || "Backend unavailable"));
-  }, []);
+  const { data: health, error: healthError } = useCachedQuery<Health>("/api/health", {
+    userScoped: false,
+    staleMs: 60 * 1000,
+  });
 
   const visible = filter === "All" ? FEATURES : FEATURES.filter((f) => f.category === filter);
 
@@ -182,104 +174,93 @@ export default function FeaturesPage() {
       title="Platform Capabilities"
       subtitle="Twelve implemented analytical modules across multimodal ingestion, classical NLP, and research reporting"
     >
-      <div className="space-y-8">
-        <FadeIn>
-          <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/[0.08] pb-5">
-            <div className="flex flex-wrap gap-1.5">
-              {(["All", "Core Modalities", "Research & Analytics"] as const).map((tab) => {
-                const active = filter === tab;
-                return (
-                  <button
-                    key={tab}
-                    type="button"
-                    onClick={() => setFilter(tab)}
-                    className={`relative rounded-lg px-3.5 py-1.5 text-xs font-medium transition-colors ${
-                      active ? "text-white" : "text-slate-400 hover:text-white"
-                    }`}
-                  >
-                    {active && (
-                      <motion.span
-                        layoutId="features-filter-pill"
-                        className="absolute inset-0 -z-10 rounded-lg border border-accent/40 bg-accent/15"
-                        transition={{ type: "spring", stiffness: 360, damping: 30 }}
-                      />
-                    )}
-                    {tab}
-                  </button>
-                );
-              })}
-            </div>
-
-            {healthError ? (
-              <Badge tone="red">
-                <AlertTriangle size={11} /> Backend offline
-              </Badge>
-            ) : health ? (
-              <div className="flex flex-wrap items-center gap-2 text-xs">
-                <Badge tone={health.models_loaded ? "green" : "amber"}>ML {health.models_loaded ? "Active" : "Missing"}</Badge>
-                <Badge tone={health.ocr_available ? "green" : "amber"}>OCR {health.ocr_available ? "Active" : "Unavailable"}</Badge>
-                <Badge tone={health.ffmpeg_available ? "green" : "amber"}>ffmpeg {health.ffmpeg_available ? "Active" : "Unavailable"}</Badge>
-                <Badge tone={health.whisper_available ? "green" : "slate"}>
-                  Whisper {health.whisper_available ? "Active" : "Manual Fallback"}
-                </Badge>
-              </div>
-            ) : (
-              <span className="text-xs text-slate-500">Checking live processors…</span>
-            )}
+      <FadeIn className="space-y-7">
+        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/[0.08] pb-4">
+          <div className="flex flex-wrap gap-1 rounded-lg border border-white/[0.08] bg-navy-900 p-1">
+            {(["All", "Core Modalities", "Research & Analytics"] as const).map((tab) => {
+              const active = filter === tab;
+              return (
+                <button
+                  key={tab}
+                  type="button"
+                  onClick={() => setFilter(tab)}
+                  className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${
+                    active ? "bg-accent text-white" : "text-slate-400 hover:text-white"
+                  }`}
+                >
+                  {tab}
+                </button>
+              );
+            })}
           </div>
-        </FadeIn>
+
+          {healthError ? (
+            <Badge tone="red">
+              <AlertTriangle size={11} /> Backend offline
+            </Badge>
+          ) : health ? (
+            <div className="flex flex-wrap items-center gap-2 text-xs">
+              <Badge tone={health.models_loaded ? "green" : "amber"}>ML {health.models_loaded ? "Active" : "Missing"}</Badge>
+              <Badge tone={health.ocr_available ? "green" : "amber"}>OCR {health.ocr_available ? "Active" : "Unavailable"}</Badge>
+              <Badge tone={health.ffmpeg_available ? "green" : "amber"}>ffmpeg {health.ffmpeg_available ? "Active" : "Unavailable"}</Badge>
+              <Badge tone={health.whisper_available ? "green" : "slate"}>
+                Whisper {health.whisper_available ? "Active" : "Manual Fallback"}
+              </Badge>
+            </div>
+          ) : (
+            <span className="text-xs text-slate-500">Checking live processors…</span>
+          )}
+        </div>
 
         <Notice>
           <strong>Construct separation rule:</strong> Financial sentiment (bullish / bearish / neutral) is computed strictly
           from verbal or OCR text. Social reactions and emoji signals remain separate engagement and emotion indicators.
         </Notice>
 
-        <StaggerGroup className="divide-y divide-white/[0.07] border-y border-white/[0.07]">
+        <div className="divide-y divide-white/[0.07] border-y border-white/[0.07]">
           {visible.map((f) => {
             const Icon = f.icon;
             const runtimeReady = f.runtimeKey && health ? Boolean(health[f.runtimeKey]) : true;
             return (
-              <StaggerItem key={f.id}>
-                <div className="grid items-start gap-4 py-6 lg:grid-cols-[260px_1fr_auto]">
-                  <div className="flex items-start gap-3">
-                    <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-white/[0.1] bg-white/[0.03] text-accent-light">
-                      <Icon size={16} />
-                    </span>
-                    <div>
-                      <p className="text-[10px] font-mono uppercase tracking-wider text-slate-500">{f.category}</p>
-                      <h2 className="text-sm font-semibold text-white">{f.title}</h2>
-                    </div>
-                  </div>
-
-                  <div className="space-y-1.5">
-                    <p className="text-sm leading-relaxed text-slate-200">{f.summary}</p>
-                    <p className="text-xs leading-relaxed text-slate-400">
-                      <span className="font-medium text-slate-300">Implementation:</span> {f.implementation}
-                    </p>
-                  </div>
-
-                  <div className="flex flex-wrap items-center gap-3 lg:justify-end">
-                    {f.runtimeKey && health && (
-                      <Badge tone={runtimeReady ? "green" : "amber"}>
-                        {runtimeReady ? (
-                          <>
-                            <CheckCircle2 size={10} /> Active
-                          </>
-                        ) : (
-                          f.fallbackNote || "Optional dependency"
-                        )}
-                      </Badge>
-                    )}
-                    <Link href={f.href} className="btn-ghost !py-1.5 text-xs">
-                      Open <ArrowRight size={13} />
-                    </Link>
+              <div key={f.id} className="grid items-start gap-4 py-5 lg:grid-cols-[260px_1fr_auto]">
+                <div className="flex items-start gap-3">
+                  <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-white/[0.1] bg-surface text-slate-300">
+                    <Icon size={15} />
+                  </span>
+                  <div>
+                    <p className="text-[10px] font-mono uppercase tracking-wider text-slate-500">{f.category}</p>
+                    <h2 className="text-sm font-semibold text-white">{f.title}</h2>
                   </div>
                 </div>
-              </StaggerItem>
+
+                <div className="space-y-1">
+                  <p className="text-sm leading-relaxed text-slate-200">{f.summary}</p>
+                  <p className="text-xs leading-relaxed text-slate-400">
+                    <span className="font-medium text-slate-300">Implementation:</span> {f.implementation}
+                  </p>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2.5 lg:justify-end">
+                  {f.runtimeKey && health && (
+                    <Badge tone={runtimeReady ? "green" : "amber"}>
+                      {runtimeReady ? (
+                        <>
+                          <CheckCircle2 size={10} /> Active
+                        </>
+                      ) : (
+                        f.fallbackNote || "Optional"
+                      )}
+                    </Badge>
+                  )}
+                  <Link href={f.href} className="btn-ghost !py-1.5 text-xs">
+                    Open <ArrowRight size={13} />
+                  </Link>
+                </div>
+              </div>
             );
           })}
-        </StaggerGroup>
-      </div>
+        </div>
+      </FadeIn>
     </WorkspaceOrPublic>
   );
 }

@@ -2,6 +2,7 @@
 import { createContext, useContext, useEffect, useState, ReactNode, useCallback } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import { apiGet, apiPost, getToken, setToken } from "./api";
+import { clearUserCache } from "./cache";
 
 export type User = {
   id: string;
@@ -9,6 +10,26 @@ export type User = {
   full_name?: string | null;
   created_at?: string | null;
 };
+
+const USER_CACHE_KEY = "fsa_user_cache";
+
+function readCachedUser(): User | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const raw = localStorage.getItem(USER_CACHE_KEY);
+    return raw ? (JSON.parse(raw) as User) : null;
+  } catch {
+    return null;
+  }
+}
+
+function writeCachedUser(u: User | null) {
+  if (typeof window === "undefined") return;
+  try {
+    if (u) localStorage.setItem(USER_CACHE_KEY, JSON.stringify(u));
+    else localStorage.removeItem(USER_CACHE_KEY);
+  } catch {}
+}
 
 type AuthCtx = {
   user: User | null;
@@ -34,45 +55,60 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
 
+  const setUserAndCache = useCallback((u: User | null) => {
+    setUser(u);
+    writeCachedUser(u);
+  }, []);
+
   const load = useCallback(async () => {
     const token = getToken();
     if (!token) {
-      setUser(null);
+      setUserAndCache(null);
       setLoading(false);
       return;
     }
+    // Hydrate cached user immediately so navigation/reload doesn't block on /me
+    const cached = readCachedUser();
+    if (cached) {
+      setUser(cached);
+      setLoading(false);
+    }
     try {
       const me = await apiGet<User>("/api/auth/me");
-      setUser(me);
+      setUserAndCache(me);
     } catch {
       setToken(null);
-      setUser(null);
+      setUserAndCache(null);
+      clearUserCache();
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [setUserAndCache]);
 
   useEffect(() => {
     load();
     const onUnauthorized = () => {
       setToken(null);
-      setUser(null);
+      setUserAndCache(null);
+      clearUserCache();
     };
     window.addEventListener("fsa:unauthorized", onUnauthorized);
     return () => window.removeEventListener("fsa:unauthorized", onUnauthorized);
-  }, [load]);
+  }, [load, setUserAndCache]);
 
   const login = async (email: string, password: string, rememberMe = false) => {
+    clearUserCache();
     const res = await apiPost<{ access_token: string; user: User }>("/api/auth/login", {
       email,
       password,
       remember_me: rememberMe,
     });
     setToken(res.access_token);
-    setUser(res.user);
+    setUserAndCache(res.user);
   };
 
   const register = async (email: string, password: string, confirmPassword: string, fullName: string) => {
+    clearUserCache();
     const res = await apiPost<{ access_token: string; user: User }>("/api/auth/register", {
       email,
       password,
@@ -80,16 +116,27 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       full_name: fullName.trim() || null,
     });
     setToken(res.access_token);
-    setUser(res.user);
+    setUserAndCache(res.user);
   };
 
   const logout = () => {
     setToken(null);
-    setUser(null);
+    setUserAndCache(null);
+    clearUserCache();
   };
 
   return (
-    <Ctx.Provider value={{ user, loading, login, register, logout, setUserState: setUser, refreshUser: load }}>
+    <Ctx.Provider
+      value={{
+        user,
+        loading,
+        login,
+        register,
+        logout,
+        setUserState: setUserAndCache,
+        refreshUser: load,
+      }}
+    >
       {children}
     </Ctx.Provider>
   );
@@ -111,9 +158,9 @@ export function RequireAuth({ children }: { children: ReactNode }) {
   if (loading) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-canvas">
-        <div className="flex flex-col items-center gap-3">
-          <div className="h-8 w-8 animate-spin rounded-full border-2 border-accent border-t-transparent" />
-          <p className="text-xs font-medium text-slate-400">Verifying session…</p>
+        <div className="flex items-center gap-2.5 text-xs font-medium text-slate-400">
+          <div className="h-4 w-4 animate-spin rounded-full border-2 border-accent border-t-transparent" />
+          <span>Opening workspace…</span>
         </div>
       </div>
     );

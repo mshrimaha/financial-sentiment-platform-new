@@ -1,14 +1,15 @@
 "use client";
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
-import { Eye, Filter, History as HistoryIcon, Search, Trash2, X } from "lucide-react";
+import { ChevronDown, Eye, History as HistoryIcon, Search, Trash2, X } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
 import { Badge, EmptyState, ErrorState, SectionTitle, Skeleton } from "@/components/ui";
 import { FadeIn, EASE_OUT } from "@/components/Motion";
 import { useToast } from "@/components/Toast";
 import { RequireAuth } from "@/lib/auth";
-import { apiDelete, apiGet, fmtDate, sentimentColor } from "@/lib/api";
+import { apiDelete, fmtDate, sentimentColor } from "@/lib/api";
+import { invalidateCache, useCachedQuery } from "@/lib/cache";
 
 type AnalysisRow = {
   id: string;
@@ -27,54 +28,59 @@ type AnalysisRow = {
 
 export default function HistoryPage() {
   const { notify } = useToast();
-  const [items, setItems] = useState<AnalysisRow[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
 
   const [search, setSearch] = useState("");
+  const [debouncedSearch, setDebouncedSearch] = useState("");
   const [sentiment, setSentiment] = useState("all");
   const [modality, setModality] = useState("all");
   const [ticker, setTicker] = useState("");
+  const [debouncedTicker, setDebouncedTicker] = useState("");
   const [dateFrom, setDateFrom] = useState("");
   const [dateTo, setDateTo] = useState("");
   const [sort, setSort] = useState("newest");
+  const [moreFilters, setMoreFilters] = useState(false);
+
   const [page, setPage] = useState(1);
   const [deleteTarget, setDeleteTarget] = useState<AnalysisRow | null>(null);
   const [deleting, setDeleting] = useState(false);
 
-  const pageSize = 15;
-
-  const load = useCallback(async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      const qs = new URLSearchParams({ limit: "300", sort });
-      if (search.trim()) qs.set("search", search.trim());
-      if (sentiment !== "all") qs.set("sentiment", sentiment);
-      if (modality !== "all") qs.set("modality", modality);
-      if (ticker.trim()) qs.set("ticker", ticker.trim());
-      if (dateFrom) qs.set("date_from", dateFrom);
-      if (dateTo) qs.set("date_to", dateTo);
-      const rows = await apiGet<AnalysisRow[]>(`/api/analyses?${qs.toString()}`);
-      setItems(rows);
-      setPage(1);
-    } catch (e: any) {
-      setError(e?.message || "Could not load analysis history.");
-    } finally {
-      setLoading(false);
-    }
-  }, [search, sentiment, modality, ticker, dateFrom, dateTo, sort]);
+  useEffect(() => {
+    const t = setTimeout(() => setDebouncedSearch(search.trim()), 250);
+    return () => clearTimeout(t);
+  }, [search]);
 
   useEffect(() => {
-    load();
-  }, [load]);
+    const t = setTimeout(() => setDebouncedTicker(ticker.trim()), 250);
+    return () => clearTimeout(t);
+  }, [ticker]);
+
+  const qs = new URLSearchParams({ limit: "300", sort });
+  if (debouncedSearch) qs.set("search", debouncedSearch);
+  if (sentiment !== "all") qs.set("sentiment", sentiment);
+  if (modality !== "all") qs.set("modality", modality);
+  if (debouncedTicker) qs.set("ticker", debouncedTicker);
+  if (dateFrom) qs.set("date_from", dateFrom);
+  if (dateTo) qs.set("date_to", dateTo);
+
+  const queryPath = `/api/analyses?${qs.toString()}`;
+  const { data, setData, loading, error, reload } = useCachedQuery<AnalysisRow[]>(queryPath, { staleMs: 15_000 });
+  const items = data || [];
+
+  useEffect(() => {
+    setPage(1);
+  }, [debouncedSearch, sentiment, modality, debouncedTicker, dateFrom, dateTo, sort]);
+
+  const pageSize = 15;
+  const totalPages = Math.max(1, Math.ceil(items.length / pageSize));
+  const paged = items.slice((page - 1) * pageSize, page * pageSize);
 
   async function confirmDelete() {
     if (!deleteTarget) return;
     setDeleting(true);
     try {
       await apiDelete(`/api/analyses/${deleteTarget.id}`);
-      setItems((prev) => prev.filter((x) => x.id !== deleteTarget.id));
+      setData((prev) => (prev ? prev.filter((x) => x.id !== deleteTarget.id) : []));
+      invalidateCache(["/api/dashboard/stats", "/api/analyses", "/api/stocks"]);
       notify("Analysis deleted.", "success");
       setDeleteTarget(null);
     } catch (e: any) {
@@ -84,39 +90,17 @@ export default function HistoryPage() {
     }
   }
 
-  const totalPages = Math.max(1, Math.ceil(items.length / pageSize));
-  const paged = items.slice((page - 1) * pageSize, page * pageSize);
+  const hasFilters = Boolean(search || sentiment !== "all" || modality !== "all" || ticker || dateFrom || dateTo);
 
   return (
     <RequireAuth>
       <AppShell title="Analysis History" subtitle="Search, filter, inspect, and manage your persisted sentiment archive">
         <FadeIn className="space-y-6">
-          {/* Open Filter Toolbar */}
-          <div className="border-b border-white/[0.08] pb-5">
-            <div className="mb-3 flex items-center justify-between">
-              <span className="flex items-center gap-1.5 text-xs font-semibold text-white">
-                <Filter size={14} className="text-cyan-light" /> Filters &amp; Search
-              </span>
-              {(search || sentiment !== "all" || modality !== "all" || ticker || dateFrom || dateTo) && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSearch("");
-                    setSentiment("all");
-                    setModality("all");
-                    setTicker("");
-                    setDateFrom("");
-                    setDateTo("");
-                  }}
-                  className="text-xs text-slate-400 hover:text-white"
-                >
-                  Reset filters
-                </button>
-              )}
-            </div>
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-6">
-              <div className="lg:col-span-2">
-                <label className="label" htmlFor="hist-search">Keyword search</label>
+          {/* Compact Filter Bar */}
+          <div className="space-y-3 border-b border-white/[0.08] pb-5">
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-12">
+              <div className="lg:col-span-5">
+                <label className="label" htmlFor="hist-search">Search</label>
                 <div className="relative">
                   <Search size={14} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" />
                   <input
@@ -128,38 +112,28 @@ export default function HistoryPage() {
                   />
                 </div>
               </div>
-              <div>
+              <div className="lg:col-span-2">
                 <label className="label" htmlFor="hist-sent">Sentiment</label>
                 <select id="hist-sent" className="input" value={sentiment} onChange={(e) => setSentiment(e.target.value)}>
-                  <option value="all">All sentiments</option>
-                  <option value="positive">Positive (Bullish)</option>
-                  <option value="negative">Negative (Bearish)</option>
+                  <option value="all">All</option>
+                  <option value="positive">Positive</option>
+                  <option value="negative">Negative</option>
                   <option value="neutral">Neutral</option>
                   <option value="mixed">Mixed</option>
                   <option value="unclassified">Unclassified</option>
                 </select>
               </div>
-              <div>
+              <div className="lg:col-span-2">
                 <label className="label" htmlFor="hist-mod">Modality</label>
                 <select id="hist-mod" className="input" value={modality} onChange={(e) => setModality(e.target.value)}>
-                  <option value="all">All modalities</option>
+                  <option value="all">All</option>
                   <option value="text">Text</option>
                   <option value="image">Image</option>
                   <option value="audio">Audio</option>
                   <option value="video">Video</option>
                 </select>
               </div>
-              <div>
-                <label className="label" htmlFor="hist-ticker">Ticker</label>
-                <input
-                  id="hist-ticker"
-                  className="input font-mono uppercase"
-                  placeholder="AAPL"
-                  value={ticker}
-                  onChange={(e) => setTicker(e.target.value)}
-                />
-              </div>
-              <div>
+              <div className="lg:col-span-3">
                 <label className="label" htmlFor="hist-sort">Sort</label>
                 <select id="hist-sort" className="input" value={sort} onChange={(e) => setSort(e.target.value)}>
                   <option value="newest">Newest first</option>
@@ -168,23 +142,63 @@ export default function HistoryPage() {
                 </select>
               </div>
             </div>
-            <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-6">
-              <div>
-                <label className="label" htmlFor="hist-from">From date</label>
-                <input id="hist-from" type="date" className="input" value={dateFrom} onChange={(e) => setDateFrom(e.target.value)} />
-              </div>
-              <div>
-                <label className="label" htmlFor="hist-to">To date</label>
-                <input id="hist-to" type="date" className="input" value={dateTo} onChange={(e) => setDateTo(e.target.value)} />
-              </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <button
+                type="button"
+                onClick={() => setMoreFilters((v) => !v)}
+                className="inline-flex items-center gap-1 text-xs text-slate-400 hover:text-white"
+              >
+                <ChevronDown size={13} className={`transition-transform ${moreFilters ? "rotate-180" : ""}`} />
+                {moreFilters ? "Hide ticker & date filters" : "Filter by ticker or date range"}
+              </button>
+              {hasFilters && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSearch("");
+                    setSentiment("all");
+                    setModality("all");
+                    setTicker("");
+                    setDateFrom("");
+                    setDateTo("");
+                  }}
+                  className="text-xs text-accent-light hover:underline"
+                >
+                  Reset filters
+                </button>
+              )}
             </div>
+
+            {moreFilters && (
+              <div className="grid gap-3 pt-1 sm:grid-cols-3">
+                <div>
+                  <label className="label" htmlFor="hist-ticker">Ticker</label>
+                  <input
+                    id="hist-ticker"
+                    className="input font-mono uppercase"
+                    placeholder="AAPL"
+                    value={ticker}
+                    onChange={(e) => setTicker(e.target.value)}
+                  />
+                </div>
+                <div>
+                  <label className="label" htmlFor="hist-from">From date</label>
+                  <input id="hist-from" type="date" className="input" value={dateFrom} onChange={(e) => setDateFrom(e.target.value)} />
+                </div>
+                <div>
+                  <label className="label" htmlFor="hist-to">To date</label>
+                  <input id="hist-to" type="date" className="input" value={dateTo} onChange={(e) => setDateTo(e.target.value)} />
+                </div>
+              </div>
+            )}
           </div>
 
           {/* Results */}
           <div>
             <SectionTitle
               title="Saved analysis records"
-              subtitle={`${items.length} matching record(s) owned by your account`}
+              subtitle={`${items.length} matching record(s)`}
             />
             {loading ? (
               <div className="space-y-2.5">
@@ -193,7 +207,7 @@ export default function HistoryPage() {
                 ))}
               </div>
             ) : error ? (
-              <ErrorState message={error} onRetry={load} />
+              <ErrorState message={error} onRetry={reload} />
             ) : items.length === 0 ? (
               <EmptyState
                 title="No matching analyses"
@@ -208,7 +222,7 @@ export default function HistoryPage() {
             ) : (
               <>
                 <div className="overflow-x-auto border-y border-white/[0.08]">
-                  <table className="w-full min-w-[820px]">
+                  <table className="w-full min-w-[800px]">
                     <thead>
                       <tr className="border-b border-white/[0.08] text-[11px] uppercase tracking-wider text-slate-400">
                         <th className="th">Modality</th>
@@ -222,12 +236,12 @@ export default function HistoryPage() {
                     </thead>
                     <tbody className="divide-y divide-white/[0.05]">
                       {paged.map((row) => (
-                        <tr key={row.id} className="transition-colors hover:bg-white/[0.03]">
+                        <tr key={row.id} className="transition-colors hover:bg-white/[0.025]">
                           <td className="td">
                             <Badge tone="blue">{row.modality}</Badge>
                           </td>
                           <td className="td max-w-[300px]">
-                            <Link href={`/history/${row.id}`} className="block truncate font-medium text-slate-200 hover:text-cyan-light">
+                            <Link href={`/history/${row.id}`} className="block truncate font-medium text-slate-200 hover:text-accent-light">
                               {row.input_text || row.extracted_text || "(untitled)"}
                             </Link>
                           </td>
@@ -314,24 +328,23 @@ export default function HistoryPage() {
           </div>
         </FadeIn>
 
-        {/* Animated Delete confirmation modal */}
         <AnimatePresence>
           {deleteTarget && (
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              transition={{ duration: 0.16 }}
+              transition={{ duration: 0.15 }}
               role="dialog"
               aria-modal="true"
               aria-labelledby="del-title"
               className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm"
             >
               <motion.div
-                initial={{ opacity: 0, scale: 0.96, y: 8 }}
+                initial={{ opacity: 0, scale: 0.97, y: 6 }}
                 animate={{ opacity: 1, scale: 1, y: 0 }}
-                exit={{ opacity: 0, scale: 0.96, y: 8 }}
-                transition={{ duration: 0.18, ease: EASE_OUT }}
+                exit={{ opacity: 0, scale: 0.97, y: 6 }}
+                transition={{ duration: 0.16, ease: EASE_OUT }}
                 className="panel w-full max-w-md p-6"
               >
                 <div className="flex items-start justify-between">

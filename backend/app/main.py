@@ -3,8 +3,9 @@ import os, json, csv, io, re, sqlite3
 from datetime import datetime, timezone
 from typing import Optional
 
-from fastapi import FastAPI, HTTPException, Depends, UploadFile, File, Form, Request, Query
+from fastapi import FastAPI, HTTPException, Depends, UploadFile, File, Form, Request, Query, Response
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, EmailStr, Field
@@ -29,6 +30,7 @@ app = FastAPI(
     ),
 )
 
+app.add_middleware(GZipMiddleware, minimum_size=500)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
@@ -55,6 +57,88 @@ init_db()
 
 MODEL_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "data", "models")
 DATA_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "data")
+
+_JSON_CACHE: dict[str, tuple[float, dict]] = {}
+_DATASET_CACHE: dict[str, tuple[float, dict]] = {}
+_STOCK_INDEX_CACHE: tuple[float, dict] | None = None
+
+
+def _read_json_cached(path: str) -> dict:
+    if not os.path.exists(path):
+        return {}
+    mtime = os.path.getmtime(path)
+    cached = _JSON_CACHE.get(path)
+    if cached and cached[0] == mtime:
+        return cached[1]
+    with open(path, encoding="utf-8") as f:
+        data = json.load(f)
+    _JSON_CACHE[path] = (mtime, data)
+    return data
+
+
+def _get_dataset_cached(dataset: str) -> dict:
+    fname = "processed_twitter.csv" if dataset == "twitter_financial_news" else "processed_phrasebank.csv"
+    path = os.path.join(DATA_DIR, fname)
+    if not os.path.exists(path):
+        raise HTTPException(404, "Processed dataset not found. Run scripts/train_models.py.")
+    mtime = os.path.getmtime(path)
+    cached = _DATASET_CACHE.get(dataset)
+    if cached and cached[0] == mtime:
+        return cached[1]
+    import pandas as pd
+
+    df = pd.read_csv(path)
+    entry = {
+        "df": df,
+        "total": int(len(df)),
+        "class_distribution": {str(k): int(v) for k, v in df["label_str"].value_counts().to_dict().items()},
+        "missing": {str(k): int(v) for k, v in df.isna().sum().to_dict().items()},
+        "duplicates": int(df.duplicated(subset=["text"]).sum()),
+        "text_lower": df["text"].astype(str).str.lower(),
+        "label_lower": df["label_str"].astype(str).str.lower(),
+    }
+    _DATASET_CACHE[dataset] = (mtime, entry)
+    return entry
+
+
+def _get_twitter_stock_index() -> dict:
+    global _STOCK_INDEX_CACHE
+    path = os.path.join(DATA_DIR, "processed_twitter.csv")
+    if not os.path.exists(path):
+        return {"top": [], "by_ticker": {}}
+    mtime = os.path.getmtime(path)
+    if _STOCK_INDEX_CACHE and _STOCK_INDEX_CACHE[0] == mtime:
+        return _STOCK_INDEX_CACHE[1]
+
+    from collections import Counter, defaultdict
+
+    ds = _get_dataset_cached("twitter_financial_news")
+    df = ds["df"]
+    counts = Counter()
+    dist_map: dict[str, Counter] = defaultdict(Counter)
+    samples_map: dict[str, list[dict]] = defaultdict(list)
+
+    texts = df["text"].tolist()
+    labels = df["label_str"].tolist()
+    for text, label in zip(texts, labels):
+        if not isinstance(text, str):
+            continue
+        found = {m.upper() for m in re.findall(r"\$([A-Za-z]{1,5})\b", text)}
+        for ticker in found:
+            counts[ticker] += 1
+            if label:
+                dist_map[ticker][str(label)] += 1
+            if len(samples_map[ticker]) < 8:
+                samples_map[ticker].append({"text": text, "label_str": str(label)})
+
+    index_data = {
+        "top": [{"ticker": k, "mentions": v} for k, v in counts.most_common(60)],
+        "counts": dict(counts),
+        "dist": {k: dict(v) for k, v in dist_map.items()},
+        "samples": dict(samples_map),
+    }
+    _STOCK_INDEX_CACHE = (mtime, index_data)
+    return index_data
 
 
 # ---------- Schemas ----------
@@ -902,12 +986,10 @@ def delete_analysis(analysis_id: str, user=Depends(get_current_user)):
 
 # ---------- Datasets ----------
 @app.get("/api/datasets/builtin")
-def builtin_datasets():
+def builtin_datasets(response: Response):
+    response.headers["Cache-Control"] = "public, max-age=300, stale-while-revalidate=600"
     eval_path = os.path.join(MODEL_DIR, "evaluation_results.json")
-    info = {}
-    if os.path.exists(eval_path):
-        with open(eval_path, encoding="utf-8") as f:
-            info = json.load(f).get("dataset_info", {})
+    info = _read_json_cached(eval_path).get("dataset_info", {})
     return [
         {
             "id": "twitter_financial_news",
@@ -943,32 +1025,26 @@ def dataset_preview(
     search: Optional[str] = None,
     label: Optional[str] = None,
 ):
-    fname = "processed_twitter.csv" if dataset == "twitter_financial_news" else "processed_phrasebank.csv"
-    path = os.path.join(DATA_DIR, fname)
-    if not os.path.exists(path):
-        raise HTTPException(404, "Processed dataset not found. Run scripts/train_models.py.")
-    import pandas as pd
+    entry = _get_dataset_cached(dataset)
+    df = entry["df"]
 
-    df = pd.read_csv(path)
-    total = int(len(df))
-    dist = {str(k): int(v) for k, v in df["label_str"].value_counts().to_dict().items()}
-    missing = {str(k): int(v) for k, v in df.isna().sum().to_dict().items()}
-    duplicates = int(df.duplicated(subset=["text"]).sum())
-
-    filtered = df
+    mask = None
     if label and label != "all":
-        filtered = filtered[filtered["label_str"].astype(str).str.lower() == label.lower()]
+        mask = entry["label_lower"] == label.lower()
     if search and search.strip():
-        q = search.strip()
-        filtered = filtered[filtered["text"].astype(str).str.contains(q, case=False, na=False, regex=False)]
+        q = search.strip().lower()
+        s_mask = entry["text_lower"].str.contains(q, na=False, regex=False)
+        mask = s_mask if mask is None else (mask & s_mask)
+
+    filtered = df if mask is None else df[mask]
 
     return {
         "dataset": dataset,
-        "total": total,
+        "total": entry["total"],
         "filtered_total": int(len(filtered)),
-        "class_distribution": dist,
-        "missing": missing,
-        "duplicates": duplicates,
+        "class_distribution": entry["class_distribution"],
+        "missing": entry["missing"],
+        "duplicates": entry["duplicates"],
         "preview": filtered.head(limit).fillna("").to_dict("records"),
     }
 
@@ -1016,11 +1092,14 @@ async def upload_dataset(file: UploadFile = File(...), user=Depends(get_current_
                 user["id"],
             ),
         )
-        for _, row in df.head(5000).iterrows():
-            conn.execute(
-                "INSERT INTO dataset_records (id, dataset_id, text, label, created_at) VALUES (?,?,?,?,?)",
-                (uid(), did, str(row[text_col]), str(row[label_col]) if label_col else None, created),
-            )
+        batch = [
+            (uid(), did, str(row[text_col]), str(row[label_col]) if label_col else None, created)
+            for _, row in df.head(5000).iterrows()
+        ]
+        conn.executemany(
+            "INSERT INTO dataset_records (id, dataset_id, text, label, created_at) VALUES (?,?,?,?,?)",
+            batch,
+        )
         conn.commit()
     finally:
         conn.close()
@@ -1059,21 +1138,19 @@ def download_processed(dataset: str = "twitter_financial_news"):
 
 # ---------- Models ----------
 @app.get("/api/models/results")
-def model_results():
+def model_results(response: Response):
+    response.headers["Cache-Control"] = "public, max-age=300, stale-while-revalidate=600"
     path = os.path.join(MODEL_DIR, "evaluation_results.json")
     if not os.path.exists(path):
         raise HTTPException(404, "Evaluation results not found. Run scripts/train_models.py.")
-    with open(path, encoding="utf-8") as f:
-        return json.load(f)
+    return _read_json_cached(path)
 
 
 @app.get("/api/models/info")
-def model_info():
+def model_info(response: Response):
+    response.headers["Cache-Control"] = "public, max-age=300, stale-while-revalidate=600"
     path = os.path.join(MODEL_DIR, "model_info.json")
-    info_data = {}
-    if os.path.exists(path):
-        with open(path, encoding="utf-8") as f:
-            info_data = json.load(f)
+    info_data = dict(_read_json_cached(path))
     info_data["available_models"] = list(ml_service._all_models.keys()) if ml_service._all_models else [info_data.get("best_model", "Linear SVM")]
     return info_data
 
@@ -1083,7 +1160,10 @@ def model_info():
 def dashboard_stats(user=Depends(get_current_user)):
     conn = get_conn()
     try:
-        analyses = conn.execute("SELECT * FROM analyses WHERE user_id=? ORDER BY created_at DESC", (user["id"],)).fetchall()
+        analyses = conn.execute(
+            "SELECT sentiment, modality, confidence, tickers FROM analyses WHERE user_id=?",
+            (user["id"],),
+        ).fetchall()
         uploads = conn.execute("SELECT media_type, COUNT(*) c FROM media_uploads WHERE user_id=? GROUP BY media_type", (user["id"],)).fetchall()
     finally:
         conn.close()
@@ -1096,17 +1176,16 @@ def dashboard_stats(user=Depends(get_current_user)):
     for a in analyses:
         if a["confidence"] is not None:
             confs.append(float(a["confidence"]))
-        try:
-            for t in json.loads(a["tickers"] or "[]"):
-                tickers[t] += 1
-        except Exception:
-            pass
+        raw_t = a["tickers"]
+        if raw_t:
+            try:
+                for t in json.loads(raw_t):
+                    tickers[t] += 1
+            except Exception:
+                pass
     dataset_dist = {}
     try:
-        import pandas as pd
-
-        df = pd.read_csv(os.path.join(DATA_DIR, "processed_twitter.csv"))
-        dataset_dist = df["label_str"].value_counts().to_dict()
+        dataset_dist = _get_dataset_cached("twitter_financial_news")["class_distribution"]
     except Exception:
         pass
     return {
@@ -1144,19 +1223,10 @@ def stock_sentiment(ticker: str, user=Depends(get_current_user)):
     modalities = Counter(r["modality"] for r in hydrated)
     confs = [float(r["confidence"]) for r in hydrated if r["confidence"] is not None]
 
-    builtin_count = 0
-    builtin_samples = []
-    try:
-        import pandas as pd
-
-        df = pd.read_csv(os.path.join(DATA_DIR, "processed_twitter.csv"))
-        mask = df["text"].str.contains(rf"\${re.escape(ticker)}\b", case=False, na=False)
-        builtin_count = int(mask.sum())
-        builtin_dist = df[mask]["label_str"].value_counts().to_dict() if builtin_count else {}
-        if builtin_count:
-            builtin_samples = df[mask][["text", "label_str"]].head(8).to_dict("records")
-    except Exception:
-        builtin_dist = {}
+    idx = _get_twitter_stock_index()
+    builtin_count = idx.get("counts", {}).get(ticker, 0)
+    builtin_dist = idx.get("dist", {}).get(ticker, {})
+    builtin_samples = idx.get("samples", {}).get(ticker, [])
     return {
         "ticker": ticker,
         "user_posts": len(hydrated),
@@ -1172,17 +1242,10 @@ def stock_sentiment(ticker: str, user=Depends(get_current_user)):
 
 
 @app.get("/api/stocks")
-def list_stocks():
+def list_stocks(response: Response):
+    response.headers["Cache-Control"] = "public, max-age=300, stale-while-revalidate=600"
     try:
-        import pandas as pd
-        from collections import Counter
-
-        df = pd.read_csv(os.path.join(DATA_DIR, "processed_twitter.csv"))
-        tickers = Counter()
-        for t in df["text"].dropna():
-            for m in re.findall(r"\$([A-Za-z]{1,5})\b", str(t)):
-                tickers[m.upper()] += 1
-        return [{"ticker": k, "mentions": v} for k, v in tickers.most_common(60)]
+        return _get_twitter_stock_index().get("top", [])
     except Exception as e:
         raise HTTPException(500, str(e))
 
@@ -1393,7 +1456,8 @@ RESEARCH_ARTICLES = [
 
 
 @app.get("/api/research/articles")
-def research_articles():
+def research_articles(response: Response):
+    response.headers["Cache-Control"] = "public, max-age=600, stale-while-revalidate=1200"
     return RESEARCH_ARTICLES
 
 

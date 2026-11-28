@@ -1,21 +1,12 @@
 "use client";
-import { useCallback, useEffect, useState } from "react";
+import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import {
-  BarChart,
-  Bar,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip,
-  ResponsiveContainer,
-  Legend,
-} from "recharts";
 import { Clock, Cpu, GitCompare, Info, Trophy } from "lucide-react";
 import { WorkspaceOrPublic } from "@/components/WorkspaceOrPublic";
-import { Badge, ErrorState, Notice, SectionTitle, Skeleton } from "@/components/ui";
+import { ModelMetricsComparisonChart, ModelTrainTimeChart } from "@/components/Charts";
+import { Badge, ErrorState, SectionTitle, Skeleton } from "@/components/ui";
 import { EASE_OUT, FadeIn } from "@/components/Motion";
-import { apiGet } from "@/lib/api";
+import { useCachedQuery } from "@/lib/cache";
 
 type Result = {
   model: string;
@@ -41,44 +32,26 @@ type EvalData = {
 
 type ModelInfo = { best_model?: string; labels?: string[]; trained_on?: string; tfidf?: any };
 
-const tooltipStyle = {
-  background: "#0c121e",
-  border: "1px solid rgba(255,255,255,0.12)",
-  borderRadius: 8,
-  fontSize: 12,
-  color: "#e2e8f0",
-};
-const LABEL_COLORS: Record<string, string> = { negative: "#ef4444", neutral: "#94a3b8", positive: "#10b981" };
+const LABEL_COLORS: Record<string, string> = { negative: "#EF4444", neutral: "#94A3B8", positive: "#10B981" };
 
 export default function ModelsPage() {
-  const [data, setData] = useState<EvalData | null>(null);
-  const [info, setInfo] = useState<ModelInfo | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [loading, setLoading] = useState(true);
   const [dataset, setDataset] = useState<"twitter_financial_news" | "financial_phrasebank">("twitter_financial_news");
   const [selectedModel, setSelectedModel] = useState<string | null>(null);
+  const [chartView, setChartView] = useState<"metrics" | "speed">("metrics");
 
-  const load = useCallback(async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      const [d, i] = await Promise.all([
-        apiGet<EvalData>("/api/models/results"),
-        apiGet<ModelInfo>("/api/models/info"),
-      ]);
-      setData(d);
-      setInfo(i);
-    } catch (e: any) {
-      setError(e?.message || "Could not load evaluation results.");
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+  const {
+    data,
+    loading: resLoading,
+    error: resError,
+    reload: reloadRes,
+  } = useCachedQuery<EvalData>("/api/models/results", { userScoped: false, staleMs: 5 * 60 * 1000 });
 
-  useEffect(() => {
-    load();
-  }, [load]);
+  const {
+    data: info,
+    loading: infoLoading,
+  } = useCachedQuery<ModelInfo>("/api/models/info", { userScoped: false, staleMs: 5 * 60 * 1000 });
 
+  const loading = resLoading || infoLoading;
   const rows = data?.results.filter((r) => r.dataset === dataset) ?? [];
   const best = rows.length ? rows.reduce((a, b) => (b.f1_macro > a.f1_macro ? b : a)) : null;
   const activeModel = rows.find((r) => r.model === (selectedModel ?? best?.model)) ?? null;
@@ -110,20 +83,13 @@ export default function ModelsPage() {
           <Skeleton className="h-24 w-full" />
           <Skeleton className="h-64 w-full" />
         </div>
-      ) : error ? (
-        <ErrorState message={error} onRetry={load} />
+      ) : resError ? (
+        <ErrorState message={resError} onRetry={reloadRes} />
       ) : !data ? null : (
         <FadeIn className="space-y-8">
-          <Notice tone="amber">
-            <strong>Genuine evaluation output:</strong> Metrics are served directly from{" "}
-            <code className="font-mono">evaluation_results.json</code> produced by{" "}
-            <code className="font-mono">scripts/train_models.py</code> (stratified 80:20 split, random_state=42,
-            TF-IDF unigram+bigram, min_df=2).
-          </Notice>
-
-          {/* Segmented Dataset Switcher */}
+          {/* Dataset Switcher */}
           <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/[0.08] pb-4">
-            <div className="relative inline-flex rounded-lg border border-white/[0.1] bg-navy-900 p-1">
+            <div className="inline-flex rounded-lg border border-white/[0.1] bg-navy-900 p-1">
               {(["twitter_financial_news", "financial_phrasebank"] as const).map((d) => {
                 const active = dataset === d;
                 return (
@@ -134,17 +100,10 @@ export default function ModelsPage() {
                       setDataset(d);
                       setSelectedModel(null);
                     }}
-                    className={`relative z-10 rounded-md px-3.5 py-1.5 text-xs font-medium transition-colors ${
-                      active ? "text-white" : "text-slate-400 hover:text-slate-200"
+                    className={`rounded-md px-3.5 py-1.5 text-xs font-medium transition-colors ${
+                      active ? "bg-accent text-white" : "text-slate-400 hover:text-slate-200"
                     }`}
                   >
-                    {active && (
-                      <motion.span
-                        layoutId="models-ds-tab"
-                        className="absolute inset-0 -z-10 rounded-md bg-accent"
-                        transition={{ type: "spring", stiffness: 360, damping: 30 }}
-                      />
-                    )}
                     {d === "twitter_financial_news"
                       ? `Twitter Financial News (${data.dataset_info[d]?.n.toLocaleString()})`
                       : `Financial PhraseBank (${data.dataset_info[d]?.n.toLocaleString()})`}
@@ -154,27 +113,26 @@ export default function ModelsPage() {
             </div>
             {info?.best_model && (
               <span className="flex items-center gap-1.5 text-xs text-slate-400">
-                <Cpu size={14} className="text-cyan-light" /> Active default classifier:{" "}
+                <Cpu size={14} className="text-accent-light" /> Active default classifier:{" "}
                 <strong className="text-white">{info.best_model}</strong>
               </span>
             )}
           </div>
 
-          {/* Open Headline KPI Strip for Best Model */}
           <AnimatePresence mode="wait">
             <motion.div
               key={dataset}
-              initial={{ opacity: 0, y: 6 }}
+              initial={{ opacity: 0, y: 4 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -4 }}
-              transition={{ duration: 0.22, ease: EASE_OUT }}
+              transition={{ duration: 0.16, ease: EASE_OUT }}
               className="space-y-8"
             >
               {best && (
                 <div className="grid items-center gap-6 border-b border-white/[0.08] pb-6 lg:grid-cols-[1.2fr_1fr]">
                   <div className="flex items-center gap-3.5">
-                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-bull/35 bg-bull/10 text-bull">
-                      <Trophy size={20} />
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-bull/30 bg-bull/10 text-bull">
+                      <Trophy size={18} />
                     </div>
                     <div>
                       <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
@@ -190,7 +148,7 @@ export default function ModelsPage() {
                       ["Precision", best.precision_macro],
                       ["Recall", best.recall_macro],
                     ].map(([label, val]: any) => (
-                      <div key={label} className="border-l border-white/[0.08] pl-3">
+                      <div key={label} className="border-l border-white/[0.1] pl-3">
                         <p className="text-[10px] uppercase tracking-wider text-slate-500">{label}</p>
                         <p className="tabular mt-0.5 font-mono text-lg font-semibold text-white">
                           {(val * 100).toFixed(2)}%
@@ -205,7 +163,7 @@ export default function ModelsPage() {
               <div>
                 <SectionTitle
                   title="Classifier comparison"
-                  subtitle="Click any row to inspect its confusion matrix and per-class report below"
+                  subtitle="Select any row to inspect its confusion matrix and per-class report below"
                 />
                 <div className="overflow-x-auto border-y border-white/[0.08]">
                   <table className="w-full min-w-[820px]">
@@ -228,7 +186,7 @@ export default function ModelsPage() {
                           <tr
                             key={r.model}
                             onClick={() => setSelectedModel(r.model)}
-                            className={`cursor-pointer transition-colors hover:bg-white/[0.03] ${
+                            className={`cursor-pointer transition-colors hover:bg-white/[0.025] ${
                               selected ? "bg-accent/[0.08]" : ""
                             }`}
                           >
@@ -241,7 +199,7 @@ export default function ModelsPage() {
                             <td className="tabular td font-mono text-xs">{(r.accuracy * 100).toFixed(2)}%</td>
                             <td className="tabular td font-mono text-xs">{(r.precision_macro * 100).toFixed(2)}%</td>
                             <td className="tabular td font-mono text-xs">{(r.recall_macro * 100).toFixed(2)}%</td>
-                            <td className="tabular td font-mono text-xs font-semibold text-cyan-light">
+                            <td className="tabular td font-mono text-xs font-semibold text-white">
                               {(r.f1_macro * 100).toFixed(2)}%
                             </td>
                             <td className="tabular td font-mono text-xs text-slate-400">
@@ -263,43 +221,49 @@ export default function ModelsPage() {
                 </div>
               </div>
 
-              {/* Charts */}
-              <div className="grid gap-8 lg:grid-cols-2">
-                <div>
-                  <SectionTitle title="Metric comparison (%)" subtitle="Accuracy, Macro F1, Precision, and Recall" />
-                  <div className="h-[280px] rounded-xl border border-white/[0.07] bg-surface/50 p-4">
-                    <ResponsiveContainer width="100%" height="100%">
-                      <BarChart data={chartData} margin={{ top: 8, right: 8, left: -16, bottom: 0 }}>
-                        <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.06)" vertical={false} />
-                        <XAxis dataKey="name" tick={{ fill: "#94a3b8", fontSize: 11 }} axisLine={false} tickLine={false} />
-                        <YAxis domain={[0, 100]} tick={{ fill: "#64748b", fontSize: 11 }} axisLine={false} tickLine={false} />
-                        <Tooltip contentStyle={tooltipStyle} />
-                        <Legend iconType="circle" wrapperStyle={{ fontSize: 11, color: "#94a3b8" }} />
-                        <Bar dataKey="Accuracy" fill="#3b82f6" radius={[4, 4, 0, 0]} />
-                        <Bar dataKey="Macro F1" fill="#22d3ee" radius={[4, 4, 0, 0]} />
-                        <Bar dataKey="Precision" fill="#10b981" radius={[4, 4, 0, 0]} />
-                        <Bar dataKey="Recall" fill="#f59e0b" radius={[4, 4, 0, 0]} />
-                      </BarChart>
-                    </ResponsiveContainer>
-                  </div>
-                </div>
-
-                <div>
-                  <SectionTitle title="Training time (seconds)" subtitle="CPU fit duration across classifiers" />
-                  <div className="h-[280px] rounded-xl border border-white/[0.07] bg-surface/50 p-4">
-                    <ResponsiveContainer width="100%" height="100%">
-                      <BarChart data={timeData} layout="vertical" margin={{ top: 4, right: 20, left: 10, bottom: 0 }}>
-                        <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.06)" horizontal={false} />
-                        <XAxis type="number" tick={{ fill: "#64748b", fontSize: 11 }} axisLine={false} tickLine={false} />
-                        <YAxis type="category" dataKey="name" width={92} tick={{ fill: "#cbd5e1", fontSize: 11 }} axisLine={false} tickLine={false} />
-                        <Tooltip contentStyle={tooltipStyle} />
-                        <Bar dataKey="seconds" name="Train time (s)" fill="#7c6cf6" radius={[0, 6, 6, 0]} barSize={18} />
-                      </BarChart>
-                    </ResponsiveContainer>
-                  </div>
-                  <p className="mt-2 flex items-center gap-1.5 text-[11px] text-slate-400">
-                    <Clock size={12} /> Linear SVM trains in ~0.11s while delivering the highest Macro-F1.
-                  </p>
+              {/* Single Focused Chart Panel with View Toggle */}
+              <div>
+                <SectionTitle
+                  title={chartView === "metrics" ? "Performance comparison (%)" : "CPU training duration (seconds)"}
+                  subtitle={
+                    chartView === "metrics"
+                      ? "Accuracy, Macro F1, Precision, and Recall across classifiers"
+                      : "Fit time per classifier on identical TF-IDF matrices"
+                  }
+                  action={
+                    <div className="inline-flex rounded-lg border border-white/[0.08] bg-navy-900 p-0.5 text-[11px]">
+                      <button
+                        type="button"
+                        onClick={() => setChartView("metrics")}
+                        className={`rounded-md px-2.5 py-1 font-medium transition-colors ${
+                          chartView === "metrics" ? "bg-accent text-white" : "text-slate-400 hover:text-slate-200"
+                        }`}
+                      >
+                        Metrics
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setChartView("speed")}
+                        className={`rounded-md px-2.5 py-1 font-medium transition-colors ${
+                          chartView === "speed" ? "bg-accent text-white" : "text-slate-400 hover:text-slate-200"
+                        }`}
+                      >
+                        Training Speed
+                      </button>
+                    </div>
+                  }
+                />
+                <div className="rounded-xl border border-white/[0.08] bg-surface p-4">
+                  {chartView === "metrics" ? (
+                    <ModelMetricsComparisonChart data={chartData} height={265} />
+                  ) : (
+                    <>
+                      <ModelTrainTimeChart data={timeData} height={240} />
+                      <p className="mt-2 flex items-center gap-1.5 text-[11px] text-slate-400">
+                        <Clock size={12} /> Linear SVM trains in under 0.15s while delivering the highest Macro-F1.
+                      </p>
+                    </>
+                  )}
                 </div>
               </div>
 
@@ -409,7 +373,7 @@ export default function ModelsPage() {
                 />
                 <div className="grid gap-6 sm:grid-cols-2">
                   {data.cross_domain.map((c) => (
-                    <div key={c.experiment} className="border-l-2 border-cyan/50 pl-4">
+                    <div key={c.experiment} className="border-l border-white/[0.15] pl-4">
                       <p className="text-xs font-semibold uppercase tracking-wider text-slate-200">
                         {c.experiment === "train_twitter_test_phrasebank" ? "Twitter → Financial PhraseBank" : "Financial PhraseBank → Twitter"}
                       </p>
@@ -420,7 +384,7 @@ export default function ModelsPage() {
                         </div>
                         <div>
                           <p className="text-[10px] uppercase text-slate-500">Macro F1</p>
-                          <p className="tabular font-mono text-lg font-semibold text-cyan-light">{(c.f1_macro * 100).toFixed(2)}%</p>
+                          <p className="tabular font-mono text-lg font-semibold text-accent-light">{(c.f1_macro * 100).toFixed(2)}%</p>
                         </div>
                       </div>
                       <p className="mt-1.5 text-xs text-slate-400">
@@ -429,9 +393,9 @@ export default function ModelsPage() {
                     </div>
                   ))}
                 </div>
-                <p className="mt-4 flex items-start gap-1.5 text-xs text-slate-400">
-                  <GitCompare size={14} className="mt-0.5 shrink-0" />
-                  FinBERT transformer fine-tuning is documented as future work and not simulated in this benchmark.
+                <p className="mt-4 flex items-start gap-1.5 text-[11px] text-slate-500">
+                  <GitCompare size={13} className="mt-0.5 shrink-0" />
+                  Metrics are served directly from evaluation_results.json (stratified 80:20 split, seed 42, TF-IDF 1–2 grams).
                 </p>
               </div>
             </motion.div>

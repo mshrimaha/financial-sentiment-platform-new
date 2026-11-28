@@ -22,12 +22,12 @@ export default function MethodologyPage() {
       title="Research Methodology"
       subtitle="Architecture, feature engineering, classical ML evaluation, and confidence-aware multimodal fusion"
     >
-      <div className="grid gap-10 lg:grid-cols-[220px_1fr]">
+      <div className="grid gap-10 lg:grid-cols-[210px_1fr]">
         {/* Sticky section TOC */}
         <aside className="hidden lg:block">
           <div className="sticky top-20 space-y-1 border-l border-white/[0.08] pl-3">
             <p className="px-2 pb-2 text-[10px] font-semibold uppercase tracking-wider text-slate-500">
-              Methodology Sections
+              Sections
             </p>
             {SECTIONS.map((s) => (
               <a
@@ -52,7 +52,7 @@ export default function MethodologyPage() {
           </div>
         </aside>
 
-        {/* Open editorial flow separated by fine rules */}
+        {/* Open editorial flow */}
         <div className="divide-y divide-white/[0.08]">
           <FadeIn className="pb-8">
             <Notice tone="amber">
@@ -70,8 +70,8 @@ export default function MethodologyPage() {
           {/* 1. Research Problem */}
           <section id="problem" className="scroll-mt-24 py-8">
             <ScrollReveal>
-              <div className="flex items-center gap-2 text-cyan-light">
-                <ShieldAlert size={16} />
+              <div className="flex items-center gap-2 text-slate-400">
+                <ShieldAlert size={15} />
                 <span className="font-mono text-xs uppercase tracking-wider">Section 01</span>
               </div>
               <h2 className="mt-1.5 text-xl font-semibold text-white">Research Problem: Modality Gap &amp; Semantic Conflation</h2>
@@ -89,13 +89,13 @@ export default function MethodologyPage() {
                     Positive (bullish), negative (bearish), or neutral directional stance inferred strictly from verbal or OCR text.
                   </p>
                 </div>
-                <div className="border-l-2 border-cyan/60 pl-3.5">
+                <div className="border-l-2 border-accent/60 pl-3.5">
                   <p className="text-xs font-semibold text-white">Axis 2 · Emotional Expression</p>
                   <p className="mt-1 text-xs leading-relaxed text-slate-400">
                     Emoji lexicon hints and reaction emotion groups (amusement, anger, surprise), reported independently.
                   </p>
                 </div>
-                <div className="border-l-2 border-accent/60 pl-3.5">
+                <div className="border-l-2 border-slate-400/50 pl-3.5">
                   <p className="text-xs font-semibold text-white">Axis 3 · Engagement Volume</p>
                   <p className="mt-1 text-xs leading-relaxed text-slate-400">
                     Log-scaled weighted reaction score (0–100), explicitly prevented from voting on market polarity.
@@ -108,13 +108,13 @@ export default function MethodologyPage() {
           {/* 2. Data-Flow Diagram */}
           <section id="architecture" className="scroll-mt-24 py-8">
             <ScrollReveal>
-              <span className="font-mono text-xs uppercase tracking-wider text-cyan-light">Section 02</span>
+              <span className="font-mono text-xs uppercase tracking-wider text-slate-400">Section 02</span>
               <h2 className="mt-1.5 text-xl font-semibold text-white">Multimodal Processing Data-Flow</h2>
               <p className="mt-2 text-xs text-slate-400">
                 Each modality runs independently and emits a verified prediction or honest unavailable status before fusion.
               </p>
 
-              <div className="mt-6 overflow-x-auto rounded-xl border border-white/[0.08] bg-surface/60 p-5">
+              <div className="mt-6 overflow-x-auto rounded-xl border border-white/[0.08] bg-surface p-5">
                 <div className="grid min-w-[680px] grid-cols-5 items-center gap-3 text-xs">
                   <div className="space-y-2">
                     <p className="font-mono text-[10px] uppercase text-slate-500">1. Ingestion</p>
@@ -128,9 +128,9 @@ export default function MethodologyPage() {
                   <div className="space-y-2">
                     <p className="font-mono text-[10px] uppercase text-slate-500">2. Extractors</p>
                     <div className="rounded-md border border-accent/30 bg-accent/10 px-3 py-2 text-slate-100">clean_text + TF-IDF</div>
-                    <div className="rounded-md border border-cyan/30 bg-cyan/10 px-3 py-2 text-slate-100">RapidOCR (ONNX)</div>
-                    <div className="rounded-md border border-white/15 bg-navy-900 px-3 py-2 text-slate-200">Whisper / Transcript</div>
-                    <div className="rounded-md border border-white/15 bg-navy-900 px-3 py-2 text-slate-200">OpenCV + ffmpeg</div>
+                    <div className="rounded-md border border-white/[0.12] bg-navy-900 px-3 py-2 text-slate-100">RapidOCR (ONNX)</div>
+                    <div className="rounded-md border border-white/[0.12] bg-navy-900 px-3 py-2 text-slate-200">Whisper / Transcript</div>
+                    <div className="rounded-md border border-white/[0.12] bg-navy-900 px-3 py-2 text-slate-200">OpenCV + ffmpeg</div>
                   </div>
                   <div className="flex justify-center font-mono text-slate-500">───▶</div>
                   <div className="space-y-3">
@@ -139,7 +139,7 @@ export default function MethodologyPage() {
                       <p className="font-semibold">Confidence-Weighted Vote</p>
                       <p className="mt-1 text-[11px] text-slate-300">Active modalities only; unavailable excluded.</p>
                     </div>
-                    <div className="rounded-md border border-white/15 bg-navy-900 p-3 text-[11px] text-slate-400">
+                    <div className="rounded-md border border-white/[0.1] bg-navy-900 p-3 text-[11px] text-slate-400">
                       Separate axis: Reactions &amp; Emojis (Engagement Score)
                     </div>
                   </div>
@@ -151,8 +151,8 @@ export default function MethodologyPage() {
           {/* 3. Datasets */}
           <section id="datasets" className="scroll-mt-24 py-8">
             <ScrollReveal>
-              <div className="flex items-center gap-2 text-cyan-light">
-                <Database size={16} />
+              <div className="flex items-center gap-2 text-slate-400">
+                <Database size={15} />
                 <span className="font-mono text-xs uppercase tracking-wider">Section 03</span>
               </div>
               <h2 className="mt-1.5 text-xl font-semibold text-white">Datasets &amp; Evaluation Splits</h2>
@@ -177,7 +177,7 @@ export default function MethodologyPage() {
                       <td className="py-3 pr-4 font-semibold text-white">Financial PhraseBank AllAgree (CC BY-NC-SA 3.0)</td>
                       <td className="tabular py-3 pr-4 font-mono">2,264</td>
                       <td className="tabular py-3 pr-4 font-mono text-[11px]">Neutral 1,391 · Pos 570 · Neg 303</td>
-                      <td className="py-3"><Badge tone="cyan">Cross-domain Evaluation Only</Badge></td>
+                      <td className="py-3"><Badge tone="blue">Cross-domain Evaluation Only</Badge></td>
                     </tr>
                     <tr>
                       <td className="py-3 pr-4 font-semibold text-white">CMU-MOSEI &amp; RAVDESS</td>
@@ -194,14 +194,14 @@ export default function MethodologyPage() {
           {/* 4. Preprocessing & TF-IDF */}
           <section id="preprocessing" className="scroll-mt-24 py-8">
             <ScrollReveal>
-              <div className="flex items-center gap-2 text-cyan-light">
-                <Cpu size={16} />
+              <div className="flex items-center gap-2 text-slate-400">
+                <Cpu size={15} />
                 <span className="font-mono text-xs uppercase tracking-wider">Section 04</span>
               </div>
               <h2 className="mt-1.5 text-xl font-semibold text-white">Preprocessing &amp; TF-IDF Feature Extraction</h2>
               <p className="mt-2 text-sm leading-relaxed text-slate-300">
                 Every text input, OCR extract, and audio transcript runs through{" "}
-                <code className="rounded bg-white/[0.06] px-1.5 py-0.5 font-mono text-xs text-cyan-light">ml_service.clean_text()</code>{" "}
+                <code className="rounded bg-white/[0.06] px-1.5 py-0.5 font-mono text-xs text-accent-light">ml_service.clean_text()</code>{" "}
                 mirroring <code className="font-mono text-xs text-slate-200">scripts/train_models.py</code>.
               </p>
               <div className="mt-5 grid gap-8 sm:grid-cols-2">
@@ -232,8 +232,8 @@ export default function MethodologyPage() {
           {/* 5. Classifiers */}
           <section id="models" className="scroll-mt-24 py-8">
             <ScrollReveal>
-              <div className="flex items-center gap-2 text-cyan-light">
-                <GitCompare size={16} />
+              <div className="flex items-center gap-2 text-slate-400">
+                <GitCompare size={15} />
                 <span className="font-mono text-xs uppercase tracking-wider">Section 05</span>
               </div>
               <h2 className="mt-1.5 text-xl font-semibold text-white">Classification Models &amp; Evaluation Protocol</h2>
@@ -258,8 +258,8 @@ export default function MethodologyPage() {
           {/* 6. Multimodal */}
           <section id="multimodal" className="scroll-mt-24 py-8">
             <ScrollReveal>
-              <div className="flex items-center gap-2 text-cyan-light">
-                <Layers size={16} />
+              <div className="flex items-center gap-2 text-slate-400">
+                <Layers size={15} />
                 <span className="font-mono text-xs uppercase tracking-wider">Section 06</span>
               </div>
               <h2 className="mt-1.5 text-xl font-semibold text-white">Multimodal Extensions</h2>
@@ -282,8 +282,8 @@ export default function MethodologyPage() {
           {/* 7. Fusion */}
           <section id="fusion" className="scroll-mt-24 py-8">
             <ScrollReveal>
-              <div className="flex items-center gap-2 text-cyan-light">
-                <CheckCircle2 size={16} />
+              <div className="flex items-center gap-2 text-slate-400">
+                <CheckCircle2 size={15} />
                 <span className="font-mono text-xs uppercase tracking-wider">Section 07</span>
               </div>
               <h2 className="mt-1.5 text-xl font-semibold text-white">Confidence-Aware Late Fusion</h2>
@@ -292,7 +292,7 @@ export default function MethodologyPage() {
                 that yields a valid prediction votes proportionally to <code className="font-mono text-xs">weight × confidence</code>{" "}
                 (text 0.5, image OCR 0.3, audio transcript 0.3, video transcript 0.3, video OCR 0.2).
               </p>
-              <pre className="mt-4 overflow-x-auto rounded-lg border border-white/[0.08] bg-navy-900 p-4 font-mono text-xs text-cyan-light">
+              <pre className="mt-4 overflow-x-auto rounded-lg border border-white/[0.08] bg-navy-900 p-4 font-mono text-xs text-slate-200">
 {`score(c) = Σ [ w_m · conf_m · I(pred_m == c) ] / Σ [ w_m · conf_m ]
 if (top1_score - top2_score) < 0.15 → overall = "mixed"
 unavailable modalities → excluded (never imputed as neutral)`}

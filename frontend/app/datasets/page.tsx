@@ -1,5 +1,5 @@
 "use client";
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import {
   AlertTriangle,
@@ -13,11 +13,12 @@ import {
   Upload,
 } from "lucide-react";
 import { WorkspaceOrPublic } from "@/components/WorkspaceOrPublic";
-import { Badge, EmptyState, ErrorState, Notice, ProgressBar, SectionTitle, Skeleton } from "@/components/ui";
+import { Badge, EmptyState, ErrorState, ProgressBar, SectionTitle, Skeleton } from "@/components/ui";
 import { FadeIn } from "@/components/Motion";
 import { useToast } from "@/components/Toast";
 import { useAuth } from "@/lib/auth";
-import { apiDownload, apiGet, apiUploadWithProgress, fmtDate, sentimentColor } from "@/lib/api";
+import { apiDownload, apiUploadWithProgress, fmtDate, sentimentColor } from "@/lib/api";
+import { invalidateCache, useCachedQuery } from "@/lib/cache";
 
 type Builtin = {
   id: string;
@@ -73,16 +74,9 @@ const MAX_DS_BYTES = 50 * 1024 * 1024;
 export default function DatasetsPage() {
   const { user } = useAuth();
   const { notify } = useToast();
-  const [builtin, setBuiltin] = useState<Builtin[]>([]);
   const [selected, setSelected] = useState("twitter_financial_news");
-  const [preview, setPreview] = useState<Preview | null>(null);
-  const [userDs, setUserDs] = useState<UserDataset[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [previewLoading, setPreviewLoading] = useState(false);
-  const [previewError, setPreviewError] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
-
   const [rowSearch, setRowSearch] = useState("");
+  const [debouncedSearch, setDebouncedSearch] = useState("");
   const [rowLabel, setRowLabel] = useState("all");
 
   const [uploadResult, setUploadResult] = useState<any>(null);
@@ -90,49 +84,39 @@ export default function DatasetsPage() {
   const [uploading, setUploading] = useState(false);
   const [uploadPct, setUploadPct] = useState(0);
 
-  const load = useCallback(async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      const b = await apiGet<Builtin[]>("/api/datasets/builtin");
-      setBuiltin(b);
-      if (user) {
-        const u = await apiGet<UserDataset[]>("/api/datasets/user");
-        setUserDs(u);
-      } else {
-        setUserDs([]);
-      }
-    } catch (e: any) {
-      setError(e?.message || "Could not load datasets.");
-    } finally {
-      setLoading(false);
-    }
-  }, [user]);
-
   useEffect(() => {
-    load();
-  }, [load]);
+    const t = setTimeout(() => setDebouncedSearch(rowSearch.trim()), 250);
+    return () => clearTimeout(t);
+  }, [rowSearch]);
 
-  const loadPreview = useCallback(async (ds: string, q: string, lbl: string) => {
-    setPreviewLoading(true);
-    setPreviewError(null);
-    try {
-      const qs = new URLSearchParams({ dataset: ds, limit: "20" });
-      if (q.trim()) qs.set("search", q.trim());
-      if (lbl !== "all") qs.set("label", lbl);
-      setPreview(await apiGet<Preview>(`/api/datasets/preview?${qs.toString()}`));
-    } catch (e: any) {
-      setPreviewError(e?.message || "Could not load dataset preview.");
-    } finally {
-      setPreviewLoading(false);
-    }
-  }, []);
+  const {
+    data: builtinData,
+    loading: builtinLoading,
+    error: builtinError,
+    reload: reloadBuiltin,
+  } = useCachedQuery<Builtin[]>("/api/datasets/builtin", { userScoped: false, staleMs: 5 * 60 * 1000 });
 
-  useEffect(() => {
-    if (!loading && !error) {
-      loadPreview(selected, rowSearch, rowLabel);
-    }
-  }, [selected, rowSearch, rowLabel, loading, error, loadPreview]);
+  const {
+    data: userDsData,
+    reload: reloadUserDs,
+  } = useCachedQuery<UserDataset[]>(user ? "/api/datasets/user" : null, { staleMs: 30_000 });
+
+  const qs = new URLSearchParams({ dataset: selected, limit: "20" });
+  if (debouncedSearch) qs.set("search", debouncedSearch);
+  if (rowLabel !== "all") qs.set("label", rowLabel);
+
+  const {
+    data: preview,
+    loading: previewLoading,
+    error: previewError,
+    reload: reloadPreview,
+  } = useCachedQuery<Preview>(`/api/datasets/preview?${qs.toString()}`, {
+    userScoped: false,
+    staleMs: 2 * 60 * 1000,
+  });
+
+  const builtin = builtinData || [];
+  const userDs = user ? userDsData || [] : [];
 
   async function onUpload(e: React.ChangeEvent<HTMLInputElement>) {
     const f = e.target.files?.[0];
@@ -164,8 +148,9 @@ export default function DatasetsPage() {
       form.append("file", f);
       const res = await apiUploadWithProgress("/api/datasets/upload", form, (pct) => setUploadPct(pct));
       setUploadResult(res);
+      invalidateCache(["/api/datasets/user"]);
       notify("Dataset uploaded and schema validated.", "success");
-      await load();
+      reloadUserDs();
     } catch (err: any) {
       setUploadError(err?.message || "Dataset upload failed.");
     } finally {
@@ -177,9 +162,9 @@ export default function DatasetsPage() {
   return (
     <WorkspaceOrPublic
       title="Dataset Registry"
-      subtitle="Training corpora, cross-domain evaluation datasets, live row filtering, and custom CSV/JSON upload"
+      subtitle="Training corpora, cross-domain evaluation datasets, live row search, and custom CSV/JSON upload"
     >
-      {loading ? (
+      {builtinLoading ? (
         <div className="space-y-6">
           <div className="grid gap-4 md:grid-cols-2">
             <Skeleton className="h-44 w-full" />
@@ -187,15 +172,10 @@ export default function DatasetsPage() {
           </div>
           <Skeleton className="h-72 w-full" />
         </div>
-      ) : error ? (
-        <ErrorState message={error} onRetry={load} />
+      ) : builtinError ? (
+        <ErrorState message={builtinError} onRetry={reloadBuiltin} />
       ) : (
         <FadeIn className="space-y-8">
-          <Notice>
-            Built-in corpora are verified from their public repositories with original licences and class counts.
-            Training datasets, cross-domain evaluation corpora, and referenced-only emotion resources are strictly separated.
-          </Notice>
-
           {/* Built-in Datasets Selector */}
           <div className="grid gap-4 md:grid-cols-2">
             {builtin.map((d) => {
@@ -208,21 +188,22 @@ export default function DatasetsPage() {
                   onClick={() => {
                     setSelected(d.id);
                     setRowSearch("");
+                    setDebouncedSearch("");
                     setRowLabel("all");
                   }}
-                  className={`rounded-xl border p-5 text-left transition-all ${
+                  className={`rounded-xl border p-5 text-left transition-colors ${
                     active
-                      ? "border-accent/60 bg-surface-elevated/80 shadow-[0_0_0_1px_rgba(59,130,246,0.25)]"
-                      : "border-white/[0.08] bg-surface/60 hover:border-white/[0.2]"
+                      ? "border-accent bg-surface-elevated"
+                      : "border-white/[0.08] bg-surface hover:border-white/[0.18]"
                   }`}
                 >
                   <div className="flex flex-wrap items-start justify-between gap-2">
                     <div className="flex items-center gap-2">
-                      <Database size={16} className="text-cyan-light" />
+                      <Database size={15} className="text-accent-light" />
                       <h3 className="text-sm font-semibold text-white">{d.name}</h3>
                     </div>
                     <div className="flex flex-wrap gap-1.5">
-                      <Badge tone={isTraining ? "green" : "cyan"}>
+                      <Badge tone={isTraining ? "green" : "blue"}>
                         {isTraining ? "Training + In-domain Eval" : "Cross-domain Eval"}
                       </Badge>
                       <Badge tone="slate">
@@ -240,7 +221,7 @@ export default function DatasetsPage() {
                     {Object.entries(d.class_distribution).map(([k, v]) => (
                       <span
                         key={k}
-                        className="tabular rounded-md border border-white/[0.08] bg-navy-900 px-2 py-0.5 font-mono text-[11px]"
+                        className="tabular rounded border border-white/[0.08] bg-navy-900 px-2 py-0.5 font-mono text-[11px]"
                         style={{ color: sentimentColor(k) }}
                       >
                         {k}: {v.toLocaleString()}
@@ -261,44 +242,44 @@ export default function DatasetsPage() {
             })}
           </div>
 
-          {/* Live Dataset Inspector with Search & Label Filter */}
+          {/* Live Dataset Inspector */}
           <div className="border-t border-white/[0.08] pt-8">
             <SectionTitle
               title="Dataset inspection & row search"
-              subtitle="Live quality metrics and searchable rows from processed CSV artifacts"
+              subtitle="Quality metrics and searchable rows from processed CSV artifacts"
               action={
                 <button
                   type="button"
                   onClick={() => apiDownload(`/api/datasets/download-processed?dataset=${selected}`, `${selected}_processed.csv`)}
                   className="btn-ghost !py-1.5 text-xs"
                 >
-                  <Download size={13} /> Download processed CSV
+                  <Download size={13} /> Download CSV
                 </button>
               }
             />
 
             {previewError ? (
-              <ErrorState message={previewError} onRetry={() => loadPreview(selected, rowSearch, rowLabel)} />
+              <ErrorState message={previewError} onRetry={reloadPreview} />
             ) : (
               <div className="space-y-6">
                 {preview && (
                   <>
                     <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-                      <div className="border-l-2 border-accent/60 pl-3.5">
+                      <div className="border-l border-white/[0.12] pl-3.5">
                         <p className="text-[10px] uppercase tracking-wider text-slate-500">Total Records</p>
                         <p className="tabular mt-0.5 font-mono text-xl font-semibold text-white">{preview.total.toLocaleString()}</p>
                       </div>
-                      <div className="border-l-2 border-amber-400/60 pl-3.5">
+                      <div className="border-l border-white/[0.12] pl-3.5">
                         <p className="text-[10px] uppercase tracking-wider text-slate-500">Duplicate Texts</p>
                         <p className="tabular mt-0.5 font-mono text-xl font-semibold text-amber-300">{preview.duplicates}</p>
                       </div>
-                      <div className="border-l-2 border-cyan/60 pl-3.5">
+                      <div className="border-l border-white/[0.12] pl-3.5">
                         <p className="text-[10px] uppercase tracking-wider text-slate-500">Missing Cells</p>
                         <p className="tabular mt-0.5 font-mono text-xl font-semibold text-slate-200">
                           {Object.values(preview.missing).reduce((a, b) => a + b, 0)}
                         </p>
                       </div>
-                      <div className="border-l-2 border-bull/60 pl-3.5">
+                      <div className="border-l border-white/[0.12] pl-3.5">
                         <p className="text-[10px] uppercase tracking-wider text-slate-500">Classes</p>
                         <p className="tabular mt-0.5 font-mono text-xl font-semibold text-slate-200">
                           {Object.keys(preview.class_distribution).length}
@@ -326,7 +307,6 @@ export default function DatasetsPage() {
                   </>
                 )}
 
-                {/* Search & filter controls */}
                 <div className="flex flex-wrap items-center gap-3">
                   <div className="relative min-w-[220px] flex-1">
                     <Search size={14} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" />
@@ -435,8 +415,8 @@ export default function DatasetsPage() {
               />
             ) : (
               <div className="space-y-5">
-                <label className="flex cursor-pointer flex-col items-center gap-2 rounded-xl border border-dashed border-white/[0.15] bg-white/[0.02] px-4 py-8 text-center transition-colors hover:border-accent/50">
-                  <Upload size={18} className="text-cyan-light" />
+                <label className="flex cursor-pointer flex-col items-center gap-2 rounded-xl border border-dashed border-white/[0.15] bg-white/[0.015] px-4 py-8 text-center transition-colors hover:border-accent/50">
+                  <Upload size={18} className="text-accent-light" />
                   <p className="text-sm font-medium text-slate-200">
                     {uploading ? `Uploading & inspecting (${uploadPct}%)…` : "Select a CSV or JSON file"}
                   </p>
@@ -446,12 +426,7 @@ export default function DatasetsPage() {
                   <input type="file" accept=".csv,.json" className="hidden" onChange={onUpload} disabled={uploading} />
                 </label>
 
-                {uploading && (
-                  <div className="space-y-1">
-                    <ProgressBar value={uploadPct} color="#22d3ee" />
-                  </div>
-                )}
-
+                {uploading && <ProgressBar value={uploadPct} color="#3B82F6" />}
                 {uploadError && <ErrorState message={uploadError} />}
 
                 {uploadResult && (

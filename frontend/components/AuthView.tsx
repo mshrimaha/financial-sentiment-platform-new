@@ -18,7 +18,7 @@ import {
 } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { useToast } from "@/components/Toast";
-import { AmbientHeroBackdrop, EASE_OUT, FadeIn } from "@/components/Motion";
+import { EASE_OUT, FadeIn } from "@/components/Motion";
 import { BrandMark } from "./BrandMark";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -126,23 +126,22 @@ function AuthInner({ initialMode }: { initialMode: "login" | "register" }) {
   }
 
   return (
-    <div className="grid min-h-screen bg-canvas lg:grid-cols-[1.05fr_1fr]">
-      {/* Left ambient editorial brief */}
-      <aside className="relative hidden flex-col justify-between overflow-hidden border-r border-white/[0.08] bg-navy-900 p-10 lg:flex">
-        <AmbientHeroBackdrop />
-        <div className="relative flex items-center justify-between">
+    <div className="grid min-h-screen bg-canvas lg:grid-cols-[1fr_1.05fr]">
+      {/* Left understated editorial brief */}
+      <aside className="hidden flex-col justify-between border-r border-white/[0.07] bg-navy-900 p-10 lg:flex">
+        <div className="flex items-center justify-between">
           <BrandMark />
-          <span className="rounded-md border border-white/[0.12] bg-white/[0.03] px-2.5 py-1 font-mono text-[10px] text-slate-300">
-            RESEARCH WORKSPACE
+          <span className="rounded border border-white/[0.1] bg-white/[0.02] px-2.5 py-1 font-mono text-[10px] uppercase tracking-wider text-slate-400">
+            Research Workspace
           </span>
         </div>
 
-        <div className="relative max-w-md space-y-6">
+        <div className="max-w-md space-y-6">
           <div>
-            <p className="text-[11px] font-semibold uppercase tracking-widest text-cyan-light">
-              Multimodal Sentiment Intelligence
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+              Multimodal Sentiment Platform
             </p>
-            <h2 className="mt-2 text-3xl font-semibold leading-tight tracking-tight text-white">
+            <h2 className="mt-2 text-2xl font-semibold leading-snug tracking-tight text-white">
               Structured financial sentiment analysis across text and media.
             </h2>
             <p className="mt-3 text-sm leading-relaxed text-slate-400">
@@ -159,7 +158,7 @@ function AuthInner({ initialMode }: { initialMode: "login" | "register" }) {
               { k: "4 models", v: "NB · LogReg · SVM · RF" },
               { k: "Late fusion", v: "Confidence-weighted voting" },
             ].map((item) => (
-              <div key={item.k} className="border-l-2 border-accent/50 pl-3">
+              <div key={item.k} className="border-l border-white/[0.15] pl-3">
                 <p className="tabular font-mono text-base font-semibold text-white">{item.k}</p>
                 <p className="mt-0.5 text-[11px] text-slate-400">{item.v}</p>
               </div>
@@ -167,7 +166,7 @@ function AuthInner({ initialMode }: { initialMode: "login" | "register" }) {
           </div>
         </div>
 
-        <div className="relative flex items-center justify-between border-t border-white/[0.08] pt-5 text-[11px] text-slate-500">
+        <div className="flex items-center justify-between border-t border-white/[0.07] pt-5 text-[11px] text-slate-500">
           <span>Academic research prototype · Not financial advice</span>
           <Link href="/methodology" className="text-slate-300 hover:text-white">
             Read methodology →
@@ -199,36 +198,21 @@ function AuthInner({ initialMode }: { initialMode: "login" | "register" }) {
               : "Register to run multimodal analyses and persist results to your workspace."}
           </p>
 
-          {/* Animated Switcher */}
-          <div className="relative mt-6 grid grid-cols-2 rounded-lg border border-white/[0.12] bg-navy-900 p-1">
+          <div className="relative mt-6 grid grid-cols-2 rounded-lg border border-white/[0.1] bg-navy-900 p-1">
             <Link
               href={next !== "/dashboard" ? `/login?next=${encodeURIComponent(next)}` : "/login"}
               className={`relative z-10 rounded-md py-2 text-center text-xs font-medium transition-colors ${
-                mode === "login" ? "text-white" : "text-slate-400 hover:text-white"
+                mode === "login" ? "bg-accent text-white" : "text-slate-400 hover:text-white"
               }`}
             >
-              {mode === "login" && (
-                <motion.span
-                  layoutId="auth-mode-pill"
-                  className="absolute inset-0 -z-10 rounded-md bg-accent"
-                  transition={{ type: "spring", stiffness: 360, damping: 30 }}
-                />
-              )}
-              Log in
+              Sign in
             </Link>
             <Link
               href={next !== "/dashboard" ? `/register?next=${encodeURIComponent(next)}` : "/register"}
               className={`relative z-10 rounded-md py-2 text-center text-xs font-medium transition-colors ${
-                mode === "register" ? "text-white" : "text-slate-400 hover:text-white"
+                mode === "register" ? "bg-accent text-white" : "text-slate-400 hover:text-white"
               }`}
             >
-              {mode === "register" && (
-                <motion.span
-                  layoutId="auth-mode-pill"
-                  className="absolute inset-0 -z-10 rounded-md bg-accent"
-                  transition={{ type: "spring", stiffness: 360, damping: 30 }}
-                />
-              )}
               Create account
             </Link>
           </div>
@@ -318,7 +302,7 @@ function AuthInner({ initialMode }: { initialMode: "login" | "register" }) {
                 <motion.div
                   initial={{ opacity: 0, y: 4 }}
                   animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.2, ease: EASE_OUT }}
+                  transition={{ duration: 0.18, ease: EASE_OUT }}
                   className="mt-2.5 rounded-lg border border-white/[0.1] bg-navy-900 p-3"
                 >
                   <div className="flex items-center justify-between text-[11px]">
@@ -404,7 +388,7 @@ function AuthInner({ initialMode }: { initialMode: "login" | "register" }) {
                   )}
                 </div>
 
-                <label className="flex cursor-pointer items-start gap-2.5 rounded-lg border border-white/[0.1] bg-navy-900/70 p-3 text-xs text-slate-300">
+                <label className="flex cursor-pointer items-start gap-2.5 rounded-lg border border-white/[0.1] bg-navy-900 p-3 text-xs text-slate-300">
                   <input
                     type="checkbox"
                     checked={acceptedTerms}
@@ -432,15 +416,14 @@ function AuthInner({ initialMode }: { initialMode: "login" | "register" }) {
             )}
 
             {showForgot && mode === "login" && (
-              <div className="rounded-lg border border-accent/30 bg-accent/5 p-3 text-xs leading-relaxed text-slate-300">
+              <div className="rounded-lg border border-white/[0.1] bg-surface p-3 text-xs leading-relaxed text-slate-300">
                 <div className="flex items-start gap-2">
                   <HelpCircle size={15} className="mt-0.5 shrink-0 text-accent-light" />
                   <div>
                     <p className="font-medium text-white">Local prototype authentication</p>
                     <p className="mt-1 text-slate-400">
-                      This local build stores accounts in SQLite without an outbound SMTP mail server, so email
-                      reset links are not dispatched automatically. Once signed in, you can change your password
-                      anytime in <span className="text-slate-200">Settings</span>.
+                      This local build stores accounts in SQLite without an outbound SMTP mail server. Once signed in,
+                      you can change your password anytime in <span className="text-slate-200">Settings</span>.
                     </p>
                   </div>
                 </div>

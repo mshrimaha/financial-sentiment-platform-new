@@ -1,9 +1,9 @@
 "use client";
-import { useEffect, useState } from "react";
 import { AlertTriangle, Brain, CheckCircle2, ExternalLink, FileText, GitCompare, Layers } from "lucide-react";
 import { WorkspaceOrPublic } from "@/components/WorkspaceOrPublic";
-import { Badge, Card, ErrorState, Notice, SectionTitle, Spinner } from "@/components/ui";
-import { apiGet } from "@/lib/api";
+import { Badge, Card, ErrorState, Notice, SectionTitle, Skeleton } from "@/components/ui";
+import { FadeIn } from "@/components/Motion";
+import { useCachedQuery } from "@/lib/cache";
 
 type Article = {
   title: string;
@@ -58,16 +58,11 @@ const COMPARISON = [
 ];
 
 export default function ResearchPage() {
-  const [arts, setArts] = useState<Article[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    apiGet<Article[]>("/api/research/articles")
-      .then(setArts)
-      .catch((e: any) => setError(e?.message || "Could not load research articles."))
-      .finally(() => setLoading(false));
-  }, []);
+  const { data, loading, error, reload } = useCachedQuery<Article[]>("/api/research/articles", {
+    userScoped: false,
+    staleMs: 10 * 60 * 1000,
+  });
+  const arts = data || [];
 
   return (
     <WorkspaceOrPublic
@@ -75,11 +70,14 @@ export default function ResearchPage() {
       subtitle="Verified peer-reviewed and arXiv references with DOI links"
     >
       {loading ? (
-        <Spinner label="Loading research registry…" />
+        <div className="space-y-5">
+          <Skeleton className="h-44 w-full" />
+          <Skeleton className="h-64 w-full" />
+        </div>
       ) : error ? (
-        <ErrorState message={error} />
+        <ErrorState message={error} onRetry={reload} />
       ) : (
-        <div className="animate-fade-in space-y-6">
+        <FadeIn className="space-y-6">
           <Notice tone="amber">
             <span className="flex items-start gap-2">
               <AlertTriangle size={14} className="mt-0.5 shrink-0" />
@@ -96,8 +94,8 @@ export default function ResearchPage() {
               {COMPARISON.map(({ approach, example, strengths, limits, ours, icon: Icon }) => (
                 <div
                   key={approach}
-                  className={`rounded-md border p-4 ${
-                    approach.includes("FinSentinel") ? "border-accent/40 bg-accent/[0.05]" : "border-slate-400/15 bg-navy-900"
+                  className={`rounded-lg border p-4 ${
+                    approach.includes("FinSentinel") ? "border-accent/40 bg-accent/[0.04]" : "border-white/[0.08] bg-navy-900"
                   }`}
                 >
                   <div className="flex items-center gap-2">
@@ -120,7 +118,7 @@ export default function ResearchPage() {
             <div className="-mx-5 overflow-x-auto">
               <table className="w-full min-w-[1000px]">
                 <thead>
-                  <tr className="border-y border-slate-400/15 bg-navy-900/70">
+                  <tr className="border-y border-white/[0.08] bg-navy-900/70">
                     <th className="th">Paper</th>
                     <th className="th">Year</th>
                     <th className="th">Dataset</th>
@@ -129,9 +127,9 @@ export default function ResearchPage() {
                     <th className="th">How FinSentinel Differs</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-400/10">
+                <tbody className="divide-y divide-white/[0.05]">
                   {arts.map((a) => (
-                    <tr key={a.title} className="align-top hover:bg-surface-elevated/40">
+                    <tr key={a.title} className="align-top hover:bg-white/[0.02]">
                       <td className="td max-w-[260px]">
                         <a href={a.link} target="_blank" rel="noreferrer" className="group inline-flex items-start gap-1 text-xs font-semibold text-white hover:text-accent-light">
                           <span>{a.title}</span>
@@ -154,7 +152,7 @@ export default function ResearchPage() {
               </table>
             </div>
           </Card>
-        </div>
+        </FadeIn>
       )}
     </WorkspaceOrPublic>
   );

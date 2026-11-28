@@ -1,35 +1,31 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { ArrowLeft, Trash2 } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
-import { Badge, Card, ErrorState, ProgressBar, SectionTitle, Spinner } from "@/components/ui";
+import { Badge, Card, ErrorState, ProgressBar, SectionTitle, Skeleton } from "@/components/ui";
+import { FadeIn } from "@/components/Motion";
 import { useToast } from "@/components/Toast";
 import { RequireAuth } from "@/lib/auth";
-import { apiDelete, apiGet, fmtFullDate, sentimentColor } from "@/lib/api";
+import { apiDelete, fmtFullDate, sentimentColor } from "@/lib/api";
+import { invalidateCache, useCachedQuery } from "@/lib/cache";
 
 export default function AnalysisDetailPage() {
   const { id } = useParams<{ id: string }>();
   const router = useRouter();
   const { notify } = useToast();
-  const [data, setData] = useState<any>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
 
-  useEffect(() => {
-    if (!id) return;
-    setLoading(true);
-    apiGet(`/api/analyses/${encodeURIComponent(id)}`)
-      .then(setData)
-      .catch((e: any) => setError(e?.message || "Could not load analysis record."))
-      .finally(() => setLoading(false));
-  }, [id]);
+  const { data, loading, error } = useCachedQuery<any>(
+    id ? `/api/analyses/${encodeURIComponent(id)}` : null,
+    { staleMs: 60_000 }
+  );
 
   async function doDelete() {
     try {
       await apiDelete(`/api/analyses/${encodeURIComponent(id)}`);
+      invalidateCache(["/api/dashboard/stats", "/api/analyses", "/api/stocks"]);
       notify("Analysis deleted.", "success");
       router.replace("/history");
     } catch (e: any) {
@@ -41,7 +37,7 @@ export default function AnalysisDetailPage() {
     <RequireAuth>
       <AppShell
         title="Analysis Report"
-        subtitle={data ? `Record ${data.id}` : "Detailed multimodal analysis record"}
+        subtitle={data ? `Record ${data.id.slice(0, 8)}` : "Detailed multimodal analysis record"}
         actions={
           <Link href="/history" className="btn-ghost !px-3 !py-1.5 text-xs">
             <ArrowLeft size={13} /> Back to history
@@ -49,14 +45,20 @@ export default function AnalysisDetailPage() {
         }
       >
         {loading ? (
-          <Spinner label="Loading analysis details…" />
+          <div className="space-y-4">
+            <Skeleton className="h-36 w-full" />
+            <div className="grid gap-5 lg:grid-cols-2">
+              <Skeleton className="h-56 w-full" />
+              <Skeleton className="h-56 w-full" />
+            </div>
+          </div>
         ) : error ? (
           <ErrorState message={error} />
         ) : data ? (
-          <div className="space-y-5">
+          <FadeIn className="space-y-5">
             <Card className="relative overflow-hidden">
               <div className="absolute inset-x-0 top-0 h-1" style={{ backgroundColor: sentimentColor(data.sentiment) }} />
-              <div className="flex flex-wrap items-start justify-between gap-4">
+              <div className="flex flex-wrap items-start justify-between gap-4 pt-1">
                 <div>
                   <div className="flex items-center gap-2">
                     <Badge tone="blue">{data.modality}</Badge>
@@ -109,14 +111,14 @@ export default function AnalysisDetailPage() {
                 <div className="space-y-3">
                   <div>
                     <p className="label">Original input</p>
-                    <p className="rounded border border-slate-400/10 bg-navy-900 p-3 text-xs leading-relaxed text-slate-200">
+                    <p className="rounded-lg border border-white/[0.06] bg-navy-900 p-3 text-xs leading-relaxed text-slate-200">
                       {data.input_text || "—"}
                     </p>
                   </div>
                   {data.extracted_text && data.extracted_text !== data.input_text && (
                     <div>
                       <p className="label">Extracted OCR / Transcript</p>
-                      <p className="rounded border border-slate-400/10 bg-navy-900 p-3 text-xs leading-relaxed text-slate-200">
+                      <p className="rounded-lg border border-white/[0.06] bg-navy-900 p-3 text-xs leading-relaxed text-slate-200">
                         {data.extracted_text}
                       </p>
                     </div>
@@ -180,7 +182,7 @@ export default function AnalysisDetailPage() {
                       <p className="label">Matched TF-IDF terms</p>
                       <div className="flex flex-wrap gap-1.5">
                         {data.keywords.map((kw: any) => (
-                          <span key={kw.term} className="rounded border border-slate-400/20 bg-navy-900 px-2 py-0.5 font-mono text-[11px] text-slate-300">
+                          <span key={kw.term} className="rounded border border-white/[0.1] bg-navy-900 px-2 py-0.5 font-mono text-[11px] text-slate-300">
                             {kw.term} ({Number(kw.weight).toFixed(2)})
                           </span>
                         ))}
@@ -191,13 +193,13 @@ export default function AnalysisDetailPage() {
                   {data.engagement_score != null && (
                     <div>
                       <p className="label">Engagement score (separate axis)</p>
-                      <p className="font-mono text-sm text-violet-light">{data.engagement_score} / 100</p>
+                      <p className="font-mono text-sm text-cyan-light">{data.engagement_score} / 100</p>
                     </div>
                   )}
                 </div>
               </Card>
             </div>
-          </div>
+          </FadeIn>
         ) : null}
       </AppShell>
     </RequireAuth>

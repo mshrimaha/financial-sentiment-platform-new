@@ -1,11 +1,10 @@
 "use client";
-import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { CheckCircle2, AlertTriangle, XCircle, ArrowRight, RefreshCw, ShieldCheck } from "lucide-react";
 import { WorkspaceOrPublic } from "@/components/WorkspaceOrPublic";
 import { Badge, ErrorState, Notice, SectionTitle, Skeleton } from "@/components/ui";
 import { FadeIn } from "@/components/Motion";
-import { apiGet } from "@/lib/api";
+import { useCachedQuery } from "@/lib/cache";
 
 type Health = {
   status: string;
@@ -17,27 +16,16 @@ type Health = {
 };
 
 export default function AboutPage() {
-  const [health, setHealth] = useState<Health | null>(null);
-  const [healthLoading, setHealthLoading] = useState(true);
-  const [healthError, setHealthError] = useState<string | null>(null);
-
-  const checkHealth = useCallback(async () => {
-    setHealthLoading(true);
-    setHealthError(null);
-    try {
-      const h = await apiGet<Health>("/api/health");
-      setHealth(h);
-    } catch (e: any) {
-      setHealth(null);
-      setHealthError(e?.message || "Unable to reach backend /api/health.");
-    } finally {
-      setHealthLoading(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    checkHealth();
-  }, [checkHealth]);
+  const {
+    data: health,
+    loading: healthLoading,
+    validating,
+    error: healthError,
+    reload: checkHealth,
+  } = useCachedQuery<Health>("/api/health", {
+    userScoped: false,
+    staleMs: 60 * 1000,
+  });
 
   const capabilities = [
     {
@@ -86,13 +74,13 @@ export default function AboutPage() {
 
   return (
     <WorkspaceOrPublic
-      title="About FinSentinel"
-      subtitle="Research architecture, technology stack, and live runtime capability diagnostics"
+      title="System & Architecture"
+      subtitle="Research overview, technology stack, and live runtime capability diagnostics"
     >
-      <FadeIn className="space-y-10">
+      <FadeIn className="space-y-9">
         <div className="grid gap-10 border-b border-white/[0.08] pb-8 lg:grid-cols-[1.3fr_1fr]">
-          <div className="space-y-4">
-            <p className="text-[11px] font-semibold uppercase tracking-widest text-cyan-light">Project Overview</p>
+          <div className="space-y-3.5">
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Project Overview</p>
             <h2 className="text-xl font-semibold text-white">Honest, reproducible multimodal sentiment research</h2>
             <p className="text-sm leading-relaxed text-slate-300">
               <strong>FinSentinel</strong> extends text-based financial social media sentiment analysis into a unified
@@ -106,7 +94,7 @@ export default function AboutPage() {
             </p>
             <div className="flex flex-wrap gap-2.5 pt-2">
               <Link href="/methodology" className="btn-primary text-xs">
-                Read Methodology <ArrowRight size={14} />
+                Methodology <ArrowRight size={14} />
               </Link>
               <Link href="/models" className="btn-ghost text-xs">
                 Model Results
@@ -118,11 +106,11 @@ export default function AboutPage() {
           </div>
 
           <div className="border-l border-white/[0.08] pl-0 lg:pl-8">
-            <p className="text-[11px] font-semibold uppercase tracking-widest text-slate-400">Technology Stack</p>
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Technology Stack</p>
             <dl className="mt-3 divide-y divide-white/[0.06] text-xs">
               <div className="flex justify-between py-2.5">
                 <dt className="text-slate-400">Frontend</dt>
-                <dd className="font-mono text-slate-200">Next.js 14 · React 18 · Framer Motion</dd>
+                <dd className="font-mono text-slate-200">Next.js 14 · React 18 · Tailwind</dd>
               </div>
               <div className="flex justify-between py-2.5">
                 <dt className="text-slate-400">Backend API</dt>
@@ -138,7 +126,7 @@ export default function AboutPage() {
               </div>
               <div className="flex justify-between py-2.5">
                 <dt className="text-slate-400">Persistence</dt>
-                <dd className="font-mono text-slate-200">SQLite (local) · Postgres RLS schema</dd>
+                <dd className="font-mono text-slate-200">SQLite WAL · Postgres RLS schema</dd>
               </div>
               <div className="flex justify-between py-2.5">
                 <dt className="text-slate-400">Reporting</dt>
@@ -162,8 +150,8 @@ export default function AboutPage() {
                 ) : (
                   <Badge tone="green">API v{health?.version} online</Badge>
                 )}
-                <button type="button" onClick={checkHealth} disabled={healthLoading} className="btn-ghost !py-1 text-xs">
-                  <RefreshCw size={12} className={healthLoading ? "animate-spin" : ""} /> Refresh
+                <button type="button" onClick={checkHealth} disabled={healthLoading || validating} className="btn-ghost !py-1 text-xs">
+                  <RefreshCw size={12} className={healthLoading || validating ? "animate-spin" : ""} /> Refresh
                 </button>
               </div>
             }

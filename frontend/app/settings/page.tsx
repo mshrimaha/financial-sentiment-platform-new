@@ -1,9 +1,10 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Check, KeyRound, LogOut, Shield, User as UserIcon, X } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
 import { Badge, Card, Notice, SectionTitle } from "@/components/ui";
+import { FadeIn } from "@/components/Motion";
 import { evaluatePassword } from "@/components/AuthView";
 import { useToast } from "@/components/Toast";
 import { RequireAuth, useAuth } from "@/lib/auth";
@@ -24,6 +25,13 @@ export default function SettingsPage() {
   const [confirmPassword, setConfirmPassword] = useState("");
   const [pwBusy, setPwBusy] = useState(false);
   const [pwError, setPwError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (user) {
+      setFullName((prev) => prev || user.full_name || "");
+      setEmail((prev) => prev || user.email || "");
+    }
+  }, [user]);
 
   const pwEval = evaluatePassword(newPassword);
 
@@ -91,7 +99,7 @@ export default function SettingsPage() {
   return (
     <RequireAuth>
       <AppShell title="Settings" subtitle="Manage your researcher profile, password, and session">
-        <div className="grid gap-6 lg:grid-cols-[1.2fr_1fr]">
+        <FadeIn className="grid gap-6 lg:grid-cols-[1.2fr_1fr]">
           <div className="space-y-6">
             {/* Profile */}
             <Card>
@@ -127,7 +135,7 @@ export default function SettingsPage() {
                   />
                 </div>
                 {profileError && (
-                  <p className="rounded border border-bear/30 bg-bear/10 px-3 py-2 text-xs text-red-200">
+                  <p className="rounded-lg border border-bear/30 bg-bear/10 px-3 py-2 text-xs text-red-200">
                     {profileError}
                   </p>
                 )}
@@ -169,7 +177,7 @@ export default function SettingsPage() {
                     onChange={(e) => setNewPassword(e.target.value)}
                   />
                   {newPassword.length > 0 && (
-                    <div className="mt-2 rounded border border-slate-400/15 bg-navy-900 p-2.5">
+                    <div className="mt-2 rounded-lg border border-white/[0.1] bg-navy-900 p-2.5">
                       <div className="mb-1.5 flex items-center justify-between text-[11px]">
                         <span className="text-slate-400">Strength</span>
                         <span
@@ -213,7 +221,7 @@ export default function SettingsPage() {
                   />
                 </div>
                 {pwError && (
-                  <p className="rounded border border-bear/30 bg-bear/10 px-3 py-2 text-xs text-red-200">
+                  <p className="rounded-lg border border-bear/30 bg-bear/10 px-3 py-2 text-xs text-red-200">
                     {pwError}
                   </p>
                 )}
@@ -232,7 +240,7 @@ export default function SettingsPage() {
                 subtitle="Workspace ownership and authentication details"
                 action={<Shield size={16} className="text-accent-light" />}
               />
-              <dl className="divide-y divide-slate-400/10 text-xs">
+              <dl className="divide-y divide-white/[0.06] text-xs">
                 <div className="flex items-center justify-between py-2.5">
                   <dt className="text-slate-400">Account ID</dt>
                   <dd className="font-mono text-[11px] text-slate-200">{user?.id}</dd>
@@ -249,10 +257,10 @@ export default function SettingsPage() {
                 </div>
                 <div className="flex items-center justify-between py-2.5">
                   <dt className="text-slate-400">Persistence layer</dt>
-                  <dd className="text-slate-300">SQLite (local prototype)</dd>
+                  <dd className="text-slate-300">SQLite WAL (local prototype)</dd>
                 </div>
               </dl>
-              <div className="mt-5 border-t border-slate-400/15 pt-4">
+              <div className="mt-5 border-t border-white/[0.08] pt-4">
                 <button onClick={handleLogout} className="btn-danger w-full text-xs">
                   <LogOut size={14} /> Sign out of this session
                 </button>
@@ -264,7 +272,7 @@ export default function SettingsPage() {
               your account ID on the backend. Other users cannot view or delete your records.
             </Notice>
           </div>
-        </div>
+        </FadeIn>
       </AppShell>
     </RequireAuth>
   );

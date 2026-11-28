@@ -183,22 +183,24 @@ export async function apiDownload(path: string, filename: string, method: "GET" 
 }
 
 export const SENTIMENT_STYLE: Record<string, { bg: string; text: string; label: string }> = {
-  positive: { bg: "bg-bull/10 border border-bull/30", text: "text-bull", label: "Bullish (positive)" },
-  negative: { bg: "bg-bear/10 border border-bear/30", text: "text-bear", label: "Bearish (negative)" },
-  neutral: { bg: "bg-slate-400/10 border border-slate-400/25", text: "text-slate-300", label: "Neutral" },
-  mixed: { bg: "bg-violet/10 border border-violet/30", text: "text-violet-light", label: "Mixed" },
+  positive: { bg: "bg-bull/10 border border-bull/25", text: "text-bull", label: "Bullish (positive)" },
+  negative: { bg: "bg-bear/10 border border-bear/25", text: "text-bear", label: "Bearish (negative)" },
+  neutral: { bg: "bg-slate-400/10 border border-slate-400/20", text: "text-slate-300", label: "Neutral" },
+  mixed: { bg: "bg-amber-400/10 border border-amber-400/25", text: "text-amber-300", label: "Mixed" },
 };
 
 export function sentimentColor(s?: string | null) {
   switch (s) {
     case "positive":
-      return "#10b981";
+      return "#10B981";
     case "negative":
-      return "#ef4444";
+      return "#EF4444";
     case "neutral":
-      return "#94a3b8";
+      return "#94A3B8";
+    case "mixed":
+      return "#F59E0B";
     default:
-      return "#22d3ee";
+      return "#64748B";
   }
 }
 
