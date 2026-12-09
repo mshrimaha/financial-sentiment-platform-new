@@ -27,7 +27,9 @@ type Health = {
   models_loaded: boolean;
   ocr_available: boolean;
   whisper_available: boolean;
+  stt_engine?: string | null;
   ffmpeg_available: boolean;
+  ffmpeg_source?: string | null;
 };
 
 type FeatureItem = {
@@ -204,7 +206,7 @@ export default function FeaturesPage() {
               <Badge tone={health.ocr_available ? "green" : "amber"}>OCR {health.ocr_available ? "Active" : "Unavailable"}</Badge>
               <Badge tone={health.ffmpeg_available ? "green" : "amber"}>ffmpeg {health.ffmpeg_available ? "Active" : "Unavailable"}</Badge>
               <Badge tone={health.whisper_available ? "green" : "slate"}>
-                Whisper {health.whisper_available ? "Active" : "Manual Fallback"}
+                STT {health.whisper_available ? (health.stt_engine || "Active") : "Manual Fallback"}
               </Badge>
             </div>
           ) : (

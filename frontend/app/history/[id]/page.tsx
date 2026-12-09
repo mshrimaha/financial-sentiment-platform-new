@@ -199,6 +199,194 @@ export default function AnalysisDetailPage() {
                 </div>
               </Card>
             </div>
+
+            {data.modality === "video" && data.raw_metadata?.ocr_analysis && (
+              <Card>
+                <SectionTitle
+                  title="Visual / OCR Analysis"
+                  subtitle="Representative video frame sampling, RapidOCR text extraction, and OCR sentiment"
+                />
+                {(() => {
+                  const oa = data.raw_metadata.ocr_analysis;
+                  const kws: { term: string; weight: number }[] = oa.keywords || [];
+                  return (
+                    <div className="space-y-4">
+                      <div className="grid grid-cols-2 gap-3 text-xs sm:grid-cols-4">
+                        <div className="rounded-lg border border-white/[0.06] bg-navy-900 p-2.5">
+                          <p className="text-[10px] text-slate-500">Video duration</p>
+                          <p className="font-mono text-slate-200">
+                            {data.raw_metadata?.frames?.duration_sec != null ? `${data.raw_metadata.frames.duration_sec}s` : "—"}
+                          </p>
+                        </div>
+                        <div className="rounded-lg border border-white/[0.06] bg-navy-900 p-2.5">
+                          <p className="text-[10px] text-slate-500">Frames extracted</p>
+                          <p className="font-mono text-slate-200">{data.raw_metadata?.frames?.frames?.length ?? 0}</p>
+                        </div>
+                        <div className="rounded-lg border border-white/[0.06] bg-navy-900 p-2.5">
+                          <p className="text-[10px] text-slate-500">OCR status</p>
+                          <p className="font-mono text-slate-200">{oa.ocr_status || "—"}</p>
+                        </div>
+                        <div className="rounded-lg border border-white/[0.06] bg-navy-900 p-2.5">
+                          <p className="text-[10px] text-slate-500">OCR engine</p>
+                          <p className="font-mono text-slate-200">{oa.ocr_engine || "—"}</p>
+                        </div>
+                      </div>
+
+                      <div>
+                        <p className="label">Extracted OCR text</p>
+                        {oa.extracted_text ? (
+                          <p className="rounded-lg border border-white/[0.06] bg-navy-900 p-3 text-xs leading-relaxed text-slate-200">
+                            {oa.extracted_text}
+                          </p>
+                        ) : (
+                          <p className="rounded-lg border border-amber-400/25 bg-amber-400/5 p-3 text-xs text-amber-200/90">
+                            No readable visual text detected. {oa.failure_reason || ""}
+                          </p>
+                        )}
+                      </div>
+
+                      <div className="grid gap-4 sm:grid-cols-2">
+                        <div>
+                          <p className="label">OCR-derived sentiment</p>
+                          {oa.sentiment ? (
+                            <p className="text-sm font-semibold capitalize" style={{ color: sentimentColor(oa.sentiment) }}>
+                              {oa.sentiment_label || oa.sentiment}
+                            </p>
+                          ) : (
+                            <p className="text-xs text-slate-400">Unavailable (not classified as Neutral)</p>
+                          )}
+                        </div>
+                        <div>
+                          <p className="label">OCR sentiment confidence</p>
+                          {oa.confidence != null ? (
+                            <div className="space-y-1">
+                              <p className="tabular font-mono text-xs text-white">
+                                {(Number(oa.confidence) * 100).toFixed(2)}%
+                              </p>
+                              <ProgressBar value={Number(oa.confidence) * 100} color={sentimentColor(oa.sentiment)} />
+                            </div>
+                          ) : (
+                            <p className="font-mono text-xs text-slate-500">—</p>
+                          )}
+                        </div>
+                      </div>
+
+                      <div>
+                        <p className="label">Financial keywords (OCR)</p>
+                        {kws.length > 0 ? (
+                          <div className="flex flex-wrap gap-1.5">
+                            {kws.map((kw) => (
+                              <span
+                                key={kw.term}
+                                className="rounded border border-white/[0.1] bg-navy-900 px-2 py-0.5 font-mono text-[11px] text-slate-300"
+                              >
+                                {kw.term} ({Number(kw.weight).toFixed(2)})
+                              </span>
+                            ))}
+                          </div>
+                        ) : (
+                          <p className="text-xs text-slate-500">None matched</p>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })()}
+              </Card>
+            )}
+
+            {(data.modality === "audio" || data.modality === "video") && data.raw_metadata?.audio_analysis && (
+              <Card>
+                <SectionTitle
+                  title="Audio Analysis"
+                  subtitle="Audio extraction, speech-to-text transcription, and audio-derived financial sentiment"
+                />
+                {(() => {
+                  const aa = data.raw_metadata.audio_analysis;
+                  const kws: { term: string; weight: number }[] = aa.keywords || [];
+                  return (
+                    <div className="space-y-4">
+                      <div className="grid grid-cols-2 gap-3 text-xs sm:grid-cols-4">
+                        <div className="rounded-lg border border-white/[0.06] bg-navy-900 p-2.5">
+                          <p className="text-[10px] text-slate-500">Audio extraction</p>
+                          <p className="font-mono text-slate-200">{aa.audio_extraction_status || "—"}</p>
+                        </div>
+                        <div className="rounded-lg border border-white/[0.06] bg-navy-900 p-2.5">
+                          <p className="text-[10px] text-slate-500">Audio duration</p>
+                          <p className="font-mono text-slate-200">
+                            {aa.audio_duration_sec != null ? `${aa.audio_duration_sec}s` : "—"}
+                          </p>
+                        </div>
+                        <div className="rounded-lg border border-white/[0.06] bg-navy-900 p-2.5">
+                          <p className="text-[10px] text-slate-500">Transcription status</p>
+                          <p className="font-mono text-slate-200">{aa.transcription_status || "—"}</p>
+                        </div>
+                        <div className="rounded-lg border border-white/[0.06] bg-navy-900 p-2.5">
+                          <p className="text-[10px] text-slate-500">STT engine</p>
+                          <p className="font-mono text-slate-200">{aa.transcription_engine || "—"}</p>
+                        </div>
+                      </div>
+
+                      <div>
+                        <p className="label">Extracted transcript</p>
+                        {aa.transcript ? (
+                          <p className="rounded-lg border border-white/[0.06] bg-navy-900 p-3 text-xs leading-relaxed text-slate-200">
+                            {aa.transcript}
+                          </p>
+                        ) : (
+                          <p className="rounded-lg border border-amber-400/25 bg-amber-400/5 p-3 text-xs text-amber-200/90">
+                            Audio transcript unavailable: {aa.failure_reason || "No readable speech was detected."}
+                          </p>
+                        )}
+                      </div>
+
+                      <div className="grid gap-4 sm:grid-cols-2">
+                        <div>
+                          <p className="label">Audio financial sentiment</p>
+                          {aa.sentiment ? (
+                            <p className="text-sm font-semibold capitalize" style={{ color: sentimentColor(aa.sentiment) }}>
+                              {aa.sentiment_label || aa.sentiment}
+                            </p>
+                          ) : (
+                            <p className="text-xs text-slate-400">Unavailable (not classified as Neutral)</p>
+                          )}
+                        </div>
+                        <div>
+                          <p className="label">Audio sentiment confidence</p>
+                          {aa.confidence != null ? (
+                            <div className="space-y-1">
+                              <p className="tabular font-mono text-xs text-white">
+                                {(Number(aa.confidence) * 100).toFixed(2)}%
+                              </p>
+                              <ProgressBar value={Number(aa.confidence) * 100} color={sentimentColor(aa.sentiment)} />
+                            </div>
+                          ) : (
+                            <p className="font-mono text-xs text-slate-500">—</p>
+                          )}
+                        </div>
+                      </div>
+
+                      <div>
+                        <p className="label">Relevant financial keywords (audio)</p>
+                        {kws.length > 0 ? (
+                          <div className="flex flex-wrap gap-1.5">
+                            {kws.map((kw) => (
+                              <span
+                                key={kw.term}
+                                className="rounded border border-white/[0.1] bg-navy-900 px-2 py-0.5 font-mono text-[11px] text-slate-300"
+                              >
+                                {kw.term} ({Number(kw.weight).toFixed(2)})
+                              </span>
+                            ))}
+                          </div>
+                        ) : (
+                          <p className="text-xs text-slate-500">None matched</p>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })()}
+              </Card>
+            )}
           </FadeIn>
         ) : null}
       </AppShell>

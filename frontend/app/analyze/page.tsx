@@ -41,7 +41,7 @@ const MAX_UPLOAD_BYTES = 50 * 1024 * 1024;
 const ALLOWED_EXT: Record<Exclude<Tab, "text">, string[]> = {
   image: [".jpg", ".jpeg", ".png", ".gif", ".bmp", ".webp"],
   audio: [".wav", ".mp3", ".m4a", ".ogg", ".flac"],
-  video: [".mp4", ".mov", ".avi", ".mkv", ".webm"],
+  video: [".mp4", ".mov", ".avi", ".mkv", ".webm", ".m4v", ".wmv", ".flv"],
 };
 
 const SAMPLES = [
@@ -79,10 +79,13 @@ function AnalyzeInner() {
     staleMs: 5 * 60 * 1000,
   });
 
-  const { data: health } = useCachedQuery<{ ocr_available?: boolean; whisper_available?: boolean; ffmpeg_available?: boolean }>(
-    "/api/health",
-    { userScoped: false, staleMs: 60 * 1000 }
-  );
+  const { data: health } = useCachedQuery<{
+    ocr_available?: boolean;
+    whisper_available?: boolean;
+    stt_engine?: string | null;
+    ffmpeg_available?: boolean;
+    ffmpeg_source?: string | null;
+  }>("/api/health", { userScoped: false, staleMs: 60 * 1000 });
 
   const availableModels = modelInfo?.available_models || [];
   useEffect(() => {
@@ -107,7 +110,7 @@ function AnalyzeInner() {
       : tab === "audio"
       ? ".wav,.mp3,.m4a,.ogg,.flac"
       : tab === "video"
-      ? ".mp4,.mov,.avi,.mkv,.webm"
+      ? ".mp4,.mov,.avi,.mkv,.webm,.m4v,.wmv,.flv"
       : "";
 
   function clearFile() {
@@ -330,12 +333,14 @@ function AnalyzeInner() {
                   </div>
                 )}
 
-                {(tab === "audio" || tab === "video") && (
+                    {(tab === "audio" || tab === "video") && (
                   <div>
                     <label className="label" htmlFor="manual-transcript">
                       Manual transcript{" "}
                       <span className="normal-case text-slate-500">
-                        ({health?.whisper_available ? "optional override" : "recommended — Whisper not installed"})
+                        ({health?.whisper_available
+                          ? `optional override — ${health.stt_engine || "Whisper"} active`
+                          : "recommended — Whisper not installed"})
                       </span>
                     </label>
                     <textarea
@@ -487,8 +492,8 @@ function AnalyzeInner() {
 
           <p className="text-[11px] text-slate-500">
             Processors: OCR {health?.ocr_available ? "active" : "unavailable"} · ffmpeg{" "}
-            {health?.ffmpeg_available ? "active" : "unavailable"} · Whisper{" "}
-            {health?.whisper_available ? "active" : "manual transcript fallback"}
+            {health?.ffmpeg_available ? `active (${health.ffmpeg_source || "ready"})` : "unavailable"} · STT{" "}
+            {health?.whisper_available ? (health.stt_engine || "active") : "manual transcript fallback"}
           </p>
         </div>
 
@@ -526,7 +531,7 @@ function AnalyzeInner() {
                         Combined Financial Sentiment
                       </p>
                       <p className="mt-1 text-3xl font-semibold capitalize" style={{ color: sentimentColor(overallSentiment) }}>
-                        {overallSentiment ?? "Not determined"}
+                        {overallSentiment ?? "Unclassified"}
                       </p>
                       <p className="mt-1 font-mono text-[11px] text-slate-500">
                         {fmtFullDate(result.data.created_at)} · ID {result.data.id?.slice(0, 8)}
@@ -548,13 +553,23 @@ function AnalyzeInner() {
                   {fusion && (
                     <div className="mt-4 space-y-2.5 border-t border-white/[0.07] pt-4">
                       <div className="flex items-center justify-between text-xs text-slate-300">
-                        <span>Fusion confidence</span>
+                        <span>Overall confidence</span>
                         <span className="tabular font-mono font-semibold text-white">
                           {fusion.overall_confidence != null ? `${(fusion.overall_confidence * 100).toFixed(1)}%` : "—"}
                         </span>
                       </div>
                       <ProgressBar value={(fusion.overall_confidence ?? 0) * 100} color={sentimentColor(overallSentiment)} />
-                      {fusion.weighted_scores && (
+                      {fusion.contributors?.length > 0 && (
+                        <div className="flex flex-wrap items-center gap-1.5 pt-1 text-[11px]">
+                          <span className="text-slate-400">Contributing modalities:</span>
+                          {fusion.contributors.map((c: string) => (
+                            <Badge key={c} tone="blue">
+                              {c.replace(/_/g, " ")}
+                            </Badge>
+                          ))}
+                        </div>
+                      )}
+                      {fusion.weighted_scores && Object.keys(fusion.weighted_scores).length > 0 && (
                         <div className="grid grid-cols-3 gap-3 pt-1.5">
                           {Object.entries(fusion.weighted_scores).map(([k, v]: any) => (
                             <div key={k} className="border-l border-white/[0.1] pl-2.5">
@@ -569,6 +584,23 @@ function AnalyzeInner() {
                     </div>
                   )}
 
+                  {fusion?.disagreement && fusion?.disagreement_note && (
+                    <div className="mt-3 rounded-lg border border-amber-400/30 bg-amber-400/10 px-3 py-2 text-xs text-amber-200">
+                      <strong className="font-semibold">Modality disagreement:</strong> {fusion.disagreement_note}
+                    </div>
+                  )}
+
+                  {Array.isArray(result.data.warnings) && result.data.warnings.length > 0 && (
+                    <div className="mt-3 space-y-1 rounded-lg border border-amber-400/20 bg-amber-400/5 px-3 py-2 text-[11px] text-amber-200/90">
+                      <p className="font-semibold text-amber-300">Processing warnings</p>
+                      <ul className="list-inside list-disc space-y-0.5">
+                        {result.data.warnings.map((w: string, idx: number) => (
+                          <li key={idx}>{w}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+
                   <p className="mt-3 text-xs leading-relaxed text-slate-400">{result.data.explanation || fusion?.explanation}</p>
                 </Card>
 
@@ -580,8 +612,10 @@ function AnalyzeInner() {
                   />
                   {perModality.length === 0 ? (
                     <div className="rounded-lg border border-amber-400/25 bg-amber-400/5 px-3.5 py-2.5 text-xs text-amber-200/90">
-                      No readable text or transcript was detected, so no financial sentiment is claimed. Unavailable
-                      modalities are excluded rather than scored neutral.
+                      {result.data.audio_analysis?.failure_reason
+                        ? `Audio unavailable: ${result.data.audio_analysis.failure_reason} `
+                        : "No readable text or transcript was detected, so no financial sentiment is claimed. "}
+                      Unavailable modalities are excluded rather than scored neutral.
                     </div>
                   ) : (
                     <div className="space-y-2.5">
@@ -647,43 +681,215 @@ function AnalyzeInner() {
                     )}
 
                     {(result.kind === "audio" || result.kind === "video") && (
-                      <div className="space-y-3">
-                        <div>
-                          <p className="label">Transcript ({result.data.transcription?.status})</p>
-                          {result.data.transcript ? (
-                            <p className="rounded-lg bg-navy-900 p-3 text-xs text-slate-200">
-                              {result.data.transcript}
-                            </p>
-                          ) : (
-                            <p className="rounded-lg border border-amber-400/25 bg-amber-400/5 p-3 text-xs text-amber-200/90">
-                              No transcript available ({result.data.transcription?.reason || "Whisper not installed"}). Provide a manual transcript to classify spoken sentiment.
-                            </p>
-                          )}
-                        </div>
+                      <div className="space-y-4">
+                        {/* Video Information Section */}
                         {result.kind === "video" && result.data.frames && (
-                          <div className="space-y-2">
-                            <div className="grid grid-cols-3 gap-2 text-xs">
+                          <div className="space-y-2 rounded-xl border border-white/[0.08] bg-navy-900/50 p-3.5">
+                            <p className="text-xs font-semibold uppercase tracking-wider text-slate-200">Video Information</p>
+                            <div className="grid grid-cols-2 gap-2 text-xs sm:grid-cols-4">
                               <div className="rounded bg-navy-900 p-2">
-                                <p className="text-[10px] text-slate-500">Duration</p>
-                                <p className="font-mono text-slate-200">{result.data.frames.duration_sec}s</p>
+                                <p className="text-[10px] text-slate-500">Video duration</p>
+                                <p className="font-mono text-slate-200">
+                                  {result.data.frames.duration_sec != null ? `${result.data.frames.duration_sec}s` : "—"}
+                                </p>
                               </div>
                               <div className="rounded bg-navy-900 p-2">
-                                <p className="text-[10px] text-slate-500">Frames sampled</p>
+                                <p className="text-[10px] text-slate-500">Frames extracted</p>
                                 <p className="font-mono text-slate-200">{result.data.frames.frames?.length ?? 0}</p>
                               </div>
                               <div className="rounded bg-navy-900 p-2">
-                                <p className="text-[10px] text-slate-500">Audio extract</p>
-                                <p className="font-mono text-slate-200">{result.data.audio_extraction?.status}</p>
+                                <p className="text-[10px] text-slate-500">Audio extraction</p>
+                                <p className="font-mono text-slate-200">
+                                  {result.data.audio_analysis?.audio_extraction_status || result.data.audio_extraction?.status || "—"}
+                                </p>
+                              </div>
+                              <div className="rounded bg-navy-900 p-2">
+                                <p className="text-[10px] text-slate-500">Transcription status</p>
+                                <p className="font-mono text-slate-200">
+                                  {result.data.audio_analysis?.transcription_status || result.data.transcription?.status || "—"}
+                                </p>
                               </div>
                             </div>
-                            {result.data.frame_ocr?.extracted_text && (
-                              <div>
-                                <p className="label">Lead frame OCR</p>
-                                <p className="rounded bg-navy-900 p-2.5 text-xs text-slate-300">{result.data.frame_ocr.extracted_text}</p>
-                              </div>
-                            )}
                           </div>
                         )}
+
+                        {/* Visual / OCR Analysis Section */}
+                        {result.kind === "video" && (() => {
+                          const oa = result.data.ocr_analysis || {};
+                          const ocrText = oa.extracted_text ?? result.data.frame_ocr?.extracted_text ?? "";
+                          const ocrSent = oa.sentiment ?? result.data.ocr_sentiment?.sentiment ?? null;
+                          const ocrConf = oa.confidence ?? result.data.ocr_sentiment?.confidence ?? null;
+                          const ocrKws: { term: string; weight: number }[] = oa.keywords ?? result.data.ocr_sentiment?.keywords ?? [];
+                          const ocrFail = oa.failure_reason || result.data.frame_ocr?.reason || result.data.frame_ocr?.note;
+                          return (
+                            <div className="space-y-3 rounded-xl border border-white/[0.08] bg-navy-900/50 p-3.5">
+                              <div className="flex flex-wrap items-center justify-between gap-2">
+                                <p className="text-xs font-semibold uppercase tracking-wider text-slate-200">Visual / OCR Analysis</p>
+                                <div className="flex items-center gap-1.5">
+                                  {oa.ocr_engine && <Badge tone="blue">{oa.ocr_engine}</Badge>}
+                                  <Badge tone={ocrSent ? "green" : "slate"}>{oa.ocr_status || result.data.frame_ocr?.status || "—"}</Badge>
+                                </div>
+                              </div>
+
+                              <div>
+                                <p className="label">Extracted OCR text</p>
+                                {ocrText ? (
+                                  <p className="rounded-lg bg-navy-900 p-3 text-xs leading-relaxed text-slate-200">{ocrText}</p>
+                                ) : (
+                                  <p className="rounded-lg border border-amber-400/25 bg-amber-400/5 p-3 text-xs text-amber-200/90">
+                                    No readable visual text detected. {ocrFail || ""}
+                                  </p>
+                                )}
+                              </div>
+
+                              <div className="grid gap-3 border-t border-white/[0.07] pt-3 sm:grid-cols-2">
+                                <div>
+                                  <p className="label">OCR-derived sentiment</p>
+                                  {ocrSent ? (
+                                    <p className="text-sm font-semibold capitalize" style={{ color: sentimentColor(ocrSent) }}>
+                                      {oa.sentiment_label || ocrSent}
+                                    </p>
+                                  ) : (
+                                    <p className="text-xs text-slate-400">Unavailable (not classified as Neutral)</p>
+                                  )}
+                                </div>
+                                <div>
+                                  <p className="label">OCR sentiment confidence</p>
+                                  {ocrConf != null ? (
+                                    <div className="space-y-1">
+                                      <p className="tabular font-mono text-xs font-semibold text-white">
+                                        {(ocrConf * 100).toFixed(1)}%
+                                      </p>
+                                      <ProgressBar value={ocrConf * 100} color={sentimentColor(ocrSent)} />
+                                    </div>
+                                  ) : (
+                                    <p className="font-mono text-xs text-slate-500">—</p>
+                                  )}
+                                </div>
+                              </div>
+
+                              <div>
+                                <p className="label">Financial keywords (OCR)</p>
+                                {ocrKws.length > 0 ? (
+                                  <div className="flex flex-wrap gap-1.5">
+                                    {ocrKws.map((kw) => (
+                                      <span
+                                        key={kw.term}
+                                        className="rounded border border-white/[0.1] bg-navy-900 px-2 py-0.5 font-mono text-[11px] text-slate-300"
+                                      >
+                                        {kw.term} <span className="text-slate-500">{Number(kw.weight).toFixed(2)}</span>
+                                      </span>
+                                    ))}
+                                  </div>
+                                ) : (
+                                  <p className="text-xs text-slate-500">None matched</p>
+                                )}
+                              </div>
+                            </div>
+                          );
+                        })()}
+
+                        {/* Audio Analysis Section */}
+                        {(() => {
+                          const aa = result.data.audio_analysis || {};
+                          const extStatus = aa.audio_extraction_status || result.data.audio_extraction?.status || (result.kind === "audio" ? "completed" : "unknown");
+                          const trStatus = aa.transcription_status || result.data.transcription?.status || "not_attempted";
+                          const dur = aa.audio_duration_sec ?? result.data.audio_extraction?.duration_sec ?? result.data.frames?.duration_sec;
+                          const trText = aa.transcript ?? result.data.transcript;
+                          const audioSent = aa.sentiment ?? (result.kind === "audio" ? result.data.sentiment?.sentiment : null);
+                          const audioConf = aa.confidence ?? (result.kind === "audio" ? result.data.sentiment?.confidence : null);
+                          const audioKws: { term: string; weight: number }[] = aa.keywords ?? (result.kind === "audio" ? result.data.keywords : []) ?? [];
+                          const failReason = aa.failure_reason || result.data.transcription?.reason || result.data.audio_extraction?.reason;
+                          return (
+                            <div className="space-y-3 rounded-xl border border-white/[0.08] bg-navy-900/50 p-3.5">
+                              <div className="flex flex-wrap items-center justify-between gap-2">
+                                <p className="text-xs font-semibold uppercase tracking-wider text-slate-200">Audio Analysis</p>
+                                <Badge tone={aa.transcription_engine ? "blue" : "slate"}>
+                                  {aa.transcription_engine || "STT unavailable"}
+                                </Badge>
+                              </div>
+
+                              <div className="grid grid-cols-2 gap-2 text-xs sm:grid-cols-4">
+                                <div className="rounded bg-navy-900 p-2">
+                                  <p className="text-[10px] text-slate-500">Audio extraction</p>
+                                  <p className="font-mono text-slate-200">{extStatus}</p>
+                                </div>
+                                <div className="rounded bg-navy-900 p-2">
+                                  <p className="text-[10px] text-slate-500">Audio duration</p>
+                                  <p className="font-mono text-slate-200">{dur != null ? `${dur}s` : "—"}</p>
+                                </div>
+                                <div className="rounded bg-navy-900 p-2">
+                                  <p className="text-[10px] text-slate-500">Transcription status</p>
+                                  <p className="font-mono text-slate-200">{trStatus}</p>
+                                </div>
+                                <div className="rounded bg-navy-900 p-2">
+                                  <p className="text-[10px] text-slate-500">STT engine</p>
+                                  <p className="font-mono text-slate-200">{aa.transcription_engine || "—"}</p>
+                                </div>
+                              </div>
+
+                              <div>
+                                <p className="label">Extracted transcript</p>
+                                {trText ? (
+                                  <p className="rounded-lg bg-navy-900 p-3 text-xs leading-relaxed text-slate-200">
+                                    {trText}
+                                  </p>
+                                ) : (
+                                  <p className="rounded-lg border border-amber-400/25 bg-amber-400/5 p-3 text-xs text-amber-200/90">
+                                    Audio transcript unavailable: {failReason || "No readable speech was detected."}
+                                  </p>
+                                )}
+                              </div>
+
+                              <div className="grid gap-3 border-t border-white/[0.07] pt-3 sm:grid-cols-2">
+                                <div>
+                                  <p className="label">Audio-derived sentiment</p>
+                                  {audioSent ? (
+                                    <p className="text-sm font-semibold capitalize" style={{ color: sentimentColor(audioSent) }}>
+                                      {aa.sentiment_label || audioSent}
+                                    </p>
+                                  ) : (
+                                    <p className="text-xs text-slate-400">
+                                      Unavailable (not classified as Neutral)
+                                    </p>
+                                  )}
+                                </div>
+                                <div>
+                                  <p className="label">Audio sentiment confidence</p>
+                                  {audioConf != null ? (
+                                    <div className="space-y-1">
+                                      <p className="tabular font-mono text-xs font-semibold text-white">
+                                        {(audioConf * 100).toFixed(1)}%
+                                      </p>
+                                      <ProgressBar value={audioConf * 100} color={sentimentColor(audioSent)} />
+                                    </div>
+                                  ) : (
+                                    <p className="font-mono text-xs text-slate-500">—</p>
+                                  )}
+                                </div>
+                              </div>
+
+                              <div>
+                                <p className="label">Financial keywords (audio)</p>
+                                {audioKws.length > 0 ? (
+                                  <div className="flex flex-wrap gap-1.5">
+                                    {audioKws.map((kw) => (
+                                      <span
+                                        key={kw.term}
+                                        className="rounded border border-white/[0.1] bg-navy-900 px-2 py-0.5 font-mono text-[11px] text-slate-300"
+                                      >
+                                        {kw.term} <span className="text-slate-500">{Number(kw.weight).toFixed(2)}</span>
+                                      </span>
+                                    ))}
+                                  </div>
+                                ) : (
+                                  <p className="text-xs text-slate-500">None matched</p>
+                                )}
+                              </div>
+                            </div>
+                          );
+                        })()}
+
                         <p className="flex items-start gap-1.5 text-[11px] text-slate-400">
                           <Info size={13} className="mt-0.5 shrink-0" /> Vocal emotion is not inferred here; spoken opinion is derived strictly from transcript text.
                         </p>

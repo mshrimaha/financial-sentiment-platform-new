@@ -2,39 +2,54 @@
 import re, os, pickle, json
 import numpy as np
 
-MODEL_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "data", "models")
+MODEL_DIR = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "data", "models"))
 _vectorizer = None
 _best_model = None
 _all_models = None
 _model_info = {}
+_load_errors: list[str] = []
 
 
-def _load():
+def load_models(force: bool = False) -> bool:
     """Load artifacts independently so a missing optional file is not fatal."""
-    global _vectorizer, _best_model, _all_models, _model_info
-    if _vectorizer is not None:
-        return
+    global _vectorizer, _best_model, _all_models, _model_info, _load_errors
+    if not force and _vectorizer is not None and _best_model is not None:
+        return True
+
+    _load_errors = []
 
     def _try(fname, loader):
         path = os.path.join(MODEL_DIR, fname)
         if not os.path.exists(path):
-            return None, f"{fname} not found"
+            return None, f"{fname} not found at {path}"
         try:
             with open(path, "rb") as f:
                 return loader(f), None
         except Exception as e:
             return None, f"{fname}: {e}"
 
-    _vectorizer, err = _try("vectorizer.pkl", pickle.load)
+    vec, err = _try("vectorizer.pkl", pickle.load)
     if err:
+        _vectorizer = None
+        _best_model = None
+        _load_errors.append(err)
         print(f"[ml_service] {err} — run scripts/train_models.py")
-        return
-    _best_model, err = _try("best_model.pkl", pickle.load)
+        return False
+    _vectorizer = vec
+
+    best, err = _try("best_model.pkl", pickle.load)
     if err:
-        print(f"[ml_service] {err}")
-    _all_models, err = _try("all_models.pkl", pickle.load)   # optional
+        _best_model = None
+        _load_errors.append(err)
+        print(f"[ml_service] {err} — run scripts/train_models.py")
+        return False
+    _best_model = best
+
+    all_m, err = _try("all_models.pkl", pickle.load)   # optional
     if err:
         print(f"[ml_service] optional {err} — model selection falls back to the best model")
+    _all_models = all_m
+
     info_path = os.path.join(MODEL_DIR, "model_info.json")
     if os.path.exists(info_path):
         try:
@@ -42,9 +57,25 @@ def _load():
                 _model_info = json.load(f)
         except Exception:
             _model_info = {}
+    return True
 
 
-_load()
+def _load():
+    load_models(force=False)
+
+
+def get_model_status() -> dict:
+    loaded = _vectorizer is not None and _best_model is not None
+    return {
+        "loaded": loaded,
+        "model_dir": MODEL_DIR,
+        "best_model": _model_info.get("best_model", "Linear SVM") if loaded else None,
+        "available_models": list(_all_models.keys()) if _all_models else ([_model_info.get("best_model", "Linear SVM")] if loaded else []),
+        "errors": list(_load_errors),
+    }
+
+
+load_models()
 
 
 def clean_text(text: str) -> str:
@@ -72,6 +103,21 @@ def extract_tickers(text: str):
         if re.search(rf"\b{tok}\b", text) and tok not in found:
             found.append(tok)
     return sorted(set(found))
+
+
+PERCENT_RE = re.compile(r"(?<!\w)[+-]?\d+(?:\.\d+)?%")
+MONEY_RE = re.compile(r"\$\d+(?:,\d{3})*(?:\.\d+)?(?:\s?[BMKTbmkt](?:illion|n)?)?")
+
+
+def extract_financial_signals(text: str) -> dict:
+    """Extract structured financial mentions (tickers, % changes, monetary figures) from text."""
+    if not text:
+        return {"tickers": [], "percentages": [], "monetary_figures": []}
+    return {
+        "tickers": extract_tickers(text),
+        "percentages": sorted(set(PERCENT_RE.findall(text))),
+        "monetary_figures": sorted(set(MONEY_RE.findall(text))),
+    }
 
 
 def extract_tfidf_keywords(X, top_n: int = 8) -> list[dict]:
@@ -117,11 +163,16 @@ def emoji_analysis(text: str):
 def predict_sentiment(text: str, model_name: str = None):
     """Returns dict with sentiment, confidence, probabilities, keywords. Uses real trained model."""
     if _vectorizer is None or _best_model is None:
-        return {"error": "Model not loaded. Run scripts/train_models.py first.", "sentiment": None}
+        load_models(force=True)
+    if _vectorizer is None or _best_model is None:
+        detail = "; ".join(_load_errors) if _load_errors else "Run scripts/train_models.py first."
+        return {"error": f"Model not loaded ({detail}). Run scripts/train_models.py first.", "sentiment": None}
     cleaned = clean_text(text)
     if not cleaned.strip():
         return {"error": "No analyzable text remains after preprocessing.", "sentiment": None}
     X = _vectorizer.transform([cleaned])
+    if X.nnz == 0:
+        return {"error": "No recognizable terms matched the trained financial vocabulary.", "sentiment": None}
     model = _best_model
     used = _model_info.get("best_model", "Linear SVM")
     if model_name and _all_models and model_name in _all_models:
@@ -183,34 +234,77 @@ def engagement_score(reactions: dict) -> dict:
 
 
 def fuse_modalities(modality_results: list) -> dict:
-    """Late fusion: weighted vote by confidence. Missing modalities are ignored (not treated as neutral)."""
-    valid = [m for m in modality_results if m.get("sentiment") in ("positive", "negative", "neutral") and m.get("confidence") is not None]
+    """Late fusion: weighted vote by confidence over positive/negative/neutral.
+    Missing or failed modalities are excluded (never treated as neutral).
+    Detects and explains disagreements when multiple modalities predict different sentiments.
+    """
+    valid = [
+        m for m in modality_results
+        if m.get("sentiment") in ("positive", "negative", "neutral") and m.get("confidence") is not None
+    ]
     if not valid:
-        return {"overall_sentiment": None, "overall_confidence": None, "contributors": [],
-                "explanation": "No modality produced a usable sentiment prediction."}
+        return {
+            "overall_sentiment": None,
+            "overall_confidence": None,
+            "vote_share": None,
+            "weighted_scores": {},
+            "contributors": [],
+            "disagreement": False,
+            "disagreement_note": None,
+            "explanation": "No modality produced usable financial evidence. Returning Unclassified instead of guessing Neutral.",
+        }
+
     weights = {"text": 0.5, "image_ocr_text": 0.3, "audio_transcript": 0.3, "video_transcript": 0.3, "video_ocr": 0.2}
     scores = {"positive": 0.0, "negative": 0.0, "neutral": 0.0}
     conf_sum = 0.0
     w_sum = 0.0
     for m in valid:
         w = weights.get(m["modality"], 0.25)
-        scores[m["sentiment"]] += w * float(m["confidence"])
-        conf_sum += float(m["confidence"]) * w
+        conf = float(m["confidence"])
+        scores[m["sentiment"]] += w * conf
+        conf_sum += conf * w
         w_sum += w
+
     total = sum(scores.values()) or 1.0
     for k in scores:
         scores[k] /= total
+
     mean_conf = conf_sum / w_sum if w_sum else None
     overall = max(scores, key=scores.get)
     sorted_scores = sorted(scores.values(), reverse=True)
-    is_mixed = len(sorted_scores) >= 2 and (sorted_scores[0] - sorted_scores[1]) < 0.15
-    label = "mixed" if is_mixed else overall
+    is_close_tie = len(sorted_scores) >= 2 and (sorted_scores[0] - sorted_scores[1]) < 0.15
+
+    distinct_preds = {m["sentiment"] for m in valid}
+    disagreement = len(distinct_preds) > 1
+    disagreement_note = None
+    if disagreement:
+        parts = [
+            f"{m['modality'].replace('_', ' ')} predicted {m['sentiment']} ({float(m['confidence']) * 100:.1f}%)"
+            for m in valid
+        ]
+        disagreement_note = (
+            "Modality disagreement detected: "
+            + " vs ".join(parts)
+            + f". Resolved to {overall} via confidence-weighted late fusion"
+            + (" (close split)." if is_close_tie else ".")
+        )
+
+    fused_conf = round(float(scores[overall] * mean_conf), 4) if mean_conf is not None else None
+    explanation = (
+        f"Fused {len(valid)} modality prediction(s) via confidence-weighted late fusion "
+        f"({', '.join(m['modality'] for m in valid)}). "
+        f"Unavailable modalities ignored (never counted as neutral)."
+    )
+    if disagreement_note:
+        explanation = f"{disagreement_note} {explanation}"
+
     return {
-        "overall_sentiment": label,
-        "overall_confidence": round(float(mean_conf), 4) if mean_conf is not None else None,
+        "overall_sentiment": overall,
+        "overall_confidence": fused_conf,
         "vote_share": round(float(scores[overall]), 4),
         "weighted_scores": {k: round(float(v), 4) for k, v in scores.items()},
         "contributors": [m["modality"] for m in valid],
-        "explanation": f"Fused {len(valid)} modality prediction(s) via confidence-weighted late fusion. "
-                       f"Unavailable modalities ignored (never counted as neutral).",
+        "disagreement": disagreement,
+        "disagreement_note": disagreement_note,
+        "explanation": explanation,
     }

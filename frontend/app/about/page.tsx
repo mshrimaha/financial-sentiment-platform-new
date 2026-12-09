@@ -12,7 +12,9 @@ type Health = {
   models_loaded: boolean;
   ocr_available: boolean;
   whisper_available: boolean;
+  stt_engine?: string | null;
   ffmpeg_available: boolean;
+  ffmpeg_source?: string | null;
 };
 
 export default function AboutPage() {
@@ -58,10 +60,10 @@ export default function AboutPage() {
     },
     {
       name: "Whisper Speech Transcription",
-      status: healthLoading ? "Checking" : health?.whisper_available ? "Active" : "Manual Fallback",
+      status: healthLoading ? "Checking" : health?.whisper_available ? `Active (${health?.stt_engine || "Whisper"})` : "Manual Fallback",
       tone: healthLoading ? ("slate" as const) : health?.whisper_available ? ("green" as const) : ("amber" as const),
       ok: Boolean(health?.whisper_available),
-      detail: "Optional (~1 GB PyTorch install). Manual transcript input works natively when Whisper is absent.",
+      detail: "Uses local openai-whisper when installed, with automatic offline faster-whisper fallback. Manual transcript override supported.",
     },
     {
       name: "FinBERT / Audio Emotion Models",

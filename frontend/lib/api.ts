@@ -112,7 +112,7 @@ export function apiUploadWithProgress<T>(
   return new Promise((resolve, reject) => {
     const xhr = new XMLHttpRequest();
     xhr.open("POST", `${API}${path}`);
-    xhr.timeout = 90000;
+    xhr.timeout = 180000;
     const token = getToken();
     if (token) xhr.setRequestHeader("Authorization", `Bearer ${token}`);
 
