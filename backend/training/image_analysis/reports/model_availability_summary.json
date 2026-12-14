@@ -1,0 +1,111 @@
+{
+  "hardware": {
+    "os": "Windows-10-10.0.26200-SP0",
+    "architecture": "AMD64",
+    "cpu_cores_logical": 12,
+    "system_ram_gb": 15.7,
+    "cuda_gpu_available": false,
+    "tesseract_binary": null
+  },
+  "packages": {
+    "PIL": {
+      "installed": true,
+      "version": "10.4.0"
+    },
+    "cv2": {
+      "installed": true,
+      "version": "4.10.0"
+    },
+    "imageio": {
+      "installed": true,
+      "version": "2.38.0"
+    },
+    "rapidocr_onnxruntime": {
+      "installed": true,
+      "version": "installed"
+    },
+    "onnxruntime": {
+      "installed": true,
+      "version": "1.32.0"
+    },
+    "pytesseract": {
+      "installed": false,
+      "reason": "No module named 'pytesseract'"
+    },
+    "torch": {
+      "installed": false,
+      "reason": "No module named 'torch'"
+    },
+    "torchvision": {
+      "installed": false,
+      "reason": "No module named 'torchvision'"
+    },
+    "transformers": {
+      "installed": false,
+      "reason": "No module named 'transformers'"
+    },
+    "open_clip": {
+      "installed": false,
+      "reason": "No module named 'open_clip'"
+    },
+    "clip": {
+      "installed": false,
+      "reason": "No module named 'clip'"
+    },
+    "timm": {
+      "installed": false,
+      "reason": "No module named 'timm'"
+    },
+    "sentence_transformers": {
+      "installed": false,
+      "reason": "No module named 'sentence_transformers'"
+    },
+    "sklearn": {
+      "installed": true,
+      "version": "1.5.2"
+    }
+  },
+  "model_assessments": {
+    "ocr_rapidocr_onnx": {
+      "status": "AVAILABLE_READY",
+      "hardware_fit": "Runs on CPU via ONNXRuntime (~0.9s/image single-threaded, ~0.4s/image multi-process).",
+      "role": "Extracts embedded meme text, ticker overlays, and chart labels cleanly without sentiment guessing."
+    },
+    "ocr_tesseract": {
+      "status": "UNAVAILABLE",
+      "reason": "Neither tesseract binary nor pytesseract package is installed.",
+      "role": "Redundant while RapidOCR ONNX is operational."
+    },
+    "clip_siglip_embeddings": {
+      "status": "UNAVAILABLE_MISSING_DEPS",
+      "missing_packages": [
+        "torch",
+        "torchvision",
+        "open_clip",
+        "transformers"
+      ],
+      "hardware_notes": "ViT-B/32 (~600 MB) can run batch embeddings or zero-shot prompts on 12-core CPU in ~15-30 min for 3,584 images if torch + open_clip (or ONNX CLIP) are added.",
+      "role": "Strongest future candidate for template clustering and linear-probe visual + OCR fusion once manual labels exist."
+    },
+    "vision_language_models": {
+      "status": "UNAVAILABLE_MISSING_DEPS_AND_GPU",
+      "missing_packages": [
+        "torch",
+        "transformers"
+      ],
+      "hardware_notes": "Instruction-tuned VLMs (e.g., Qwen2-VL-7B, LLaVA-1.6) practically require 8-24 GB CUDA VRAM (absent here; CPU inference is multi-minute per image).",
+      "role": "Optional offline teacher/assistant only on GPU workstation or cloud runtime \u2014 never unattended ground truth."
+    },
+    "supervised_image_classifiers": {
+      "status": "BLOCKED_BY_DEPS_AND_MISSING_LABELS",
+      "missing_packages": [
+        "torch",
+        "torchvision",
+        "timm"
+      ],
+      "label_blocker": "CoinMeme has 0 image sentiment/emotion labels; supervised fine-tuning cannot proceed prior to human annotation."
+    }
+  },
+  "training_occurred": false,
+  "packages_installed_during_phase_3d": []
+}

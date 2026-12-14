@@ -1,18 +1,15 @@
 "use client";
 import { useState } from "react";
 import Link from "next/link";
-import { motion, AnimatePresence } from "framer-motion";
 import {
   ArrowRight,
   ArrowUpRight,
   BarChart3,
-  CheckCircle2,
   Database,
   FileSpreadsheet,
   FileText,
   History,
   Image as ImageIcon,
-  Layers,
   LineChart,
   Mic,
   RefreshCw,
@@ -20,7 +17,7 @@ import {
 import { PublicNav } from "@/components/PublicNav";
 import { PublicFooter } from "@/components/PublicFooter";
 import { BenchmarkBarChart } from "@/components/Charts";
-import { AnimatedCounter, EASE_OUT, FadeIn, ScrollReveal } from "@/components/Motion";
+import { FadeIn } from "@/components/Motion";
 import { Skeleton } from "@/components/ui";
 import { useCachedQuery } from "@/lib/cache";
 
@@ -38,75 +35,86 @@ type HealthData = {
   status: string;
   models_loaded: boolean;
   ocr_available: boolean;
+  audio_emotion_available?: boolean;
+  phase3b_loaded?: boolean;
   whisper_available: boolean;
   ffmpeg_available: boolean;
 };
 
-const PIPELINE_STEPS = [
+const PIPELINE_STAGES = [
   {
     step: "01",
-    title: "Ingestion",
-    summary: "Text posts, cashtags, reaction counts, images, audio clips, and short videos enter with optional ticker and platform metadata.",
-    detail: "Uploads are validated by extension and size (up to 50 MB) and stored with database references rather than binary blobs.",
+    title: "Input validation & routing",
+    summary:
+      "Text posts, cashtags, emoji sequences, chart screenshots, audio recordings, and video clips are validated by format, size (up to 50 MB), dimensions, and track integrity before touching any model.",
+    detail:
+      "Media uploads store path references in SQLite rather than raw binary blobs; restricted datasets and oversized payloads are rejected upfront.",
   },
   {
     step: "02",
-    title: "Modality extraction",
-    summary: "Each input modality runs through a dedicated extractor rather than collapsing signals into a single heuristic.",
-    detail: "Text preserves $TICKER tokens; images run RapidOCR (ONNX); audio uses Whisper or manual transcript; video samples OpenCV keyframes and extracts audio via ffmpeg.",
+    title: "Modality-specific preprocessing",
+    summary:
+      "Each input branches into its audited preprocessing path instead of collapsing signals into one shared cleaner.",
+    detail:
+      "Financial text normalizes URLs/cashtags while keeping literal text intact; emoji analysis preserves raw Unicode characters; images run CPU RapidOCR; audio resamples to 16 kHz mono; videos sample bounded keyframes and extract audio via FFmpeg.",
   },
   {
     step: "03",
-    title: "Classification",
-    summary: "Extracted text is vectorized using TF-IDF (unigrams + bigrams) and scored by classifiers trained on 11,931 annotated tweets.",
-    detail: "Reactions and emojis are measured separately on engagement and emotion axes — never counted as bullish or bearish votes.",
+    title: "Independent analytical models",
+    summary:
+      "Predictions are computed on separate domain axes without conflating vocal emotion or engagement volume with market stance.",
+    detail:
+      "Financial sentiment uses Phase 3A LinearSVC (trained across 5 financial corpora); investor emotion uses Phase 3B 12-class StockEmotions Logistic Regression; speech audio uses Phase 3C 6-class acoustic SVM-RBF.",
   },
   {
     step: "04",
-    title: "Late fusion & reporting",
-    summary: "Available predictions combine via confidence-weighted voting, feeding dashboards, ticker views, and PDF/CSV exports.",
-    detail: "Unavailable or textless modalities (such as stickers) are excluded instead of silently imputed as neutral.",
+    title: "Structured provenance & reporting",
+    summary:
+      "Outputs explicitly distinguish direct text predictions, OCR-derived image/video text predictions, general voice emotion, and uncalibrated SVM decision margins.",
+    detail:
+      "Every completed analysis persists to user history and powers ticker views, dashboard aggregations, UTF-8 CSV logs, and ReportLab PDF exports.",
   },
 ];
 
-const MODULES = [
-  { title: "Multimodal Analyzer", href: "/analyze", icon: FileText, desc: "Score text, OCR images, audio transcripts, and video clips with confidence-weighted fusion." },
-  { title: "Image & OCR Pipeline", href: "/analyze?tab=image", icon: ImageIcon, desc: "RapidOCR (ONNX) extracts embedded chart and screenshot text with token-level confidence." },
-  { title: "Audio & Video Clips", href: "/analyze?tab=audio", icon: Mic, desc: "OpenCV keyframe sampling, ffmpeg audio extraction, and Whisper or manual transcription." },
-  { title: "Model Benchmarks", href: "/models", icon: BarChart3, desc: "Compare Naive Bayes, Logistic Regression, Linear SVM, and Random Forest with confusion matrices." },
-  { title: "Dataset Registry", href: "/datasets", icon: Database, desc: "Inspect Twitter Financial News, Financial PhraseBank, or upload custom CSV/JSON corpora." },
-  { title: "Ticker Sentiment", href: "/stocks", icon: LineChart, desc: "Aggregate $TICKER sentiment across your saved analyses and historical corpus mentions." },
-  { title: "Analysis Archive", href: "/history", icon: History, desc: "Filter saved records by keyword, sentiment, modality, ticker, and date range." },
-  { title: "PDF & CSV Exports", href: "/reports", icon: FileSpreadsheet, desc: "Generate formatted ReportLab PDFs and UTF-8 CSV exports from persisted database records." },
+const WORKBENCH_LINKS = [
+  { title: "Multimodal Analyzer", href: "/analyze", icon: FileText, desc: "Analyze financial posts, Unicode emojis, image OCR text, audio clips, and bounded video frames." },
+  { title: "Image OCR Extraction", href: "/analyze?tab=image", icon: ImageIcon, desc: "Extract chart and screenshot text via RapidOCR and classify downstream with explicit OCR provenance." },
+  { title: "Voice & Video Pipeline", href: "/analyze?tab=audio", icon: Mic, desc: "Score 16 kHz acoustic voice emotion alongside optional transcript sentiment and keyframe timestamps." },
+  { title: "Model Benchmarks", href: "/models", icon: BarChart3, desc: "Review multi-corpus evaluation metrics, classifier comparisons, confusion matrices, and scope limits." },
+  { title: "Dataset Explorer", href: "/datasets", icon: Database, desc: "Browse 19 catalogued corpora with license-aware local downloads, official citations, and custom CSV inspection." },
+  { title: "Ticker Sentiment", href: "/stocks", icon: LineChart, desc: "Compare saved $TICKER analyses against baseline corpus mentions." },
+  { title: "Analysis History", href: "/history", icon: History, desc: "Search, filter, inspect full persisted prediction records, and audit metadata." },
+  { title: "Reports & Exports", href: "/reports", icon: FileSpreadsheet, desc: "Export UTF-8 CSV analysis logs and generate formatted ReportLab PDF summaries." },
 ];
 
-const DATASETS_SUMMARY = [
+const CORPUS_OVERVIEW = [
   {
-    name: "Twitter Financial News Sentiment",
-    role: "Training & In-Domain Eval",
-    tone: "text-bull border-bull/25 bg-bull/10",
-    records: "11,931 tweets",
-    license: "MIT",
-    split: "9,544 train / 2,387 test",
-    notes: "Primary social corpus. Bearish (1,789), Bullish (2,398), Neutral (7,744).",
+    name: "5 Financial Text Corpora (Phase 3A)",
+    role: "Trained Model (3-Class Sentiment)",
+    records: "34,554 clean rows",
+    scope: "Twitter Financial News, PhraseBank AllAgree, FiQA 2018, StockEmotions, SEntFiN 1.0",
+    note: "78.62% test accuracy / 77.15% Macro-F1 via balanced LinearSVC.",
   },
   {
-    name: "Financial PhraseBank v1.0 (AllAgree)",
-    role: "Cross-Domain Eval",
-    tone: "text-cyan-light border-cyan/25 bg-cyan/10",
-    records: "2,264 sentences",
-    license: "CC BY-NC-SA 3.0",
-    split: "1,811 train / 453 test",
-    notes: "Formal financial news sentences (Malo et al., 2014). Quantifies social-vs-news domain shift.",
+    name: "StockEmotions (Phase 3B)",
+    role: "Trained Model (12-Class Emotion)",
+    records: "10,000 labeled posts",
+    scope: "StockTwits posts preserving Unicode emojis",
+    note: "Separate text + emoji channel Logistic Regression (38.26% Macro-F1 vs 21.43% without emojis).",
   },
   {
-    name: "CMU-MOSEI & RAVDESS",
-    role: "Referenced Only",
-    tone: "text-slate-300 border-white/15 bg-white/[0.04]",
-    records: "External references",
-    license: "Upstream repos",
-    split: "Not bundled",
-    notes: "General emotion datasets referenced for multimodal architecture; never substituted as market sentiment.",
+    name: "RAVDESS & CREMA-D (Phase 3C)",
+    role: "Trained Model (6-Class Audio)",
+    records: "8,497 combined clips",
+    scope: "115 speaker-disjoint studio speech actors (16 kHz mono)",
+    note: "57.72% test accuracy. Explicitly tagged general voice emotion — never market sentiment.",
+  },
+  {
+    name: "Coin-Meme, ReactionGIF & RAVDESS Actor 01",
+    role: "Exploratory / Verification Only",
+    records: "3,584 JPGs / 1 GIF / 120 MP4s",
+    scope: "OCR readiness & FFmpeg container verification",
+    note: "No visual or video sentiment classifiers trained; excluded from supervised training.",
   },
 ];
 
@@ -147,97 +155,87 @@ export default function HomePage() {
       <PublicNav />
 
       <main className="flex-1">
-        {/* HERO */}
-        <section className="border-b border-white/[0.07]">
+        {/* Hero */}
+        <section className="border-b border-white/[0.08]">
           <div className="mx-auto max-w-6xl px-4 pb-16 pt-12 sm:px-6 lg:pb-20 lg:pt-16">
-            <div className="grid items-start gap-12 lg:grid-cols-[1.1fr_1fr]">
+            <div className="grid items-start gap-12 lg:grid-cols-[1.15fr_1fr]">
               <FadeIn>
-                <div className="inline-flex items-center gap-2 rounded-md border border-white/[0.1] bg-surface px-2.5 py-1 text-[11px] font-medium text-slate-300">
+                <div className="inline-flex items-center gap-2 rounded border border-white/[0.1] bg-surface px-2.5 py-1 text-[11px] font-medium text-zinc-300">
                   <span
                     className={`h-1.5 w-1.5 rounded-full ${
-                      health?.models_loaded ? "bg-bull" : evalError ? "bg-bear" : "bg-slate-400"
+                      health?.models_loaded ? "bg-bull" : evalError ? "bg-bear" : "bg-zinc-500"
                     }`}
                   />
                   <span>
                     {health?.models_loaded
-                      ? "ML pipeline active · RapidOCR ready"
+                      ? "Inference backend online · Phase 3A–3C models loaded"
                       : evalError
                       ? "Backend offline — start FastAPI on port 8000"
-                      : "Connecting to evaluation engine…"}
+                      : "Checking backend service status…"}
                   </span>
                 </div>
 
-                <h1 className="mt-5 text-3xl font-semibold leading-[1.12] tracking-tight text-white sm:text-4xl lg:text-[2.75rem]">
-                  Financial social media analytics,{" "}
-                  <span className="text-slate-400">beyond plain text.</span>
+                <h1 className="mt-5 text-3xl font-semibold leading-[1.14] tracking-tight text-white sm:text-4xl lg:text-[2.65rem]">
+                  Structured financial sentiment analysis across text, emojis, audio, and extracted media.
                 </h1>
 
-                <p className="mt-4 max-w-xl text-[15px] leading-relaxed text-slate-400">
-                  FinSentinel analyzes expressed financial opinion across text, reactions, emojis, chart images,
-                  audio, and video — processing each modality independently and combining them via confidence-aware
-                  late fusion.
+                <p className="mt-4 max-w-xl text-[15px] leading-relaxed text-zinc-400">
+                  FinSentinel evaluates financial text polarity, investor emotion, general vocal emotion, and OCR-extracted
+                  screenshot text on strictly separated analytical axes — reporting measured capabilities and explicit
+                  boundaries rather than synthetic scores.
                 </p>
 
                 <div className="mt-7 flex flex-wrap items-center gap-3">
-                  <Link href="/dashboard" className="btn-primary px-5 py-2.5 text-sm">
-                    Open Workspace <ArrowRight size={15} />
+                  <Link href="/analyze" className="btn-primary px-5 py-2.5 text-sm">
+                    Open Analyzer <ArrowRight size={15} />
                   </Link>
-                  <Link href="/methodology" className="btn-ghost px-5 py-2.5 text-sm">
-                    Methodology
+                  <Link href="/datasets" className="btn-ghost px-4 py-2.5 text-sm">
+                    Dataset Explorer
                   </Link>
                   <Link
-                    href="/register"
-                    className="inline-flex items-center gap-1 px-2.5 py-2 text-sm font-medium text-slate-300 transition-colors hover:text-white"
+                    href="/dashboard"
+                    className="inline-flex items-center gap-1 px-2 py-2 text-sm font-medium text-zinc-300 transition-colors hover:text-white"
                   >
-                    Create account <ArrowUpRight size={14} />
+                    Workspace <ArrowUpRight size={14} />
                   </Link>
                 </div>
 
-                {/* Inline summary numbers */}
                 <dl className="mt-10 grid grid-cols-2 gap-6 border-t border-white/[0.08] pt-6 sm:grid-cols-4">
                   <div>
-                    <dt className="text-[11px] uppercase tracking-wider text-slate-500">Training Corpus</dt>
-                    <dd className="mt-1 font-mono text-xl font-semibold text-white">
-                      <AnimatedCounter value={11931} />
-                    </dd>
+                    <dt className="text-[11px] uppercase tracking-[0.06em] text-zinc-500">Clean Text Split</dt>
+                    <dd className="tabular mt-1 font-mono text-xl font-semibold text-white">34,554</dd>
                   </div>
-                  <div className="border-l border-white/[0.07] pl-4">
-                    <dt className="text-[11px] uppercase tracking-wider text-slate-500">PhraseBank</dt>
-                    <dd className="mt-1 font-mono text-xl font-semibold text-white">
-                      <AnimatedCounter value={2264} />
-                    </dd>
+                  <div className="border-l border-white/[0.08] pl-4">
+                    <dt className="text-[11px] uppercase tracking-[0.06em] text-zinc-500">Phase 3A Acc</dt>
+                    <dd className="tabular mt-1 font-mono text-xl font-semibold text-bull">78.62%</dd>
                   </div>
-                  <div className="sm:border-l sm:border-white/[0.07] sm:pl-4">
-                    <dt className="text-[11px] uppercase tracking-wider text-slate-500">Top Accuracy</dt>
-                    <dd className="mt-1 font-mono text-xl font-semibold text-bull">
-                      <AnimatedCounter value={82.95} decimals={2} suffix="%" />
-                    </dd>
+                  <div className="sm:border-l sm:border-white/[0.08] sm:pl-4">
+                    <dt className="text-[11px] uppercase tracking-[0.06em] text-zinc-500">Catalogued Data</dt>
+                    <dd className="tabular mt-1 font-mono text-xl font-semibold text-white">19</dd>
                   </div>
-                  <div className="border-l border-white/[0.07] pl-4">
-                    <dt className="text-[11px] uppercase tracking-wider text-slate-500">Classifiers</dt>
-                    <dd className="mt-1 font-mono text-xl font-semibold text-white">
-                      <AnimatedCounter value={4} suffix=" ML" />
-                    </dd>
+                  <div className="border-l border-white/[0.08] pl-4">
+                    <dt className="text-[11px] uppercase tracking-[0.06em] text-zinc-500">Modalities</dt>
+                    <dd className="tabular mt-1 font-mono text-xl font-semibold text-white">5</dd>
                   </div>
                 </dl>
               </FadeIn>
 
-              {/* Right Live Benchmark Panel */}
-              <FadeIn delay={0.08}>
-                <div className="rounded-xl border border-white/[0.09] bg-surface p-5">
-                  <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.07] pb-3.5">
+              {/* Baseline Classifier Card */}
+              <FadeIn delay={0.05}>
+                <div className="panel p-5">
+                  <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.08] pb-3.5">
                     <div>
-                      <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
-                        Measured Benchmark (80:20 Split)
+                      <p className="text-[10px] font-medium uppercase tracking-[0.06em] text-zinc-400">
+                        Reference Classifier Benchmark
                       </p>
                       <p className="mt-0.5 text-sm font-semibold text-white">
                         {previewDs === "twitter_financial_news"
-                          ? "Twitter Financial News"
-                          : "Financial PhraseBank"}
+                          ? "Twitter Financial News (11,931)"
+                          : "Financial PhraseBank (2,264)"}
                       </p>
                     </div>
 
-                    <div className="relative flex rounded-lg border border-white/[0.1] bg-canvas p-0.5 text-[11px]">
+                    <div className="flex rounded border border-white/[0.1] bg-canvas p-0.5 text-[11px]">
                       {(
                         [
                           { id: "twitter_financial_news", label: "Twitter" },
@@ -250,8 +248,8 @@ export default function HomePage() {
                             key={tab.id}
                             type="button"
                             onClick={() => setPreviewDs(tab.id)}
-                            className={`relative z-10 rounded-md px-3 py-1 font-medium transition-colors ${
-                              active ? "bg-accent text-white" : "text-slate-400 hover:text-slate-200"
+                            className={`rounded-sm px-3 py-1 font-medium transition-colors ${
+                              active ? "bg-zinc-100 text-zinc-950" : "text-zinc-400 hover:text-zinc-200"
                             }`}
                           >
                             {tab.label}
@@ -276,68 +274,60 @@ export default function HomePage() {
                         </button>
                       </div>
                     ) : (
-                      <AnimatePresence mode="wait">
-                        <motion.div
-                          key={previewDs}
-                          initial={{ opacity: 0, y: 4 }}
-                          animate={{ opacity: 1, y: 0 }}
-                          exit={{ opacity: 0, y: -4 }}
-                          transition={{ duration: 0.16, ease: EASE_OUT }}
-                        >
-                          {bestRow && (
-                            <div className="mb-3 flex items-baseline justify-between text-xs">
-                              <span className="text-slate-400">
-                                Top Macro-F1: <strong className="text-white">{bestRow.model}</strong>
-                              </span>
-                              <span className="tabular font-mono font-semibold text-bull">
-                                {(bestRow.f1_macro * 100).toFixed(2)}% F1 · {(bestRow.accuracy * 100).toFixed(2)}% Acc
-                              </span>
-                            </div>
-                          )}
-
-                          <BenchmarkBarChart data={chartRows} height={176} />
-
-                          <div className="mt-3 border-t border-white/[0.07] pt-3">
-                            <table className="w-full text-left text-xs">
-                              <thead>
-                                <tr className="text-[10px] uppercase tracking-wider text-slate-500">
-                                  <th className="pb-1.5 font-medium">Model</th>
-                                  <th className="pb-1.5 text-right font-medium">Accuracy</th>
-                                  <th className="pb-1.5 text-right font-medium">Macro F1</th>
-                                  <th className="pb-1.5 text-right font-medium">Fit Time</th>
-                                </tr>
-                              </thead>
-                              <tbody className="divide-y divide-white/[0.05]">
-                                {dsRows.map((r) => (
-                                  <tr key={r.model} className="hover:bg-white/[0.02]">
-                                    <td className="py-1.5 font-medium text-slate-200">{r.model}</td>
-                                    <td className="tabular py-1.5 text-right font-mono text-slate-300">
-                                      {(r.accuracy * 100).toFixed(2)}%
-                                    </td>
-                                    <td className="tabular py-1.5 text-right font-mono font-semibold text-white">
-                                      {(r.f1_macro * 100).toFixed(2)}%
-                                    </td>
-                                    <td className="tabular py-1.5 text-right font-mono text-slate-400">
-                                      {r.train_time_s.toFixed(2)}s
-                                    </td>
-                                  </tr>
-                                ))}
-                              </tbody>
-                            </table>
+                      <div>
+                        {bestRow && (
+                          <div className="mb-3 flex items-baseline justify-between text-xs">
+                            <span className="text-zinc-400">
+                              Highest Macro-F1: <strong className="text-white">{bestRow.model}</strong>
+                            </span>
+                            <span className="tabular font-mono font-semibold text-bull">
+                              {(bestRow.f1_macro * 100).toFixed(2)}% F1 · {(bestRow.accuracy * 100).toFixed(2)}% Acc
+                            </span>
                           </div>
-                        </motion.div>
-                      </AnimatePresence>
+                        )}
+
+                        <BenchmarkBarChart data={chartRows} height={172} />
+
+                        <div className="mt-3 border-t border-white/[0.08] pt-3">
+                          <table className="w-full text-left text-xs">
+                            <thead>
+                              <tr className="text-[10px] uppercase tracking-[0.06em] text-zinc-500">
+                                <th className="pb-1.5 font-medium">Model</th>
+                                <th className="pb-1.5 text-right font-medium">Accuracy</th>
+                                <th className="pb-1.5 text-right font-medium">Macro F1</th>
+                                <th className="pb-1.5 text-right font-medium">Fit Time</th>
+                              </tr>
+                            </thead>
+                            <tbody className="divide-y divide-white/[0.05]">
+                              {dsRows.map((r) => (
+                                <tr key={r.model} className="hover:bg-white/[0.02]">
+                                  <td className="py-1.5 font-medium text-zinc-200">{r.model}</td>
+                                  <td className="tabular py-1.5 text-right font-mono text-zinc-300">
+                                    {(r.accuracy * 100).toFixed(2)}%
+                                  </td>
+                                  <td className="tabular py-1.5 text-right font-mono font-semibold text-white">
+                                    {(r.f1_macro * 100).toFixed(2)}%
+                                  </td>
+                                  <td className="tabular py-1.5 text-right font-mono text-zinc-400">
+                                    {r.train_time_s.toFixed(2)}s
+                                  </td>
+                                </tr>
+                              ))}
+                            </tbody>
+                          </table>
+                        </div>
+                      </div>
                     )}
                   </div>
 
-                  <div className="mt-3.5 flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.07] pt-3 text-[11px] text-slate-400">
+                  <div className="mt-3.5 flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.08] pt-3 text-[11px] text-zinc-400">
                     <span>
-                      OCR {health?.ocr_available ? "active" : "—"} · ffmpeg{" "}
-                      {health?.ffmpeg_available ? "active" : "—"} · Whisper{" "}
-                      {health?.whisper_available ? "active" : "manual fallback"}
+                      OCR {health?.ocr_available ? "ready" : "off"} · FFmpeg{" "}
+                      {health?.ffmpeg_available ? "ready" : "off"} · Audio{" "}
+                      {health?.audio_emotion_available ? "ready" : "off"}
                     </span>
-                    <Link href="/models" className="font-medium text-accent-light hover:underline">
-                      Confusion matrices →
+                    <Link href="/models" className="font-medium text-zinc-200 hover:text-white hover:underline">
+                      Full benchmarks →
                     </Link>
                   </div>
                 </div>
@@ -346,229 +336,182 @@ export default function HomePage() {
           </div>
         </section>
 
-        {/* THREE-AXIS SEPARATION */}
-        <section className="border-b border-white/[0.07] bg-navy-900/50">
-          <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6">
-            <ScrollReveal>
-              <div className="grid gap-8 md:grid-cols-3">
-                <div className="border-l-2 border-bull/70 pl-4">
-                  <p className="text-[11px] font-semibold uppercase tracking-wider text-bull">Axis 01 · Market Stance</p>
-                  <h2 className="mt-1 text-base font-semibold text-white">Financial Opinion</h2>
-                  <p className="mt-1.5 text-xs leading-relaxed text-slate-400">
-                    Bullish, bearish, or neutral stance derived strictly from verbal text, OCR screenshots, or spoken transcripts.
-                  </p>
-                </div>
-                <div className="border-l-2 border-accent/70 pl-4">
-                  <p className="text-[11px] font-semibold uppercase tracking-wider text-accent-light">Axis 02 · Affect</p>
-                  <h2 className="mt-1 text-base font-semibold text-white">Emotional Signals</h2>
-                  <p className="mt-1.5 text-xs leading-relaxed text-slate-400">
-                    Emoji hints and reaction emotion groups are logged independently — never conflated with directional sentiment.
-                  </p>
-                </div>
-                <div className="border-l-2 border-slate-400/50 pl-4">
-                  <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-300">Axis 03 · Reach</p>
-                  <h2 className="mt-1 text-base font-semibold text-white">Engagement Volume</h2>
-                  <p className="mt-1.5 text-xs leading-relaxed text-slate-400">
-                    Log-scaled reaction activity (0–100) tracks attention separately and is prevented from voting in fusion.
-                  </p>
-                </div>
+        {/* Independent Analytical Axes */}
+        <section className="border-b border-white/[0.08] bg-navy-900/50">
+          <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
+            <div className="grid gap-8 md:grid-cols-3">
+              <div className="border-l-2 border-bull/70 pl-4">
+                <p className="text-[11px] font-medium uppercase tracking-[0.06em] text-emerald-300">
+                  Axis 01 · Market Polarity
+                </p>
+                <h2 className="mt-1 text-base font-semibold text-white">Financial Sentiment</h2>
+                <p className="mt-1.5 text-xs leading-relaxed text-zinc-400">
+                  Negative, neutral, or positive opinion trained across 34,554 financial tweets, headlines, PhraseBank
+                  sentences, and FiQA items. Image OCR text routes here with explicit OCR provenance.
+                </p>
               </div>
-            </ScrollReveal>
+              <div className="border-l-2 border-cyan/70 pl-4">
+                <p className="text-[11px] font-medium uppercase tracking-[0.06em] text-cyan-light">
+                  Axis 02 · Retail Affect
+                </p>
+                <h2 className="mt-1 text-base font-semibold text-white">Investor Emotion</h2>
+                <p className="mt-1.5 text-xs leading-relaxed text-zinc-400">
+                  Twelve StockEmotions affect classes preserving literal Unicode emojis alongside text tokens — stored
+                  independently from directional bullish/bearish labels.
+                </p>
+              </div>
+              <div className="border-l-2 border-white/25 pl-4">
+                <p className="text-[11px] font-medium uppercase tracking-[0.06em] text-zinc-300">
+                  Axis 03 · Acoustic Expression
+                </p>
+                <h2 className="mt-1 text-base font-semibold text-white">General Voice Emotion</h2>
+                <p className="mt-1.5 text-xs leading-relaxed text-zinc-400">
+                  Six-class acted human speech emotion trained on RAVDESS and CREMA-D audio. Strictly flagged as general
+                  vocal emotion — never mapped into market sentiment.
+                </p>
+              </div>
+            </div>
           </div>
         </section>
 
-        {/* WORKSPACE MODULES */}
-        <section id="product" className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
-          <ScrollReveal>
-            <div className="grid gap-10 lg:grid-cols-[280px_1fr]">
-              <div className="lg:sticky lg:top-20 lg:self-start">
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Workspace Modules</p>
-                <h2 className="mt-1.5 text-2xl font-semibold tracking-tight text-white">
-                  Focused analytical tools, one cohesive flow.
-                </h2>
-                <p className="mt-3 text-xs leading-relaxed text-slate-400">
-                  Every module connects directly to the FastAPI inference and persistence layer with honest capability reporting.
-                </p>
-                <div className="mt-5 flex flex-wrap gap-2">
-                  <Link href="/analyze" className="btn-primary !py-2 text-xs">
-                    Launch Analyzer <ArrowRight size={13} />
-                  </Link>
-                  <Link href="/features" className="btn-ghost !py-2 text-xs">
-                    All capabilities
-                  </Link>
-                </div>
-              </div>
-
-              <div className="grid gap-x-8 divide-y divide-white/[0.07] border-t border-white/[0.07] sm:grid-cols-2 sm:divide-y-0">
-                {MODULES.map(({ title, href, icon: Icon, desc }) => (
-                  <Link
-                    key={title}
-                    href={href}
-                    className="group flex flex-col justify-between border-b border-white/[0.07] py-4.5 py-5 transition-colors hover:border-accent/40"
-                  >
-                    <div className="flex items-center gap-2.5">
-                      <Icon size={15} className="shrink-0 text-slate-400 transition-colors group-hover:text-accent-light" />
-                      <span className="text-sm font-semibold text-white transition-colors group-hover:text-accent-light">
-                        {title}
-                      </span>
-                    </div>
-                    <p className="mt-1.5 pl-6 text-xs leading-relaxed text-slate-400">{desc}</p>
-                  </Link>
-                ))}
-              </div>
-            </div>
-          </ScrollReveal>
-        </section>
-
-        {/* PIPELINE */}
-        <section className="section-rule bg-navy-900/40">
-          <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
-            <ScrollReveal>
-              <div className="flex flex-wrap items-end justify-between gap-4">
-                <div>
-                  <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Architecture</p>
-                  <h2 className="mt-1 text-2xl font-semibold tracking-tight text-white">
-                    Four-stage multimodal pipeline
-                  </h2>
-                </div>
-                <Link href="/methodology" className="text-xs font-medium text-accent-light hover:underline">
-                  Full methodology →
+        {/* Workbench Modules */}
+        <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
+          <div className="grid gap-10 lg:grid-cols-[270px_1fr]">
+            <div className="lg:sticky lg:top-20 lg:self-start">
+              <p className="text-[11px] font-medium uppercase tracking-[0.06em] text-zinc-400">Workbench</p>
+              <h2 className="mt-1.5 text-2xl font-semibold tracking-tight text-white">
+                Analytical modules built for auditability.
+              </h2>
+              <p className="mt-3 text-xs leading-relaxed text-zinc-400">
+                Every workflow maps directly to FastAPI endpoints, persisted SQLite records, and documented datasets
+                with clear failure reporting when media lacks text or audio.
+              </p>
+              <div className="mt-5 flex flex-wrap gap-2">
+                <Link href="/analyze" className="btn-primary !py-2 text-xs">
+                  Launch Analyzer <ArrowRight size={13} />
+                </Link>
+                <Link href="/features" className="btn-ghost !py-2 text-xs">
+                  System capabilities
                 </Link>
               </div>
+            </div>
 
-              <div className="mt-7 grid gap-2 border-b border-white/[0.08] pb-3 sm:grid-cols-4">
-                {PIPELINE_STEPS.map((s, idx) => {
-                  const active = activeStep === idx;
-                  return (
-                    <button
-                      key={s.step}
-                      type="button"
-                      onClick={() => setActiveStep(idx)}
-                      className={`relative rounded-lg px-3.5 py-2.5 text-left transition-colors ${
-                        active ? "bg-white/[0.06] text-white" : "text-slate-400 hover:bg-white/[0.025] hover:text-slate-200"
-                      }`}
-                    >
-                      <span className={`font-mono text-[11px] font-semibold ${active ? "text-accent-light" : "text-slate-500"}`}>
-                        {s.step}
-                      </span>
-                      <p className="mt-0.5 text-xs font-semibold">{s.title}</p>
-                      {active && (
-                        <motion.span
-                          layoutId="pipeline-tab-bar"
-                          className="absolute inset-x-3 -bottom-[13px] h-[2px] bg-accent"
-                          transition={{ type: "spring", stiffness: 360, damping: 32 }}
-                        />
-                      )}
-                    </button>
-                  );
-                })}
-              </div>
-
-              <AnimatePresence mode="wait">
-                <motion.div
-                  key={activeStep}
-                  initial={{ opacity: 0, y: 6 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -4 }}
-                  transition={{ duration: 0.18, ease: EASE_OUT }}
-                  className="mt-7 grid gap-8 lg:grid-cols-[1.2fr_1fr]"
+            <div className="grid gap-x-8 divide-y divide-white/[0.07] border-t border-white/[0.08] sm:grid-cols-2 sm:divide-y-0">
+              {WORKBENCH_LINKS.map(({ title, href, icon: Icon, desc }) => (
+                <Link
+                  key={title}
+                  href={href}
+                  className="group flex flex-col justify-between border-b border-white/[0.07] py-5 transition-colors hover:border-white/[0.22]"
                 >
-                  <div>
-                    <span className="font-mono text-[11px] text-slate-400">
-                      STAGE {PIPELINE_STEPS[activeStep].step} OF 04
-                    </span>
-                    <h3 className="mt-1.5 text-lg font-semibold text-white">{PIPELINE_STEPS[activeStep].title}</h3>
-                    <p className="mt-2.5 text-sm leading-relaxed text-slate-300">
-                      {PIPELINE_STEPS[activeStep].summary}
-                    </p>
+                  <div className="flex items-center gap-2.5">
+                    <Icon size={15} className="shrink-0 text-zinc-500 transition-colors group-hover:text-zinc-200" />
+                    <span className="text-sm font-semibold text-white">{title}</span>
                   </div>
-                  <div className="border-l border-white/[0.1] pl-5">
-                    <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-                      Implementation Detail
-                    </p>
-                    <p className="mt-2 text-xs leading-relaxed text-slate-400">
-                      {PIPELINE_STEPS[activeStep].detail}
-                    </p>
-                    <div className="mt-4">
-                      <Link href="/analyze" className="text-xs font-medium text-accent-light hover:underline">
-                        Test in Analyzer →
-                      </Link>
-                    </div>
-                  </div>
-                </motion.div>
-              </AnimatePresence>
-            </ScrollReveal>
+                  <p className="mt-1.5 pl-6 text-xs leading-relaxed text-zinc-400">{desc}</p>
+                </Link>
+              ))}
+            </div>
           </div>
         </section>
 
-        {/* CORPORA */}
-        <section className="section-rule mx-auto max-w-6xl px-4 py-16 sm:px-6">
-          <ScrollReveal>
+        {/* Pipeline Walkthrough */}
+        <section className="section-rule bg-navy-900/40">
+          <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
             <div className="flex flex-wrap items-end justify-between gap-4">
               <div>
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Corpus Provenance</p>
+                <p className="text-[11px] font-medium uppercase tracking-[0.06em] text-zinc-400">Processing Flow</p>
                 <h2 className="mt-1 text-2xl font-semibold tracking-tight text-white">
-                  Integrated vs. referenced datasets
+                  Four-stage inference pipeline
                 </h2>
               </div>
-              <Link href="/datasets" className="btn-ghost !py-1.5 text-xs">
-                Open Dataset Registry <ArrowRight size={13} />
+              <Link href="/methodology" className="text-xs font-medium text-zinc-300 hover:text-white hover:underline">
+                Full methodology →
               </Link>
             </div>
 
-            <div className="mt-6 overflow-x-auto border-y border-white/[0.08]">
-              <table className="w-full min-w-[740px] text-left">
-                <thead>
-                  <tr className="border-b border-white/[0.08] text-[11px] uppercase tracking-wider text-slate-500">
-                    <th className="py-3 pr-4 font-semibold">Dataset</th>
-                    <th className="py-3 pr-4 font-semibold">Role</th>
-                    <th className="py-3 pr-4 font-semibold">Size / Split</th>
-                    <th className="py-3 pr-4 font-semibold">Licence</th>
-                    <th className="py-3 font-semibold">Notes</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-white/[0.06] text-xs">
-                  {DATASETS_SUMMARY.map((d) => (
-                    <tr key={d.name} className="hover:bg-white/[0.02]">
-                      <td className="py-3.5 pr-4 font-semibold text-white">{d.name}</td>
-                      <td className="py-3.5 pr-4">
-                        <span className={`badge border ${d.tone}`}>
-                          <CheckCircle2 size={11} /> {d.role}
-                        </span>
-                      </td>
-                      <td className="tabular py-3.5 pr-4 font-mono text-slate-300">
-                        <div>{d.records}</div>
-                        <div className="text-[11px] text-slate-500">{d.split}</div>
-                      </td>
-                      <td className="py-3.5 pr-4 text-slate-400">{d.license}</td>
-                      <td className="py-3.5 text-slate-400">{d.notes}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+            <div className="mt-7 grid gap-2 border-b border-white/[0.08] pb-3 sm:grid-cols-4">
+              {PIPELINE_STAGES.map((s, idx) => {
+                const active = activeStep === idx;
+                return (
+                  <button
+                    key={s.step}
+                    type="button"
+                    onClick={() => setActiveStep(idx)}
+                    className={`rounded px-3.5 py-2.5 text-left transition-colors ${
+                      active
+                        ? "border-b-2 border-zinc-100 bg-white/[0.06] text-white"
+                        : "text-zinc-400 hover:bg-white/[0.025] hover:text-zinc-200"
+                    }`}
+                  >
+                    <span className="font-mono text-[11px] text-zinc-500">{s.step}</span>
+                    <p className="mt-0.5 text-xs font-semibold">{s.title}</p>
+                  </button>
+                );
+              })}
             </div>
-          </ScrollReveal>
+
+            <div className="mt-7 grid gap-8 lg:grid-cols-[1.2fr_1fr]">
+              <div>
+                <span className="font-mono text-[11px] text-zinc-500">
+                  STAGE {PIPELINE_STAGES[activeStep].step} OF 04
+                </span>
+                <h3 className="mt-1.5 text-lg font-semibold text-white">{PIPELINE_STAGES[activeStep].title}</h3>
+                <p className="mt-2.5 text-sm leading-relaxed text-zinc-300">
+                  {PIPELINE_STAGES[activeStep].summary}
+                </p>
+              </div>
+              <div className="border-l border-white/[0.1] pl-5">
+                <p className="text-[11px] font-medium uppercase tracking-[0.06em] text-zinc-400">
+                  Implementation Detail
+                </p>
+                <p className="mt-2 text-xs leading-relaxed text-zinc-400">{PIPELINE_STAGES[activeStep].detail}</p>
+                <div className="mt-4">
+                  <Link href="/analyze" className="text-xs font-medium text-zinc-200 hover:text-white hover:underline">
+                    Test in Analyzer →
+                  </Link>
+                </div>
+              </div>
+            </div>
+          </div>
         </section>
 
-        {/* CTA */}
-        <section className="section-rule bg-navy-900/50">
-          <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-6 px-4 py-12 sm:px-6 md:flex-row md:items-center">
+        {/* Dataset Provenance */}
+        <section className="section-rule mx-auto max-w-6xl px-4 py-16 sm:px-6">
+          <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
-              <h2 className="text-lg font-semibold tracking-tight text-white sm:text-xl">
-                Start analyzing financial sentiment across text and media.
+              <p className="text-[11px] font-medium uppercase tracking-[0.06em] text-zinc-400">Corpus Provenance</p>
+              <h2 className="mt-1 text-2xl font-semibold tracking-tight text-white">
+                Training vs. exploratory datasets
               </h2>
-              <p className="mt-1 text-xs text-slate-400">
-                Save analyses to your workspace, track ticker mentions, and export PDF or CSV research reports.
-              </p>
             </div>
-            <div className="flex flex-wrap gap-2.5">
-              <Link href="/register" className="btn-primary text-xs">
-                Get Started <ArrowRight size={14} />
-              </Link>
-              <Link href="/models" className="btn-ghost text-xs">
-                View Model Benchmarks
-              </Link>
-            </div>
+            <Link href="/datasets" className="btn-ghost !py-1.5 text-xs">
+              Browse all 19 datasets <ArrowRight size={13} />
+            </Link>
+          </div>
+
+          <div className="mt-6 overflow-x-auto border-y border-white/[0.08]">
+            <table className="w-full min-w-[740px] text-left">
+              <thead>
+                <tr className="border-b border-white/[0.08] text-[11px] uppercase tracking-[0.06em] text-zinc-500">
+                  <th className="py-3 pr-4 font-medium">Dataset Group</th>
+                  <th className="py-3 pr-4 font-medium">Role</th>
+                  <th className="py-3 pr-4 font-medium">Scale</th>
+                  <th className="py-3 pr-4 font-medium">Coverage</th>
+                  <th className="py-3 font-medium">Notes</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-white/[0.06] text-xs">
+                {CORPUS_OVERVIEW.map((d) => (
+                  <tr key={d.name} className="hover:bg-white/[0.02]">
+                    <td className="py-3.5 pr-4 font-semibold text-white">{d.name}</td>
+                    <td className="py-3.5 pr-4 text-zinc-300">{d.role}</td>
+                    <td className="tabular py-3.5 pr-4 font-mono text-zinc-300">{d.records}</td>
+                    <td className="py-3.5 pr-4 text-zinc-400">{d.scope}</td>
+                    <td className="py-3.5 text-zinc-400">{d.note}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
         </section>
       </main>

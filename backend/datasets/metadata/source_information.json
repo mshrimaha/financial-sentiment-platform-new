@@ -1,0 +1,204 @@
+{
+  "schema_version": "1.0",
+  "updated_at": "2026-12-13T14:35:00Z",
+  "sources": {
+    "src_twitter_financial_news": {
+      "title": "Twitter Financial News Sentiment",
+      "authors": "zeroshot (Hugging Face)",
+      "year": 2022,
+      "paper_or_doi": "Not reported in HF dataset card",
+      "download_url": "https://huggingface.co/datasets/zeroshot/twitter-financial-news-sentiment",
+      "platform": "huggingface",
+      "collection_method": "secondary_benchmark",
+      "original_social_platform": "X / Twitter",
+      "notes": "Already bundled in backend/data/sent_train.csv and sent_valid.csv; copied verbatim into backend/datasets/raw/text/twitter_financial_news/."
+    },
+    "src_financial_phrasebank": {
+      "title": "Financial PhraseBank v1.0",
+      "authors": "Pekka Malo, Ankur Sinha, Pekka Korhonen, Jyrki Wallenius, Pyry Takala",
+      "year": 2014,
+      "paper_or_doi": "https://doi.org/10.1002/asi.23258",
+      "download_url": "https://huggingface.co/datasets/takala/financial_phrasebank/resolve/main/data/FinancialPhraseBank-v1.0.zip",
+      "platform": "huggingface",
+      "collection_method": "secondary_benchmark",
+      "original_social_platform": "Financial news wires (not social media)",
+      "notes": "Contains 4 agreement thresholds: Sentences_50Agree, Sentences_66Agree, Sentences_75Agree, Sentences_AllAgree."
+    },
+    "src_fiqa_2018": {
+      "title": "FiQA 2018 Task 1: Aspect-Based Financial Sentiment Analysis",
+      "authors": "Macedo Maia, Siegfried Handschuh, Andre Freitas, Brian Davis, Ross McDermott, Manel Zarrouk, Alexandra Balahur",
+      "year": 2018,
+      "paper_or_doi": "https://sites.google.com/view/fiqa/home",
+      "download_url": "https://huggingface.co/datasets/pauri32/fiqa-2018",
+      "platform": "huggingface",
+      "collection_method": "secondary_benchmark",
+      "original_social_platform": "Financial microblogs (StockTwits/Twitter) & financial news headlines",
+      "notes": "Ungated CSV mirror pauri32/fiqa-2018 used; TheFinAI/en-fiqa-absa also exists on HF as gated=auto."
+    },
+    "src_stockemotions": {
+      "title": "StockEmotions: Discover Investor Emotions for Financial Sentiment Analysis and Multivariate Time Series",
+      "authors": "Jean Lee, Hoyoul Luis Youn, Josiah Poon, Soyeon Caren Han",
+      "year": 2023,
+      "paper_or_doi": "https://arxiv.org/abs/2301.09279",
+      "download_url": "https://github.com/adlnlp/StockEmotions",
+      "platform": "github",
+      "collection_method": "secondary_benchmark",
+      "original_social_platform": "StockTwits (Jan 2020 - Dec 2020)",
+      "notes": "Includes 10,000 annotated utterances (2 sentiment + 12 emotion classes) plus 50,281 processed samples preserving emojis/CTAGs."
+    },
+    "src_sentfin": {
+      "title": "SEntFiN 1.0: Entity-aware Financial Sentiment Analysis",
+      "authors": "Ankur Sinha, Satishwar Kedas, Rishu Kumar, Pekka Malo",
+      "year": 2022,
+      "paper_or_doi": "https://doi.org/10.1002/asi.24634",
+      "download_url": "https://github.com/pyRis/SEntFiN",
+      "platform": "github",
+      "collection_method": "secondary_benchmark",
+      "original_social_platform": "Financial news headlines (Economic Times, Moneycontrol)",
+      "notes": "10,753 news headlines with entity-sentiment JSON mappings (NSE500 entities)."
+    },
+    "src_tweeteval": {
+      "title": "TweetEval: Unified Benchmark and Comparative Evaluation for Tweet Classification (SemEval-2017/2018)",
+      "authors": "Francesco Barbieri, Jose Camacho-Collados, Leonardo Neves, Luis Espinosa-Anke",
+      "year": 2020,
+      "paper_or_doi": "https://aclanthology.org/2020.findings-emnlp.148/",
+      "download_url": "https://github.com/cardiffnlp/tweeteval",
+      "platform": "github",
+      "collection_method": "secondary_benchmark",
+      "original_social_platform": "Twitter (SemEval-2018 Task 2 Emoji, SemEval-2018 Task 1 Emotion, SemEval-2017 Task 4 Sentiment)",
+      "notes": "General Twitter emoji/emotion/sentiment benchmark; not finance-specific."
+    },
+    "src_reaction_gif": {
+      "title": "ReactionGIF: Happy Dance, Slow Clap: Using Reaction GIFs to Predict Induced Affect on Twitter",
+      "authors": "Boaz Shmueli, Soumya Ray, Lun-Wei Ku",
+      "year": 2021,
+      "paper_or_doi": "https://aclanthology.org/2021.acl-short.50/",
+      "download_url": "https://huggingface.co/datasets/julien-c/reactiongif",
+      "platform": "huggingface_and_github",
+      "collection_method": "secondary_benchmark",
+      "original_social_platform": "Twitter",
+      "notes": "Includes ReactionGIF.json (text + 43 GIF reaction labels) and Reactions2GoEmotions.csv; original reply GIF files require X API tweet hydration via fetch-tweets.py."
+    },
+    "src_telegram_stickers": {
+      "title": "Telegram Stickers Image Classification Dataset",
+      "authors": "nyuuzyou (Hugging Face)",
+      "year": 2023,
+      "paper_or_doi": "Not reported",
+      "download_url": "https://huggingface.co/datasets/nyuuzyou/stickers",
+      "platform": "huggingface",
+      "collection_method": "secondary_benchmark",
+      "original_social_platform": "Telegram",
+      "notes": "672,911 static sticker PNGs labeled with 1,276 Unicode emojis. Full archives exceed 120 GB; examples & metadata downloaded, resized val.zip (706.6 MB) scripted as extended tier."
+    },
+    "src_csmsa": {
+      "title": "CSMSA: Chinese Sticker-based Multimodal Sentiment Analysis Dataset",
+      "authors": "COLING 2022 authors (Logos23333/CSMSA)",
+      "year": 2022,
+      "paper_or_doi": "https://aclanthology.org/2022.coling-1.591/",
+      "download_url": "https://github.com/Logos23333/CSMSA",
+      "platform": "google_drive_gated",
+      "collection_method": "manual_access_required",
+      "original_social_platform": "Chinese social media chats",
+      "notes": "Requires signed copyright announcement emailed to logosg@foxmail.com and Google Form approval."
+    },
+    "src_coin_meme": {
+      "title": "Coin-Meme: Bridging Culture and Finance: A Multimodal Analysis of Memecoins in the Web3 Ecosystem",
+      "authors": "Hou-Wan Long, Nga-Man Wong, Wei Cai",
+      "year": 2025,
+      "paper_or_doi": "https://github.com/hwlongCUHK/Coin-Meme/blob/main/data/coin_meme.pdf",
+      "download_url": "https://github.com/hwlongCUHK/Coin-Meme",
+      "platform": "github",
+      "collection_method": "secondary_benchmark",
+      "original_social_platform": "Pump.fun / Dune (Web3 memecoins)",
+      "notes": "3,751 memecoins with narrative descriptions, RGB meme/logo images, user comments, and market-cap/migration metrics."
+    },
+    "src_sentibank": {
+      "title": "SentiBank / Visual Sentiment Ontology (VSO) & MVSO",
+      "authors": "Damian Borth, Rongrong Ji, Tao Chen, Thomas Breuel, Shih-Fu Chang (Columbia DVMM)",
+      "year": 2013,
+      "paper_or_doi": "https://doi.org/10.1145/2502081.2502282",
+      "download_url": "http://www.ee.columbia.edu/ln/dvmm/vso/download.html",
+      "platform": "university_portal",
+      "collection_method": "manual_access_required",
+      "original_social_platform": "Flickr / Twitter photo tweets",
+      "notes": "Columbia DVMM portal returned HTTP 403 to automated HTTP requests; requires manual browser download."
+    },
+    "src_sm_msd": {
+      "title": "SM-MSD (Social Media MultiSent Dataset)",
+      "authors": "Not verified locally (GitHub repo MR-YQZ/Social-Media-MultiSent-Dataset-SM-MSD returned HTTP 404)",
+      "year": 2024,
+      "paper_or_doi": "Reported in MDPI multimodal SAS literature",
+      "download_url": "https://github.com/MR-YQZ/Social-Media-MultiSent-Dataset-SM-MSD",
+      "platform": "unavailable_404",
+      "collection_method": "unavailable",
+      "original_social_platform": "Twitter",
+      "notes": "Reported GitHub repository returned HTTP 404 Not Found on 2026-12-13; requires author contact or updated publication link."
+    },
+    "src_memotion_3": {
+      "title": "Memotion 3.0 (De-Factify 2 Workshop, AAAI-22)",
+      "authors": "Shreyash Mishra et al. (De-Factify 2 / AIISC)",
+      "year": 2023,
+      "paper_or_doi": "https://huggingface.co/papers/2303.09892",
+      "download_url": "https://github.com/Shreyashm16/Memotion-3.0",
+      "platform": "workshop_portal",
+      "collection_method": "manual_access_required",
+      "original_social_platform": "Internet memes (Hinglish/English)",
+      "notes": "GitHub repository contains baseline notebook only; raw meme images/CSVs require workshop/challenge data registration via De-Factify 2."
+    },
+    "src_ravdess": {
+      "title": "RAVDESS: The Ryerson Audio-Visual Database of Emotional Speech and Song",
+      "authors": "Steven R. Livingstone, Frank A. Russo",
+      "year": 2018,
+      "paper_or_doi": "https://doi.org/10.1371/journal.pone.0196391",
+      "download_url": "https://zenodo.org/records/1188976",
+      "platform": "zenodo",
+      "collection_method": "secondary_benchmark",
+      "original_social_platform": "Acted studio speech/song (general emotion, not finance)",
+      "notes": "Audio_Speech_Actors_01-24.zip (198.81 MB) and Video_Speech_Actor_01.zip (527.35 MB) downloaded via Zenodo API; remaining 47 video actor zips (~23.5 GB) documented as optional."
+    },
+    "src_crema_d": {
+      "title": "CREMA-D: Crowd-sourced Emotional Multimodal Actors Dataset",
+      "authors": "Houwei Cao, David G. Cooper, Michael K. Keutmann, Ruben C. Gur, Ani Nenkova, Ragini Verma",
+      "year": 2014,
+      "paper_or_doi": "https://doi.org/10.1109/TAFFC.2014.2336244",
+      "download_url": "https://github.com/CheyneyComputerScience/CREMA-D",
+      "platform": "github_and_huggingface",
+      "collection_method": "secondary_benchmark",
+      "original_social_platform": "Acted studio emotional speech (general emotion, not finance)",
+      "notes": "Metadata CSVs pulled from official GitHub; audio WAV archive pulled from ODbL HF mirror myleslinder/crema-d (449 MB) instead of 7.55 GB Git-LFS audiovisual repo."
+    },
+    "src_cmu_mosei": {
+      "title": "CMU-MOSEI: CMU Multimodal Opinion Sentiment and Emotion Intensity",
+      "authors": "AmirAli Bagher Zadeh, Paul Pu Liang, Soujanya Poria, Erik Cambria, Louis-Philippe Morency",
+      "year": 2018,
+      "paper_or_doi": "https://aclanthology.org/P18-1208/",
+      "download_url": "https://github.com/CMU-MultiComp-Lab/CMU-MultimodalSDK",
+      "platform": "github_and_huggingface",
+      "collection_method": "secondary_benchmark",
+      "original_social_platform": "YouTube monologue opinion videos (general sentiment/emotion)",
+      "notes": "Aligned text sentiment/emotion CSVs downloaded from vintp/CMU-Mosei-text; full acoustic/visual .csd features require CMU-MultimodalSDK / MultiBench (multi-GB)."
+    },
+    "src_maec": {
+      "title": "MAEC: A Multimodal Aligned Earnings Conference Call Dataset for Financial Risk Prediction",
+      "authors": "J. Li, L. Yang, B. Smyth, R. Dong (CIKM 2020)",
+      "year": 2020,
+      "paper_or_doi": "https://dl.acm.org/doi/10.1145/3340531.3412879",
+      "download_url": "https://github.com/Earnings-Call-Dataset/MAEC-A-Multimodal-Aligned-Earnings-Conference-Call-Dataset-for-Financial-Risk-Prediction",
+      "platform": "github",
+      "collection_method": "secondary_benchmark",
+      "original_social_platform": "S&P 1500 Earnings Conference Calls",
+      "notes": "Provides sentence-aligned earnings call transcripts and acoustic features (features.csv) across S&P 1500 companies."
+    },
+    "src_fmsa_sc": {
+      "title": "FMSA-SC: Fine-grained Multimodal Sentiment Analysis Dataset based on Stock Comment Videos",
+      "authors": "sunlitsong et al.",
+      "year": 2024,
+      "paper_or_doi": "https://github.com/sunlitsong/FMSA-SC-dataset",
+      "platform": "baidu_cloud_manual",
+      "download_url": "https://pan.baidu.com/s/1psQAiTEMPIlUX-ywW-YwAA?pwd=fmsa",
+      "collection_method": "manual_access_required",
+      "original_social_platform": "Stock comment videos",
+      "notes": "GitHub hosts baseline code & pretrained .pth weights only; the 16 GB feature.pkl dataset is hosted on Baidu Cloud (password: fmsa) and requires manual Baidu Netdisk download."
+    }
+  }
+}

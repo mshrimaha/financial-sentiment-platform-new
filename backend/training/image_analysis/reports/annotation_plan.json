@@ -1,0 +1,65 @@
+{
+  "schema_version": "1.0",
+  "generated_at": "2026-12-13T15:56:39.025741+00:00",
+  "sample_size": 120,
+  "unique_sha256_in_sample": 120,
+  "stratum_counts": {
+    "stratum_1_ocr_crypto_text_rich": 8,
+    "stratum_2_ocr_general_text": 30,
+    "stratum_3_no_text_chart_or_vivid_color": 30,
+    "stratum_4_no_text_general_visual": 30,
+    "stratum_overflow_balanced": 22
+  },
+  "allowed_values": {
+    "visual_content_category": [
+      "financial_chart",
+      "crypto_logo_symbol",
+      "company_brand_logo",
+      "meme_with_caption",
+      "mascot_or_character_avatar",
+      "text_poster_or_screenshot",
+      "general_reaction_image",
+      "other_or_unclear"
+    ],
+    "financial_relevance": [
+      "direct_market_or_chart",
+      "crypto_token_meme",
+      "non_financial_visual",
+      "unclear"
+    ],
+    "visual_sentiment": [
+      "positive_bullish",
+      "negative_bearish",
+      "neutral_descriptive",
+      "not_applicable_or_ambiguous"
+    ],
+    "confidence": [
+      "high",
+      "medium",
+      "low"
+    ]
+  },
+  "rules": [
+    "Label ONLY what is visibly depicted or written inside the image itself.",
+    "NEVER copy coin comments or token mCap into visual_sentiment.",
+    "Keep visual_content_category strictly separate from visual_sentiment.",
+    "Use dual independent annotators + adjudication on >= 30% overlap (target Cohen's kappa >= 0.75)."
+  ],
+  "exploratory_evaluation_plan": {
+    "current_status": "EXPLORATORY_UNLABELED \u2014 zero classification metrics reported.",
+    "gate_condition": "Complete human annotation of >= 120 balanced images with Cohen's kappa >= 0.75 before training or evaluating classifiers.",
+    "future_splits": "SHA-256 & perceptual-dHash grouped 70/15/15 train/val/test splits (preventing meme template leakage).",
+    "future_baselines": [
+      "Baseline 1: RapidOCR text -> Phase 3A financial text classifier (zero-shot lexical check).",
+      "Baseline 2: Frozen CLIP/SigLIP image embeddings + Logistic Regression (linear probe).",
+      "Baseline 3: Late fusion of CLIP visual embeddings + RapidOCR text embeddings."
+    ],
+    "metrics": [
+      "Accuracy",
+      "Macro-F1",
+      "Weighted-F1",
+      "Per-category Precision/Recall/F1",
+      "Per-stratum confusion matrix"
+    ]
+  }
+}

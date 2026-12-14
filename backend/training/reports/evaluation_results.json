@@ -1,0 +1,1866 @@
+{
+  "schema_version": "1.0",
+  "generated_at": "2026-12-13T15:19:21.526604+00:00",
+  "best_model_id": "linsvm_balanced_c1",
+  "test_total_rows": 4697,
+  "test_results": {
+    "linsvm_balanced_c1": {
+      "n": 4697,
+      "accuracy": 0.7862,
+      "precision_macro": 0.7725,
+      "recall_macro": 0.7706,
+      "f1_macro": 0.7715,
+      "f1_weighted": 0.786,
+      "confusion_matrix": [
+        [
+          801,
+          138,
+          202
+        ],
+        [
+          125,
+          1780,
+          180
+        ],
+        [
+          179,
+          180,
+          1112
+        ]
+      ],
+      "labels_order": [
+        "negative",
+        "neutral",
+        "positive"
+      ],
+      "per_class": {
+        "negative": {
+          "precision": 0.7248868778280543,
+          "recall": 0.7020157756354075,
+          "f1-score": 0.7132680320569902,
+          "support": 1141.0
+        },
+        "neutral": {
+          "precision": 0.8484270734032412,
+          "recall": 0.8537170263788969,
+          "f1-score": 0.851063829787234,
+          "support": 2085.0
+        },
+        "positive": {
+          "precision": 0.7443105756358769,
+          "recall": 0.7559483344663495,
+          "f1-score": 0.7500843170320405,
+          "support": 1471.0
+        },
+        "accuracy": 0.786246540344901,
+        "macro avg": {
+          "precision": 0.7725415089557242,
+          "recall": 0.7705603788268847,
+          "f1-score": 0.7714720596254215,
+          "support": 4697.0
+        },
+        "weighted avg": {
+          "precision": 0.7858095023223212,
+          "recall": 0.786246540344901,
+          "f1-score": 0.7859657100356697,
+          "support": 4697.0
+        }
+      },
+      "family": "Linear SVM",
+      "class_weight": "balanced",
+      "C": 1.0,
+      "test_inference_time_s": 0.0004
+    },
+    "logreg_balanced_c2": {
+      "n": 4697,
+      "accuracy": 0.7852,
+      "precision_macro": 0.7716,
+      "recall_macro": 0.768,
+      "f1_macro": 0.7696,
+      "f1_weighted": 0.7844,
+      "confusion_matrix": [
+        [
+          801,
+          151,
+          189
+        ],
+        [
+          117,
+          1802,
+          166
+        ],
+        [
+          191,
+          195,
+          1085
+        ]
+      ],
+      "labels_order": [
+        "negative",
+        "neutral",
+        "positive"
+      ],
+      "per_class": {
+        "negative": {
+          "precision": 0.7222723174030659,
+          "recall": 0.7020157756354075,
+          "f1-score": 0.712,
+          "support": 1141.0
+        },
+        "neutral": {
+          "precision": 0.8389199255121043,
+          "recall": 0.8642685851318945,
+          "f1-score": 0.8514056224899599,
+          "support": 2085.0
+        },
+        "positive": {
+          "precision": 0.7534722222222222,
+          "recall": 0.7375934738273283,
+          "f1-score": 0.7454482995534181,
+          "support": 1471.0
+        },
+        "accuracy": 0.7851820310836705,
+        "macro avg": {
+          "precision": 0.771554821712464,
+          "recall": 0.7679592781982101,
+          "f1-score": 0.7696179740144594,
+          "support": 4697.0
+        },
+        "weighted avg": {
+          "precision": 0.7838233761419043,
+          "recall": 0.7851820310836705,
+          "f1-score": 0.7843574987299646,
+          "support": 4697.0
+        }
+      },
+      "family": "Logistic Regression",
+      "class_weight": "balanced",
+      "C": 2.0,
+      "test_inference_time_s": 0.0037
+    },
+    "logreg_unweighted_c1": {
+      "n": 4697,
+      "accuracy": 0.7816,
+      "precision_macro": 0.7736,
+      "recall_macro": 0.7578,
+      "f1_macro": 0.7633,
+      "f1_weighted": 0.7792,
+      "confusion_matrix": [
+        [
+          729,
+          175,
+          237
+        ],
+        [
+          72,
+          1826,
+          187
+        ],
+        [
+          146,
+          209,
+          1116
+        ]
+      ],
+      "labels_order": [
+        "negative",
+        "neutral",
+        "positive"
+      ],
+      "per_class": {
+        "negative": {
+          "precision": 0.7697993664202746,
+          "recall": 0.6389132340052586,
+          "f1-score": 0.6982758620689655,
+          "support": 1141.0
+        },
+        "neutral": {
+          "precision": 0.8262443438914027,
+          "recall": 0.875779376498801,
+          "f1-score": 0.850291036088475,
+          "support": 2085.0
+        },
+        "positive": {
+          "precision": 0.7246753246753247,
+          "recall": 0.7586675730795377,
+          "f1-score": 0.7412819661242113,
+          "support": 1471.0
+        },
+        "accuracy": 0.7815626995954865,
+        "macro avg": {
+          "precision": 0.773573011662334,
+          "recall": 0.757786727861199,
+          "f1-score": 0.7632829547605505,
+          "support": 4697.0
+        },
+        "weighted avg": {
+          "precision": 0.7807234270165021,
+          "recall": 0.7815626995954865,
+          "f1-score": 0.7792240453553064,
+          "support": 4697.0
+        }
+      },
+      "family": "Logistic Regression",
+      "class_weight": null,
+      "C": 1.0,
+      "test_inference_time_s": 0.0016
+    },
+    "linsvm_unweighted_c1": {
+      "n": 4697,
+      "accuracy": 0.7865,
+      "precision_macro": 0.7735,
+      "recall_macro": 0.7696,
+      "f1_macro": 0.7712,
+      "f1_weighted": 0.786,
+      "confusion_matrix": [
+        [
+          785,
+          141,
+          215
+        ],
+        [
+          118,
+          1782,
+          185
+        ],
+        [
+          166,
+          178,
+          1127
+        ]
+      ],
+      "labels_order": [
+        "negative",
+        "neutral",
+        "positive"
+      ],
+      "per_class": {
+        "negative": {
+          "precision": 0.7343311506080449,
+          "recall": 0.6879929886064855,
+          "f1-score": 0.7104072398190046,
+          "support": 1141.0
+        },
+        "neutral": {
+          "precision": 0.8481675392670157,
+          "recall": 0.8546762589928057,
+          "f1-score": 0.8514094601051123,
+          "support": 2085.0
+        },
+        "positive": {
+          "precision": 0.7380484610347086,
+          "recall": 0.7661454792658056,
+          "f1-score": 0.7518345563709139,
+          "support": 1471.0
+        },
+        "accuracy": 0.7864594421971471,
+        "macro avg": {
+          "precision": 0.773515716969923,
+          "recall": 0.7696049089550323,
+          "f1-score": 0.7712170854316769,
+          "support": 4697.0
+        },
+        "weighted avg": {
+          "precision": 0.7860273469017593,
+          "recall": 0.7864594421971471,
+          "f1-score": 0.7859723264582197,
+          "support": 4697.0
+        }
+      },
+      "family": "Linear SVM",
+      "class_weight": null,
+      "C": 1.0,
+      "test_inference_time_s": 0.0053
+    }
+  },
+  "per_source_test": {
+    "linsvm_balanced_c1": {
+      "financial_phrasebank_all_agree": {
+        "n": 226,
+        "accuracy": 0.9071,
+        "precision_macro": 0.8977,
+        "recall_macro": 0.8899,
+        "f1_macro": 0.8937,
+        "f1_weighted": 0.907,
+        "confusion_matrix": [
+          [
+            28,
+            0,
+            3
+          ],
+          [
+            1,
+            130,
+            7
+          ],
+          [
+            1,
+            9,
+            47
+          ]
+        ],
+        "labels_order": [
+          "negative",
+          "neutral",
+          "positive"
+        ],
+        "per_class": {
+          "negative": {
+            "precision": 0.9333333333333333,
+            "recall": 0.9032258064516129,
+            "f1-score": 0.9180327868852459,
+            "support": 31.0
+          },
+          "neutral": {
+            "precision": 0.935251798561151,
+            "recall": 0.9420289855072463,
+            "f1-score": 0.9386281588447654,
+            "support": 138.0
+          },
+          "positive": {
+            "precision": 0.8245614035087719,
+            "recall": 0.8245614035087719,
+            "f1-score": 0.8245614035087719,
+            "support": 57.0
+          },
+          "accuracy": 0.9070796460176991,
+          "macro avg": {
+            "precision": 0.8977155118010854,
+            "recall": 0.8899387318225437,
+            "f1-score": 0.8937407830795944,
+            "support": 226.0
+          },
+          "weighted avg": {
+            "precision": 0.9070711572335053,
+            "recall": 0.9070796460176991,
+            "f1-score": 0.9070340810354878,
+            "support": 226.0
+          }
+        }
+      },
+      "fiqa_2018": {
+        "n": 150,
+        "accuracy": 0.6267,
+        "precision_macro": 0.637,
+        "recall_macro": 0.6267,
+        "f1_macro": 0.6217,
+        "f1_weighted": 0.6217,
+        "confusion_matrix": [
+          [
+            37,
+            4,
+            9
+          ],
+          [
+            7,
+            22,
+            21
+          ],
+          [
+            7,
+            8,
+            35
+          ]
+        ],
+        "labels_order": [
+          "negative",
+          "neutral",
+          "positive"
+        ],
+        "per_class": {
+          "negative": {
+            "precision": 0.7254901960784313,
+            "recall": 0.74,
+            "f1-score": 0.7326732673267327,
+            "support": 50.0
+          },
+          "neutral": {
+            "precision": 0.6470588235294118,
+            "recall": 0.44,
+            "f1-score": 0.5238095238095238,
+            "support": 50.0
+          },
+          "positive": {
+            "precision": 0.5384615384615384,
+            "recall": 0.7,
+            "f1-score": 0.6086956521739131,
+            "support": 50.0
+          },
+          "accuracy": 0.6266666666666667,
+          "macro avg": {
+            "precision": 0.6370035193564605,
+            "recall": 0.6266666666666666,
+            "f1-score": 0.6217261477700565,
+            "support": 150.0
+          },
+          "weighted avg": {
+            "precision": 0.6370035193564605,
+            "recall": 0.6266666666666667,
+            "f1-score": 0.6217261477700565,
+            "support": 150.0
+          }
+        }
+      },
+      "sentfin_1_0": {
+        "n": 946,
+        "accuracy": 0.796,
+        "precision_macro": 0.8013,
+        "recall_macro": 0.7945,
+        "f1_macro": 0.7971,
+        "f1_weighted": 0.7964,
+        "confusion_matrix": [
+          [
+            209,
+            37,
+            24
+          ],
+          [
+            29,
+            275,
+            37
+          ],
+          [
+            11,
+            55,
+            269
+          ]
+        ],
+        "labels_order": [
+          "negative",
+          "neutral",
+          "positive"
+        ],
+        "per_class": {
+          "negative": {
+            "precision": 0.8393574297188755,
+            "recall": 0.774074074074074,
+            "f1-score": 0.8053949903660886,
+            "support": 270.0
+          },
+          "neutral": {
+            "precision": 0.7493188010899182,
+            "recall": 0.8064516129032258,
+            "f1-score": 0.7768361581920904,
+            "support": 341.0
+          },
+          "positive": {
+            "precision": 0.8151515151515152,
+            "recall": 0.8029850746268656,
+            "f1-score": 0.8090225563909774,
+            "support": 335.0
+          },
+          "accuracy": 0.7959830866807611,
+          "macro avg": {
+            "precision": 0.8012759153201031,
+            "recall": 0.7945035872013885,
+            "f1-score": 0.7970845683163855,
+            "support": 946.0
+          },
+          "weighted avg": {
+            "precision": 0.7983297830565709,
+            "recall": 0.7959830866807611,
+            "f1-score": 0.7963851307963259,
+            "support": 946.0
+          }
+        }
+      },
+      "stockemotions": {
+        "n": 1000,
+        "accuracy": 0.718,
+        "precision_macro": 0.4791,
+        "recall_macro": 0.4759,
+        "f1_macro": 0.4775,
+        "f1_weighted": 0.72,
+        "confusion_matrix": [
+          [
+            301,
+            4,
+            140
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            136,
+            2,
+            417
+          ]
+        ],
+        "labels_order": [
+          "negative",
+          "neutral",
+          "positive"
+        ],
+        "per_class": {
+          "negative": {
+            "precision": 0.6887871853546911,
+            "recall": 0.6764044943820224,
+            "f1-score": 0.6825396825396826,
+            "support": 445.0
+          },
+          "neutral": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1-score": 0.0,
+            "support": 0.0
+          },
+          "positive": {
+            "precision": 0.748653500897666,
+            "recall": 0.7513513513513513,
+            "f1-score": 0.75,
+            "support": 555.0
+          },
+          "accuracy": 0.718,
+          "macro avg": {
+            "precision": 0.4791468954174524,
+            "recall": 0.47591861524445794,
+            "f1-score": 0.4775132275132275,
+            "support": 1000.0
+          },
+          "weighted avg": {
+            "precision": 0.7220129904810422,
+            "recall": 0.718,
+            "f1-score": 0.7199801587301587,
+            "support": 1000.0
+          }
+        }
+      },
+      "twitter_financial_news": {
+        "n": 2375,
+        "accuracy": 0.8097,
+        "precision_macro": 0.7499,
+        "recall_macro": 0.7501,
+        "f1_macro": 0.75,
+        "f1_weighted": 0.8097,
+        "confusion_matrix": [
+          [
+            226,
+            93,
+            26
+          ],
+          [
+            88,
+            1353,
+            115
+          ],
+          [
+            24,
+            106,
+            344
+          ]
+        ],
+        "labels_order": [
+          "negative",
+          "neutral",
+          "positive"
+        ],
+        "per_class": {
+          "negative": {
+            "precision": 0.6686390532544378,
+            "recall": 0.6550724637681159,
+            "f1-score": 0.6617862371888726,
+            "support": 345.0
+          },
+          "neutral": {
+            "precision": 0.8717783505154639,
+            "recall": 0.8695372750642674,
+            "f1-score": 0.8706563706563707,
+            "support": 1556.0
+          },
+          "positive": {
+            "precision": 0.709278350515464,
+            "recall": 0.7257383966244726,
+            "f1-score": 0.7174139728884255,
+            "support": 474.0
+          },
+          "accuracy": 0.8096842105263158,
+          "macro avg": {
+            "precision": 0.7498985847617886,
+            "recall": 0.7501160451522852,
+            "f1-score": 0.7499521935778896,
+            "support": 2375.0
+          },
+          "weighted avg": {
+            "precision": 0.8098381157554412,
+            "recall": 0.8096842105263158,
+            "f1-score": 0.8097312790402473,
+            "support": 2375.0
+          }
+        }
+      }
+    },
+    "logreg_balanced_c2": {
+      "financial_phrasebank_all_agree": {
+        "n": 226,
+        "accuracy": 0.8894,
+        "precision_macro": 0.875,
+        "recall_macro": 0.8651,
+        "f1_macro": 0.8699,
+        "f1_weighted": 0.889,
+        "confusion_matrix": [
+          [
+            27,
+            0,
+            4
+          ],
+          [
+            2,
+            129,
+            7
+          ],
+          [
+            1,
+            11,
+            45
+          ]
+        ],
+        "labels_order": [
+          "negative",
+          "neutral",
+          "positive"
+        ],
+        "per_class": {
+          "negative": {
+            "precision": 0.9,
+            "recall": 0.8709677419354839,
+            "f1-score": 0.8852459016393442,
+            "support": 31.0
+          },
+          "neutral": {
+            "precision": 0.9214285714285714,
+            "recall": 0.9347826086956522,
+            "f1-score": 0.9280575539568345,
+            "support": 138.0
+          },
+          "positive": {
+            "precision": 0.8035714285714286,
+            "recall": 0.7894736842105263,
+            "f1-score": 0.7964601769911505,
+            "support": 57.0
+          },
+          "accuracy": 0.8893805309734514,
+          "macro avg": {
+            "precision": 0.875,
+            "recall": 0.8650746782805542,
+            "f1-score": 0.8699212108624431,
+            "support": 226.0
+          },
+          "weighted avg": {
+            "precision": 0.8887642225031605,
+            "recall": 0.8893805309734514,
+            "f1-score": 0.8889946702891964,
+            "support": 226.0
+          }
+        }
+      },
+      "fiqa_2018": {
+        "n": 150,
+        "accuracy": 0.6,
+        "precision_macro": 0.6049,
+        "recall_macro": 0.6,
+        "f1_macro": 0.595,
+        "f1_weighted": 0.595,
+        "confusion_matrix": [
+          [
+            35,
+            3,
+            12
+          ],
+          [
+            11,
+            21,
+            18
+          ],
+          [
+            4,
+            12,
+            34
+          ]
+        ],
+        "labels_order": [
+          "negative",
+          "neutral",
+          "positive"
+        ],
+        "per_class": {
+          "negative": {
+            "precision": 0.7,
+            "recall": 0.7,
+            "f1-score": 0.7,
+            "support": 50.0
+          },
+          "neutral": {
+            "precision": 0.5833333333333334,
+            "recall": 0.42,
+            "f1-score": 0.4883720930232558,
+            "support": 50.0
+          },
+          "positive": {
+            "precision": 0.53125,
+            "recall": 0.68,
+            "f1-score": 0.5964912280701754,
+            "support": 50.0
+          },
+          "accuracy": 0.6,
+          "macro avg": {
+            "precision": 0.6048611111111111,
+            "recall": 0.6,
+            "f1-score": 0.594954440364477,
+            "support": 150.0
+          },
+          "weighted avg": {
+            "precision": 0.6048611111111112,
+            "recall": 0.6,
+            "f1-score": 0.5949544403644771,
+            "support": 150.0
+          }
+        }
+      },
+      "sentfin_1_0": {
+        "n": 946,
+        "accuracy": 0.7928,
+        "precision_macro": 0.8011,
+        "recall_macro": 0.7908,
+        "f1_macro": 0.7936,
+        "f1_weighted": 0.7933,
+        "confusion_matrix": [
+          [
+            207,
+            42,
+            21
+          ],
+          [
+            28,
+            287,
+            26
+          ],
+          [
+            15,
+            64,
+            256
+          ]
+        ],
+        "labels_order": [
+          "negative",
+          "neutral",
+          "positive"
+        ],
+        "per_class": {
+          "negative": {
+            "precision": 0.828,
+            "recall": 0.7666666666666667,
+            "f1-score": 0.7961538461538461,
+            "support": 270.0
+          },
+          "neutral": {
+            "precision": 0.7302798982188295,
+            "recall": 0.841642228739003,
+            "f1-score": 0.782016348773842,
+            "support": 341.0
+          },
+          "positive": {
+            "precision": 0.8448844884488449,
+            "recall": 0.764179104477612,
+            "f1-score": 0.8025078369905956,
+            "support": 335.0
+          },
+          "accuracy": 0.7928118393234672,
+          "macro avg": {
+            "precision": 0.8010547955558914,
+            "recall": 0.7908293332944272,
+            "f1-score": 0.7935593439727612,
+            "support": 946.0
+          },
+          "weighted avg": {
+            "precision": 0.798754491461928,
+            "recall": 0.7928118393234672,
+            "f1-score": 0.7933078634093743,
+            "support": 946.0
+          }
+        }
+      },
+      "stockemotions": {
+        "n": 1000,
+        "accuracy": 0.723,
+        "precision_macro": 0.481,
+        "recall_macro": 0.4809,
+        "f1_macro": 0.4808,
+        "f1_weighted": 0.7241,
+        "confusion_matrix": [
+          [
+            314,
+            1,
+            130
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            145,
+            1,
+            409
+          ]
+        ],
+        "labels_order": [
+          "negative",
+          "neutral",
+          "positive"
+        ],
+        "per_class": {
+          "negative": {
+            "precision": 0.6840958605664488,
+            "recall": 0.7056179775280899,
+            "f1-score": 0.6946902654867256,
+            "support": 445.0
+          },
+          "neutral": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1-score": 0.0,
+            "support": 0.0
+          },
+          "positive": {
+            "precision": 0.7588126159554731,
+            "recall": 0.736936936936937,
+            "f1-score": 0.7477148080438757,
+            "support": 555.0
+          },
+          "accuracy": 0.723,
+          "macro avg": {
+            "precision": 0.480969492173974,
+            "recall": 0.4808516381550089,
+            "f1-score": 0.4808016911768671,
+            "support": 1000.0
+          },
+          "weighted avg": {
+            "precision": 0.7255636598073573,
+            "recall": 0.723,
+            "f1-score": 0.7241188866059439,
+            "support": 1000.0
+          }
+        }
+      },
+      "twitter_financial_news": {
+        "n": 2375,
+        "accuracy": 0.8101,
+        "precision_macro": 0.7534,
+        "recall_macro": 0.7428,
+        "f1_macro": 0.7478,
+        "f1_weighted": 0.8091,
+        "confusion_matrix": [
+          [
+            218,
+            105,
+            22
+          ],
+          [
+            76,
+            1365,
+            115
+          ],
+          [
+            26,
+            107,
+            341
+          ]
+        ],
+        "labels_order": [
+          "negative",
+          "neutral",
+          "positive"
+        ],
+        "per_class": {
+          "negative": {
+            "precision": 0.68125,
+            "recall": 0.6318840579710145,
+            "f1-score": 0.6556390977443609,
+            "support": 345.0
+          },
+          "neutral": {
+            "precision": 0.865567533291059,
+            "recall": 0.8772493573264781,
+            "f1-score": 0.8713692946058091,
+            "support": 1556.0
+          },
+          "positive": {
+            "precision": 0.7133891213389121,
+            "recall": 0.7194092827004219,
+            "f1-score": 0.7163865546218487,
+            "support": 474.0
+          },
+          "accuracy": 0.8101052631578948,
+          "macro avg": {
+            "precision": 0.7534022182099903,
+            "recall": 0.7428475659993049,
+            "f1-score": 0.7477983156573397,
+            "support": 2375.0
+          },
+          "weighted avg": {
+            "precision": 0.8084213790802239,
+            "recall": 0.8101052631578948,
+            "f1-score": 0.8091003528501893,
+            "support": 2375.0
+          }
+        }
+      }
+    },
+    "logreg_unweighted_c1": {
+      "financial_phrasebank_all_agree": {
+        "n": 226,
+        "accuracy": 0.8673,
+        "precision_macro": 0.8701,
+        "recall_macro": 0.7995,
+        "f1_macro": 0.8267,
+        "f1_weighted": 0.865,
+        "confusion_matrix": [
+          [
+            21,
+            2,
+            8
+          ],
+          [
+            1,
+            131,
+            6
+          ],
+          [
+            0,
+            13,
+            44
+          ]
+        ],
+        "labels_order": [
+          "negative",
+          "neutral",
+          "positive"
+        ],
+        "per_class": {
+          "negative": {
+            "precision": 0.9545454545454546,
+            "recall": 0.6774193548387096,
+            "f1-score": 0.7924528301886793,
+            "support": 31.0
+          },
+          "neutral": {
+            "precision": 0.8972602739726028,
+            "recall": 0.9492753623188406,
+            "f1-score": 0.9225352112676056,
+            "support": 138.0
+          },
+          "positive": {
+            "precision": 0.7586206896551724,
+            "recall": 0.7719298245614035,
+            "f1-score": 0.7652173913043478,
+            "support": 57.0
+          },
+          "accuracy": 0.8672566371681416,
+          "macro avg": {
+            "precision": 0.8701421393910765,
+            "recall": 0.799541513906318,
+            "f1-score": 0.8267351442535443,
+            "support": 226.0
+          },
+          "weighted avg": {
+            "precision": 0.8701513549091731,
+            "recall": 0.8672566371681416,
+            "f1-score": 0.8650145495359578,
+            "support": 226.0
+          }
+        }
+      },
+      "fiqa_2018": {
+        "n": 150,
+        "accuracy": 0.58,
+        "precision_macro": 0.5976,
+        "recall_macro": 0.58,
+        "f1_macro": 0.5804,
+        "f1_weighted": 0.5804,
+        "confusion_matrix": [
+          [
+            30,
+            6,
+            14
+          ],
+          [
+            7,
+            23,
+            20
+          ],
+          [
+            4,
+            12,
+            34
+          ]
+        ],
+        "labels_order": [
+          "negative",
+          "neutral",
+          "positive"
+        ],
+        "per_class": {
+          "negative": {
+            "precision": 0.7317073170731707,
+            "recall": 0.6,
+            "f1-score": 0.6593406593406593,
+            "support": 50.0
+          },
+          "neutral": {
+            "precision": 0.5609756097560976,
+            "recall": 0.46,
+            "f1-score": 0.5054945054945055,
+            "support": 50.0
+          },
+          "positive": {
+            "precision": 0.5,
+            "recall": 0.68,
+            "f1-score": 0.576271186440678,
+            "support": 50.0
+          },
+          "accuracy": 0.58,
+          "macro avg": {
+            "precision": 0.5975609756097561,
+            "recall": 0.5800000000000001,
+            "f1-score": 0.5803687837586142,
+            "support": 150.0
+          },
+          "weighted avg": {
+            "precision": 0.5975609756097562,
+            "recall": 0.58,
+            "f1-score": 0.5803687837586142,
+            "support": 150.0
+          }
+        }
+      },
+      "sentfin_1_0": {
+        "n": 946,
+        "accuracy": 0.7939,
+        "precision_macro": 0.8128,
+        "recall_macro": 0.7888,
+        "f1_macro": 0.7948,
+        "f1_weighted": 0.7943,
+        "confusion_matrix": [
+          [
+            195,
+            48,
+            27
+          ],
+          [
+            14,
+            298,
+            29
+          ],
+          [
+            8,
+            69,
+            258
+          ]
+        ],
+        "labels_order": [
+          "negative",
+          "neutral",
+          "positive"
+        ],
+        "per_class": {
+          "negative": {
+            "precision": 0.8986175115207373,
+            "recall": 0.7222222222222222,
+            "f1-score": 0.8008213552361396,
+            "support": 270.0
+          },
+          "neutral": {
+            "precision": 0.7180722891566265,
+            "recall": 0.873900293255132,
+            "f1-score": 0.7883597883597884,
+            "support": 341.0
+          },
+          "positive": {
+            "precision": 0.821656050955414,
+            "recall": 0.7701492537313432,
+            "f1-score": 0.7950693374422187,
+            "support": 335.0
+          },
+          "accuracy": 0.7938689217758985,
+          "macro avg": {
+            "precision": 0.8127819505442592,
+            "recall": 0.7887572564028992,
+            "f1-score": 0.794750160346049,
+            "support": 946.0
+          },
+          "weighted avg": {
+            "precision": 0.8062834627728038,
+            "recall": 0.7938689217758985,
+            "f1-score": 0.7942924754625674,
+            "support": 946.0
+          }
+        }
+      },
+      "stockemotions": {
+        "n": 1000,
+        "accuracy": 0.725,
+        "precision_macro": 0.4822,
+        "recall_macro": 0.4783,
+        "f1_macro": 0.4795,
+        "f1_weighted": 0.7238,
+        "confusion_matrix": [
+          [
+            289,
+            0,
+            156
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            118,
+            1,
+            436
+          ]
+        ],
+        "labels_order": [
+          "negative",
+          "neutral",
+          "positive"
+        ],
+        "per_class": {
+          "negative": {
+            "precision": 0.7100737100737101,
+            "recall": 0.6494382022471911,
+            "f1-score": 0.6784037558685446,
+            "support": 445.0
+          },
+          "neutral": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1-score": 0.0,
+            "support": 0.0
+          },
+          "positive": {
+            "precision": 0.7364864864864865,
+            "recall": 0.7855855855855856,
+            "f1-score": 0.7602441150828247,
+            "support": 555.0
+          },
+          "accuracy": 0.725,
+          "macro avg": {
+            "precision": 0.4821867321867322,
+            "recall": 0.4783412626109255,
+            "f1-score": 0.47954929031712307,
+            "support": 1000.0
+          },
+          "weighted avg": {
+            "precision": 0.724732800982801,
+            "recall": 0.725,
+            "f1-score": 0.72382515523247,
+            "support": 1000.0
+          }
+        }
+      },
+      "twitter_financial_news": {
+        "n": 2375,
+        "accuracy": 0.8051,
+        "precision_macro": 0.7594,
+        "recall_macro": 0.7237,
+        "f1_macro": 0.7369,
+        "f1_weighted": 0.8022,
+        "confusion_matrix": [
+          [
+            194,
+            119,
+            32
+          ],
+          [
+            50,
+            1374,
+            132
+          ],
+          [
+            16,
+            114,
+            344
+          ]
+        ],
+        "labels_order": [
+          "negative",
+          "neutral",
+          "positive"
+        ],
+        "per_class": {
+          "negative": {
+            "precision": 0.7461538461538462,
+            "recall": 0.5623188405797102,
+            "f1-score": 0.6413223140495867,
+            "support": 345.0
+          },
+          "neutral": {
+            "precision": 0.8550093341630367,
+            "recall": 0.8830334190231363,
+            "f1-score": 0.8687954473601012,
+            "support": 1556.0
+          },
+          "positive": {
+            "precision": 0.6771653543307087,
+            "recall": 0.7257383966244726,
+            "f1-score": 0.7006109979633401,
+            "support": 474.0
+          },
+          "accuracy": 0.8050526315789474,
+          "macro avg": {
+            "precision": 0.7594428448825306,
+            "recall": 0.7236968854091064,
+            "f1-score": 0.736909586457676,
+            "support": 2375.0
+          },
+          "weighted avg": {
+            "precision": 0.8037027279299023,
+            "recall": 0.8050526315789474,
+            "f1-score": 0.8021859063048623,
+            "support": 2375.0
+          }
+        }
+      }
+    },
+    "linsvm_unweighted_c1": {
+      "financial_phrasebank_all_agree": {
+        "n": 226,
+        "accuracy": 0.8982,
+        "precision_macro": 0.8868,
+        "recall_macro": 0.8684,
+        "f1_macro": 0.8768,
+        "f1_weighted": 0.8984,
+        "confusion_matrix": [
+          [
+            26,
+            0,
+            5
+          ],
+          [
+            1,
+            130,
+            7
+          ],
+          [
+            1,
+            9,
+            47
+          ]
+        ],
+        "labels_order": [
+          "negative",
+          "neutral",
+          "positive"
+        ],
+        "per_class": {
+          "negative": {
+            "precision": 0.9285714285714286,
+            "recall": 0.8387096774193549,
+            "f1-score": 0.8813559322033898,
+            "support": 31.0
+          },
+          "neutral": {
+            "precision": 0.935251798561151,
+            "recall": 0.9420289855072463,
+            "f1-score": 0.9386281588447654,
+            "support": 138.0
+          },
+          "positive": {
+            "precision": 0.7966101694915254,
+            "recall": 0.8245614035087719,
+            "f1-score": 0.8103448275862069,
+            "support": 57.0
+          },
+          "accuracy": 0.8982300884955752,
+          "macro avg": {
+            "precision": 0.886811132208035,
+            "recall": 0.8684333554784577,
+            "f1-score": 0.876776306211454,
+            "support": 226.0
+          },
+          "weighted avg": {
+            "precision": 0.899368328089248,
+            "recall": 0.8982300884955752,
+            "f1-score": 0.898417588457064,
+            "support": 226.0
+          }
+        }
+      },
+      "fiqa_2018": {
+        "n": 150,
+        "accuracy": 0.62,
+        "precision_macro": 0.6325,
+        "recall_macro": 0.62,
+        "f1_macro": 0.6158,
+        "f1_weighted": 0.6158,
+        "confusion_matrix": [
+          [
+            36,
+            4,
+            10
+          ],
+          [
+            7,
+            22,
+            21
+          ],
+          [
+            7,
+            8,
+            35
+          ]
+        ],
+        "labels_order": [
+          "negative",
+          "neutral",
+          "positive"
+        ],
+        "per_class": {
+          "negative": {
+            "precision": 0.72,
+            "recall": 0.72,
+            "f1-score": 0.72,
+            "support": 50.0
+          },
+          "neutral": {
+            "precision": 0.6470588235294118,
+            "recall": 0.44,
+            "f1-score": 0.5238095238095238,
+            "support": 50.0
+          },
+          "positive": {
+            "precision": 0.5303030303030303,
+            "recall": 0.7,
+            "f1-score": 0.603448275862069,
+            "support": 50.0
+          },
+          "accuracy": 0.62,
+          "macro avg": {
+            "precision": 0.6324539512774807,
+            "recall": 0.62,
+            "f1-score": 0.615752599890531,
+            "support": 150.0
+          },
+          "weighted avg": {
+            "precision": 0.6324539512774806,
+            "recall": 0.62,
+            "f1-score": 0.6157525998905309,
+            "support": 150.0
+          }
+        }
+      },
+      "sentfin_1_0": {
+        "n": 946,
+        "accuracy": 0.7981,
+        "precision_macro": 0.8044,
+        "recall_macro": 0.7963,
+        "f1_macro": 0.7993,
+        "f1_weighted": 0.7985,
+        "confusion_matrix": [
+          [
+            208,
+            37,
+            25
+          ],
+          [
+            27,
+            275,
+            39
+          ],
+          [
+            9,
+            54,
+            272
+          ]
+        ],
+        "labels_order": [
+          "negative",
+          "neutral",
+          "positive"
+        ],
+        "per_class": {
+          "negative": {
+            "precision": 0.8524590163934426,
+            "recall": 0.7703703703703704,
+            "f1-score": 0.8093385214007782,
+            "support": 270.0
+          },
+          "neutral": {
+            "precision": 0.7513661202185792,
+            "recall": 0.8064516129032258,
+            "f1-score": 0.7779349363507779,
+            "support": 341.0
+          },
+          "positive": {
+            "precision": 0.8095238095238095,
+            "recall": 0.8119402985074626,
+            "f1-score": 0.8107302533532041,
+            "support": 335.0
+          },
+          "accuracy": 0.7980972515856237,
+          "macro avg": {
+            "precision": 0.8044496487119437,
+            "recall": 0.7962540939270196,
+            "f1-score": 0.7993345703682534,
+            "support": 946.0
+          },
+          "weighted avg": {
+            "precision": 0.8008142258046947,
+            "recall": 0.7980972515856237,
+            "f1-score": 0.7985114682316582,
+            "support": 946.0
+          }
+        }
+      },
+      "stockemotions": {
+        "n": 1000,
+        "accuracy": 0.717,
+        "precision_macro": 0.479,
+        "recall_macro": 0.474,
+        "f1_macro": 0.4762,
+        "f1_weighted": 0.7187,
+        "confusion_matrix": [
+          [
+            292,
+            5,
+            148
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            128,
+            2,
+            425
+          ]
+        ],
+        "labels_order": [
+          "negative",
+          "neutral",
+          "positive"
+        ],
+        "per_class": {
+          "negative": {
+            "precision": 0.6952380952380952,
+            "recall": 0.6561797752808989,
+            "f1-score": 0.6751445086705202,
+            "support": 445.0
+          },
+          "neutral": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1-score": 0.0,
+            "support": 0.0
+          },
+          "positive": {
+            "precision": 0.7417102966841187,
+            "recall": 0.7657657657657657,
+            "f1-score": 0.7535460992907801,
+            "support": 555.0
+          },
+          "accuracy": 0.717,
+          "macro avg": {
+            "precision": 0.4789827973074046,
+            "recall": 0.47398184701555485,
+            "f1-score": 0.4762302026537668,
+            "support": 1000.0
+          },
+          "weighted avg": {
+            "precision": 0.7210301670406382,
+            "recall": 0.717,
+            "f1-score": 0.7186573914647645,
+            "support": 1000.0
+          }
+        }
+      },
+      "twitter_financial_news": {
+        "n": 2375,
+        "accuracy": 0.8109,
+        "precision_macro": 0.7531,
+        "recall_macro": 0.7505,
+        "f1_macro": 0.7515,
+        "f1_weighted": 0.8108,
+        "confusion_matrix": [
+          [
+            223,
+            95,
+            27
+          ],
+          [
+            83,
+            1355,
+            118
+          ],
+          [
+            21,
+            105,
+            348
+          ]
+        ],
+        "labels_order": [
+          "negative",
+          "neutral",
+          "positive"
+        ],
+        "per_class": {
+          "negative": {
+            "precision": 0.6819571865443425,
+            "recall": 0.6463768115942029,
+            "f1-score": 0.6636904761904762,
+            "support": 345.0
+          },
+          "neutral": {
+            "precision": 0.8713826366559485,
+            "recall": 0.8708226221079691,
+            "f1-score": 0.8711025393764062,
+            "support": 1556.0
+          },
+          "positive": {
+            "precision": 0.7058823529411765,
+            "recall": 0.7341772151898734,
+            "f1-score": 0.7197518097207859,
+            "support": 474.0
+          },
+          "accuracy": 0.8109473684210526,
+          "macro avg": {
+            "precision": 0.7530740587138225,
+            "recall": 0.7504588829640152,
+            "f1-score": 0.7515149417625562,
+            "support": 2375.0
+          },
+          "weighted avg": {
+            "precision": 0.8108357251741354,
+            "recall": 0.8109473684210526,
+            "f1-score": 0.8107667887844442,
+            "support": 2375.0
+          }
+        }
+      }
+    }
+  },
+  "top_features": {
+    "negative": [
+      {
+        "term": "down",
+        "weight": 4.4289
+      },
+      {
+        "term": "puts",
+        "weight": 4.2385
+      },
+      {
+        "term": "bulls",
+        "weight": 3.9041
+      },
+      {
+        "term": "lower",
+        "weight": 3.811
+      },
+      {
+        "term": "slips",
+        "weight": 3.6555
+      },
+      {
+        "term": "fall",
+        "weight": 3.6351
+      },
+      {
+        "term": "falls",
+        "weight": 3.6052
+      },
+      {
+        "term": "dump",
+        "weight": 3.1139
+      },
+      {
+        "term": "decreased",
+        "weight": 3.0821
+      },
+      {
+        "term": "plunges",
+        "weight": 3.0685
+      },
+      {
+        "term": "fell",
+        "weight": 2.993
+      },
+      {
+        "term": "drop",
+        "weight": 2.9336
+      },
+      {
+        "term": "sinks",
+        "weight": 2.8362
+      },
+      {
+        "term": "below",
+        "weight": 2.8095
+      },
+      {
+        "term": "loss",
+        "weight": 2.8035
+      }
+    ],
+    "neutral": [
+      {
+        "term": "sebi",
+        "weight": 2.5694
+      },
+      {
+        "term": "profit at",
+        "weight": 2.4297
+      },
+      {
+        "term": "declares",
+        "weight": 2.1745
+      },
+      {
+        "term": "mixed",
+        "weight": 2.1362
+      },
+      {
+        "term": "flat",
+        "weight": 2.0587
+      },
+      {
+        "term": "good stock",
+        "weight": 1.7732
+      },
+      {
+        "term": "appoints",
+        "weight": 1.7613
+      },
+      {
+        "term": "net at",
+        "weight": 1.7572
+      },
+      {
+        "term": "sideways",
+        "weight": 1.7331
+      },
+      {
+        "term": "620",
+        "weight": 1.717
+      },
+      {
+        "term": "better buy",
+        "weight": 1.6454
+      },
+      {
+        "term": "highlight",
+        "weight": 1.5719
+      },
+      {
+        "term": "trump",
+        "weight": 1.5709
+      },
+      {
+        "term": "but",
+        "weight": 1.5703
+      },
+      {
+        "term": "steadies",
+        "weight": 1.5293
+      }
+    ],
+    "positive": [
+      {
+        "term": "bears",
+        "weight": 4.133
+      },
+      {
+        "term": "surges",
+        "weight": 3.9159
+      },
+      {
+        "term": "rises",
+        "weight": 3.9065
+      },
+      {
+        "term": "up",
+        "weight": 3.7725
+      },
+      {
+        "term": "jumps",
+        "weight": 3.5663
+      },
+      {
+        "term": "net up",
+        "weight": 3.461
+      },
+      {
+        "term": "positive",
+        "weight": 3.2082
+      },
+      {
+        "term": "rallies",
+        "weight": 3.1398
+      },
+      {
+        "term": "higher",
+        "weight": 3.0677
+      },
+      {
+        "term": "grew",
+        "weight": 2.7423
+      },
+      {
+        "term": "gain",
+        "weight": 2.7138
+      },
+      {
+        "term": "raises",
+        "weight": 2.6899
+      },
+      {
+        "term": "surge",
+        "weight": 2.6849
+      },
+      {
+        "term": "rise",
+        "weight": 2.6736
+      },
+      {
+        "term": "increased",
+        "weight": 2.6652
+      }
+    ]
+  },
+  "example_correct": [
+    {
+      "record_id": "stockemotions_277878d3bcff9b3f",
+      "source_dataset": "stockemotions",
+      "true_label": "negative",
+      "pred_label": "negative",
+      "confidence": 0.9844,
+      "text_original": "$AAPL  going below 359$ this week 😍😍🥰🥰 making profit on my puts :):)"
+    },
+    {
+      "record_id": "stockemotions_0ccbb38398c60c71",
+      "source_dataset": "stockemotions",
+      "true_label": "negative",
+      "pred_label": "negative",
+      "confidence": 0.9831,
+      "text_original": "$TSLA Bulls cheering that this only went down 7% when the s and p dropped 3.5%. What happens when the s and p drops 40%? 😂😂"
+    },
+    {
+      "record_id": "twitter_financial_news_59797bb670c93482",
+      "source_dataset": "twitter_financial_news",
+      "true_label": "neutral",
+      "pred_label": "neutral",
+      "confidence": 0.9753,
+      "text_original": "Vishay Intertechnology declares $0.095 dividend"
+    },
+    {
+      "record_id": "twitter_financial_news_2f0aa715a0dd8ac7",
+      "source_dataset": "twitter_financial_news",
+      "true_label": "neutral",
+      "pred_label": "neutral",
+      "confidence": 0.9701,
+      "text_original": "CNOOC appoints CEO"
+    },
+    {
+      "record_id": "twitter_financial_news_87c1bc7b3dd9809d",
+      "source_dataset": "twitter_financial_news",
+      "true_label": "positive",
+      "pred_label": "positive",
+      "confidence": 0.9934,
+      "text_original": "S&P rises 5% https://t.co/YKsHWgtNcP https://t.co/CqiMPLAknF"
+    },
+    {
+      "record_id": "twitter_financial_news_c56377c0729ac6b3",
+      "source_dataset": "twitter_financial_news",
+      "true_label": "positive",
+      "pred_label": "positive",
+      "confidence": 0.9858,
+      "text_original": "$MTH - Meritage Homes 1Q20 orders rise 23% Y/Y; shares up ~20% https://t.co/wByVa9hi30"
+    }
+  ],
+  "example_misclassified": [
+    {
+      "record_id": "stockemotions_7bbf7a4be8964912",
+      "source_dataset": "stockemotions",
+      "true_label": "positive",
+      "pred_label": "negative",
+      "confidence": 0.9497,
+      "text_original": "$TSLA I sold my puts earlier sucks😎",
+      "text_clean": "ticker tsla i sold my puts earlier sucks",
+      "possible_reason": "Social-media cashtags/slang/sarcasm where surface tokens carry ambiguous polarity."
+    },
+    {
+      "record_id": "twitter_financial_news_b315584bad39d8c2",
+      "source_dataset": "twitter_financial_news",
+      "true_label": "neutral",
+      "pred_label": "positive",
+      "confidence": 0.9204,
+      "text_original": "Can $MSFT head higher?  https://t.co/V5l6NINYrr",
+      "text_clean": "can ticker msft head higher",
+      "possible_reason": "Very short headline/tweet with sparse unigram/bigram overlap."
+    },
+    {
+      "record_id": "stockemotions_8a46b55d67036038",
+      "source_dataset": "stockemotions",
+      "true_label": "negative",
+      "pred_label": "positive",
+      "confidence": 0.911,
+      "text_original": "$AAPL Congrats, Bears. Celebrating this weekend. 🥳",
+      "text_clean": "ticker aapl congrats bears celebrating this weekend",
+      "possible_reason": "Social-media cashtags/slang/sarcasm where surface tokens carry ambiguous polarity."
+    },
+    {
+      "record_id": "twitter_financial_news_7525b29c37905645",
+      "source_dataset": "twitter_financial_news",
+      "true_label": "negative",
+      "pred_label": "neutral",
+      "confidence": 0.8831,
+      "text_original": "Jerome Powell comes close to acknowledging that the Federal Reserve may not have the firepower to fight the next re… https://t.co/UD2rqlD6SD",
+      "text_clean": "jerome powell comes close to acknowledging that the federal reserve may not have the firepower to fight the next re",
+      "possible_reason": "Negation, contrast, or conditional phrasing not captured cleanly by bag-of-ngrams TF-IDF."
+    },
+    {
+      "record_id": "sentfin_hl_219ccfb27538c512",
+      "source_dataset": "sentfin_1_0",
+      "true_label": "positive",
+      "pred_label": "negative",
+      "confidence": 0.8741,
+      "text_original": "Yield of Dollar bonds plunges to a 9-year low",
+      "text_clean": "yield of dollar bonds plunges to a 9 year low",
+      "possible_reason": "Lexical ambiguity between positive and negative financial phrasing."
+    },
+    {
+      "record_id": "financial_phrasebank_all_agree_d9a142eaa02b410d",
+      "source_dataset": "financial_phrasebank_all_agree",
+      "true_label": "positive",
+      "pred_label": "neutral",
+      "confidence": 0.8729,
+      "text_original": "These financing arrangements will enable the company to ensure , in line with its treasury policy , that it has sufficient financial instruments at its disposal for its potential capital requirements .",
+      "text_clean": "these financing arrangements will enable the company to ensure in line with its treasury policy that it has sufficient financial instruments at its disposal for its potential capital requirements",
+      "possible_reason": "Lexical ambiguity between positive and neutral financial phrasing."
+    },
+    {
+      "record_id": "sentfin_hl_26893d44b01c8d2c",
+      "source_dataset": "sentfin_1_0",
+      "true_label": "negative",
+      "pred_label": "neutral",
+      "confidence": 0.8729,
+      "text_original": "Assocham urges government to probe price manipulation at NCDEX",
+      "text_clean": "assocham urges government to probe price manipulation at ncdex",
+      "possible_reason": "Lexical ambiguity between negative and neutral financial phrasing."
+    },
+    {
+      "record_id": "twitter_financial_news_469700819be21805",
+      "source_dataset": "twitter_financial_news",
+      "true_label": "positive",
+      "pred_label": "neutral",
+      "confidence": 0.8675,
+      "text_original": "Zimbabwe to the IMF: “Our fundamentals are now sound” https://t.co/HSSo4iqk7M",
+      "text_clean": "zimbabwe to the imf our fundamentals are now sound",
+      "possible_reason": "Lexical ambiguity between positive and neutral financial phrasing."
+    }
+  ]
+}

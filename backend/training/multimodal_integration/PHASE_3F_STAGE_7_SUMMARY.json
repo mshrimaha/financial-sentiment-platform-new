@@ -1,0 +1,66 @@
+{
+  "stage": "Phase 3F Stage 7 Interactive Browser QA and Final Acceptance",
+  "overall_status": "PASS",
+  "demonstration_readiness": "READY",
+  "validated_at_utc": "2026-12-14T14:19:35Z",
+  "browser_automation": {
+    "method": "Google Chrome (headless=new) via Chrome DevTools Protocol (CDP WebSocket over already-installed Python websockets)",
+    "profile_isolation": "Isolated temporary --user-data-dir; regular Chrome profile untouched",
+    "mcp_note": "Built-in chrome_devtools MCP could not attach to default profile because user Chrome remote debugging is disabled; launching isolated Chrome CDP cleanly executed all real DOM, upload, navigation, viewport, and console/network checks"
+  },
+  "interactive_test_results": {
+    "auth_register_and_redirect": "PASS",
+    "analyzer_visible_tabs": ["Text", "Emoji", "Image", "Audio", "Video"],
+    "empty_input_error_ui": "PASS",
+    "tab1_text": {"status": "PASS", "phase3a_present": true, "phase3b_present": true},
+    "tab2_emoji": {"status": "PASS", "emotion": "excitement", "emojis_preserved": 4},
+    "tab3_image": {"status": "PASS", "preview_loaded": true, "loading_state_observed": true, "visual_unavailable_disclaimer": true},
+    "tab4_audio": {"status": "PASS", "audio_preview": true, "voice_and_transcript_separate": true},
+    "tab5_video": {"status": "PASS", "video_preview": true, "frame_thumbnails_loaded": true},
+    "unsupported_file_ui_error": "PASS",
+    "history_list_5_rows": "PASS",
+    "history_detail_reload_persistence": "PASS (audio emotion, investor emotion & frame timestamps persisted across Page.reload)",
+    "history_delete_ui": "PASS (5 -> 4 rows)",
+    "dashboard_stats_and_charts": {"status": "PASS", "recharts_svg": true, "uncalibrated_hint_verified": true},
+    "reports_generate_pdf_and_csv_ui": "PASS"
+  },
+  "responsive_layout": {
+    "desktop_analyze_1440x900": {"innerWidth": 1440, "scrollWidth": 1440, "overflowPx": 0, "clippedCount": 0},
+    "desktop_dashboard_1440x900": {"innerWidth": 1440, "scrollWidth": 1430, "overflowPx": -10, "clippedCount": 0},
+    "desktop_history_1440x900": {"innerWidth": 1440, "scrollWidth": 1440, "overflowPx": 0, "clippedCount": 0},
+    "mobile_analyze_390x844": {"innerWidth": 390, "scrollWidth": 390, "overflowPx": 0, "clippedCount": 0},
+    "mobile_dashboard_390x844": {"innerWidth": 390, "scrollWidth": 390, "overflowPx": 0, "clippedCount": 0},
+    "mobile_history_390x844": {"innerWidth": 390, "scrollWidth": 390, "overflowPx": 0, "clippedCount": 4, "note": "clippedCount=4 reflects action buttons inside the intentional horizontally-scrollable table container (overflow-x-auto); outer page overflow is 0px"},
+    "mobile_drawer_toggle": {"open_clicked": true, "close_visible": true}
+  },
+  "console_and_network": {
+    "console_error_count": 0,
+    "uncaught_exception_count": 0,
+    "pre_auth_expected_401_count": 3,
+    "minor_404_count": 2,
+    "minor_404_url": "/favicon.ico",
+    "post_auth_api_500_or_4xx_errors": 0
+  },
+  "bugs_discovered_and_fixed": [
+    {
+      "id": "BUG-S7-1",
+      "file": "frontend/app/analyze/page.tsx",
+      "issue": "First analyzer tab ('Text & Reactions') lacked ' / ' delimiter used by label.split(' / ')[0], causing tab pill text to truncate as 'Text & Reac...' on 1440px desktop when 5 tabs shared one grid row",
+      "fix": "Changed tab label to 'Text / Reactions' so tab button renders cleanly as 'Text' alongside 'Emoji', 'Image', 'Audio', 'Video' (verified visually in screenshot)"
+    },
+    {
+      "id": "BUG-S7-2",
+      "file": "frontend/app/dashboard/page.tsx",
+      "issue": "Dashboard Mean Confidence KPI card displayed 'No predictions yet' when analyses existed solely with uncalibrated LinearSVC decision margins (average_confidence === null)",
+      "fix": "Updated hint ternary to display 'Uncalibrated margins' whenever total > 0 and average_confidence is null (verified visually in mobile dashboard screenshot)"
+    }
+  ],
+  "final_regression": {
+    "tsc_noEmit": "PASS (0 errors)",
+    "next_build": "PASS (21/21 pages built cleanly after final UI edit)",
+    "backend_stage5_e2e_and_concurrency": "PASS (25/25 persisted analyses, 5/5 concurrent mixed requests, elapsed 15.97s)",
+    "python_py_compile": "PASS",
+    "artifact_integrity_sha256_count": 23,
+    "all_artifacts_unchanged": true
+  }
+}

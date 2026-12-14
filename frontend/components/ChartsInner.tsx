@@ -17,17 +17,17 @@ import {
 import { sentimentColor } from "@/lib/api";
 
 const TOOLTIP_STYLE = {
-  backgroundColor: "#111620",
-  border: "1px solid rgba(255,255,255,0.12)",
-  borderRadius: "8px",
+  backgroundColor: "#101318",
+  border: "1px solid rgba(255,255,255,0.14)",
+  borderRadius: "6px",
   fontSize: "12px",
-  color: "#E2E8F0",
-  boxShadow: "0 8px 24px rgba(0,0,0,0.4)",
+  color: "#E4E4E7",
+  boxShadow: "0 8px 24px rgba(0,0,0,0.45)",
 };
 
-const AXIS_TICK = { fill: "#64748B", fontSize: 11 };
-const CAT_TICK = { fill: "#CBD5E1", fontSize: 11 };
-const GRID_STROKE = "rgba(255,255,255,0.05)";
+const AXIS_TICK = { fill: "#71717A", fontSize: 11 };
+const CAT_TICK = { fill: "#D4D4D8", fontSize: 11 };
+const GRID_STROKE = "rgba(255,255,255,0.06)";
 
 export function BenchmarkBarChart({
   data,
@@ -48,11 +48,11 @@ export function BenchmarkBarChart({
             cursor={{ fill: "rgba(255,255,255,0.03)" }}
             formatter={(val: any, name: string) => [`${val}%`, name === "f1" ? "Macro F1" : "Accuracy"]}
           />
-          <Bar dataKey="f1" name="f1" radius={[0, 4, 4, 0]} barSize={14} animationDuration={450}>
+          <Bar dataKey="f1" name="f1" radius={[0, 3, 3, 0]} barSize={14} isAnimationActive={false}>
             {data.map((entry) => (
               <Cell
                 key={entry.name}
-                fill={entry.name === "Linear SVM" ? "#3B82F6" : "#475569"}
+                fill={entry.name === "Linear SVM" ? "#E4E4E7" : "#3F3F46"}
               />
             ))}
           </Bar>
@@ -81,14 +81,14 @@ export function SentimentDonutChart({
             outerRadius={78}
             paddingAngle={2}
             stroke="none"
-            animationDuration={450}
+            isAnimationActive={false}
           >
             {data.map((d) => (
               <Cell key={d.name} fill={sentimentColor(d.name)} />
             ))}
           </Pie>
           <Tooltip contentStyle={TOOLTIP_STYLE} />
-          <Legend iconType="circle" iconSize={8} wrapperStyle={{ fontSize: 11, color: "#94A3B8" }} />
+          <Legend iconType="circle" iconSize={8} wrapperStyle={{ fontSize: 11, color: "#A1A1AA" }} />
         </PieChart>
       </ResponsiveContainer>
     </div>
@@ -110,7 +110,7 @@ export function ModalityBarChart({
           <XAxis type="number" allowDecimals={false} tick={AXIS_TICK} axisLine={false} tickLine={false} />
           <YAxis type="category" dataKey="name" width={64} tick={CAT_TICK} axisLine={false} tickLine={false} />
           <Tooltip contentStyle={TOOLTIP_STYLE} cursor={{ fill: "rgba(255,255,255,0.03)" }} />
-          <Bar dataKey="count" name="Analyses" fill="#3B82F6" radius={[0, 4, 4, 0]} barSize={14} animationDuration={450} />
+          <Bar dataKey="count" name="Analyses" fill="#D4D4D8" radius={[0, 3, 3, 0]} barSize={14} isAnimationActive={false} />
         </BarChart>
       </ResponsiveContainer>
     </div>
@@ -132,10 +132,10 @@ export function SentimentTrendLineChart({
           <XAxis dataKey="date" tick={AXIS_TICK} axisLine={false} tickLine={false} />
           <YAxis allowDecimals={false} tick={AXIS_TICK} axisLine={false} tickLine={false} />
           <Tooltip contentStyle={TOOLTIP_STYLE} />
-          <Legend iconType="circle" iconSize={8} wrapperStyle={{ fontSize: 11, color: "#94A3B8" }} />
-          <Line type="monotone" dataKey="positive" name="Positive" stroke="#10B981" strokeWidth={2} dot={{ r: 3 }} animationDuration={450} />
-          <Line type="monotone" dataKey="neutral" name="Neutral" stroke="#94A3B8" strokeWidth={2} dot={{ r: 3 }} animationDuration={450} />
-          <Line type="monotone" dataKey="negative" name="Negative" stroke="#EF4444" strokeWidth={2} dot={{ r: 3 }} animationDuration={450} />
+          <Legend iconType="circle" iconSize={8} wrapperStyle={{ fontSize: 11, color: "#A1A1AA" }} />
+          <Line type="monotone" dataKey="positive" name="Positive" stroke="#10B981" strokeWidth={2} dot={{ r: 3 }} isAnimationActive={false} />
+          <Line type="monotone" dataKey="neutral" name="Neutral" stroke="#71717A" strokeWidth={2} dot={{ r: 3 }} isAnimationActive={false} />
+          <Line type="monotone" dataKey="negative" name="Negative" stroke="#EF4444" strokeWidth={2} dot={{ r: 3 }} isAnimationActive={false} />
         </LineChart>
       </ResponsiveContainer>
     </div>
@@ -157,7 +157,7 @@ export function CorpusDistributionBarChart({
           <XAxis dataKey="name" tick={CAT_TICK} axisLine={false} tickLine={false} />
           <YAxis tick={AXIS_TICK} axisLine={false} tickLine={false} />
           <Tooltip contentStyle={TOOLTIP_STYLE} cursor={{ fill: "rgba(255,255,255,0.03)" }} />
-          <Bar dataKey="value" name="Tweets" radius={[4, 4, 0, 0]} barSize={36} animationDuration={450}>
+          <Bar dataKey="value" name="Records" radius={[3, 3, 0, 0]} barSize={36} isAnimationActive={false}>
             {data.map((d) => (
               <Cell key={d.name} fill={sentimentColor(d.name)} />
             ))}
@@ -183,13 +183,13 @@ export function StockComparisonBarChart({
           <XAxis dataKey="name" tick={CAT_TICK} axisLine={false} tickLine={false} />
           <YAxis allowDecimals={false} tick={AXIS_TICK} axisLine={false} tickLine={false} />
           <Tooltip contentStyle={TOOLTIP_STYLE} cursor={{ fill: "rgba(255,255,255,0.03)" }} />
-          <Legend iconType="circle" iconSize={8} wrapperStyle={{ fontSize: 11, color: "#94A3B8" }} />
-          <Bar dataKey="user" name="Your analyses" radius={[4, 4, 0, 0]} animationDuration={450}>
+          <Legend iconType="circle" iconSize={8} wrapperStyle={{ fontSize: 11, color: "#A1A1AA" }} />
+          <Bar dataKey="user" name="Your analyses" radius={[3, 3, 0, 0]} isAnimationActive={false}>
             {data.map((d) => (
               <Cell key={d.name} fill={sentimentColor(d.name)} />
             ))}
           </Bar>
-          <Bar dataKey="corpus" name="Training corpus" fill="#334155" radius={[4, 4, 0, 0]} animationDuration={450} />
+          <Bar dataKey="corpus" name="Training corpus" fill="#3F3F46" radius={[3, 3, 0, 0]} isAnimationActive={false} />
         </BarChart>
       </ResponsiveContainer>
     </div>
@@ -211,11 +211,11 @@ export function ModelMetricsComparisonChart({
           <XAxis dataKey="name" tick={CAT_TICK} axisLine={false} tickLine={false} />
           <YAxis domain={[0, 100]} tick={AXIS_TICK} axisLine={false} tickLine={false} unit="%" />
           <Tooltip contentStyle={TOOLTIP_STYLE} cursor={{ fill: "rgba(255,255,255,0.03)" }} />
-          <Legend iconType="circle" iconSize={8} wrapperStyle={{ fontSize: 11, color: "#94A3B8" }} />
-          <Bar dataKey="Accuracy" fill="#3B82F6" radius={[4, 4, 0, 0]} animationDuration={450} />
-          <Bar dataKey="Macro F1" fill="#38BDF8" radius={[4, 4, 0, 0]} animationDuration={450} />
-          <Bar dataKey="Precision" fill="#10B981" radius={[4, 4, 0, 0]} animationDuration={450} />
-          <Bar dataKey="Recall" fill="#F59E0B" radius={[4, 4, 0, 0]} animationDuration={450} />
+          <Legend iconType="circle" iconSize={8} wrapperStyle={{ fontSize: 11, color: "#A1A1AA" }} />
+          <Bar dataKey="Accuracy" fill="#E4E4E7" radius={[3, 3, 0, 0]} isAnimationActive={false} />
+          <Bar dataKey="Macro F1" fill="#38BDF8" radius={[3, 3, 0, 0]} isAnimationActive={false} />
+          <Bar dataKey="Precision" fill="#10B981" radius={[3, 3, 0, 0]} isAnimationActive={false} />
+          <Bar dataKey="Recall" fill="#F59E0B" radius={[3, 3, 0, 0]} isAnimationActive={false} />
         </BarChart>
       </ResponsiveContainer>
     </div>
@@ -237,7 +237,7 @@ export function ModelTrainTimeChart({
           <XAxis type="number" tick={AXIS_TICK} axisLine={false} tickLine={false} unit="s" />
           <YAxis type="category" dataKey="name" width={92} tick={CAT_TICK} axisLine={false} tickLine={false} />
           <Tooltip contentStyle={TOOLTIP_STYLE} cursor={{ fill: "rgba(255,255,255,0.03)" }} />
-          <Bar dataKey="seconds" name="Train time (s)" fill="#64748B" radius={[0, 4, 4, 0]} barSize={16} animationDuration={450} />
+          <Bar dataKey="seconds" name="Train time (s)" fill="#71717A" radius={[0, 3, 3, 0]} barSize={16} isAnimationActive={false} />
         </BarChart>
       </ResponsiveContainer>
     </div>

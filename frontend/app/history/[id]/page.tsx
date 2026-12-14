@@ -61,7 +61,7 @@ export default function AnalysisDetailPage() {
               <div className="flex flex-wrap items-start justify-between gap-4 pt-1">
                 <div>
                   <div className="flex items-center gap-2">
-                    <Badge tone="blue">{data.modality}</Badge>
+                    <Badge tone="slate">{data.modality}</Badge>
                     <Badge tone={data.status === "completed" ? "green" : "amber"}>{data.status}</Badge>
                     {data.platform && <Badge tone="slate">{data.platform}</Badge>}
                   </div>
@@ -92,7 +92,7 @@ export default function AnalysisDetailPage() {
                 </div>
               </div>
 
-              {data.confidence != null && (
+              {data.confidence != null ? (
                 <div className="mt-4 max-w-md space-y-1.5">
                   <div className="flex justify-between text-xs text-slate-300">
                     <span>Confidence score</span>
@@ -100,7 +100,23 @@ export default function AnalysisDetailPage() {
                   </div>
                   <ProgressBar value={data.confidence * 100} color={sentimentColor(data.sentiment)} />
                 </div>
-              )}
+              ) : data.raw_metadata?.financial_sentiment?.decision_margins ? (
+                <div className="mt-4 max-w-md space-y-2">
+                  <p className="text-[11px] text-slate-400">
+                    Uncalibrated LinearSVC margins (no probability fabricated)
+                  </p>
+                  <div className="grid grid-cols-3 gap-2">
+                    {Object.entries(data.raw_metadata.financial_sentiment.decision_margins).map(([k, v]: any) => (
+                      <div key={k} className="rounded border border-white/[0.08] bg-navy-900 px-2.5 py-1.5">
+                        <p className="text-[10px] uppercase text-slate-500">{k} margin</p>
+                        <p className="tabular font-mono text-xs font-semibold" style={{ color: sentimentColor(k) }}>
+                          {Number(v) >= 0 ? `+${Number(v).toFixed(3)}` : Number(v).toFixed(3)}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              ) : null}
 
               <p className="mt-4 text-xs leading-relaxed text-slate-300">{data.explanation}</p>
             </Card>
@@ -149,7 +165,7 @@ export default function AnalysisDetailPage() {
                       <div className="flex flex-wrap gap-1.5">
                         {data.tickers.map((t: string) => (
                           <Link key={t} href={`/stocks?ticker=${t}`}>
-                            <Badge tone="blue">${t}</Badge>
+                            <Badge tone="slate">${t}</Badge>
                           </Link>
                         ))}
                       </div>
@@ -199,6 +215,70 @@ export default function AnalysisDetailPage() {
                 </div>
               </Card>
             </div>
+
+            {data.raw_metadata?.audio_emotion && (
+              <Card>
+                <SectionTitle
+                  title="General Voice Emotion"
+                  subtitle="Acted vocal emotion (RAVDESS + CREMA-D) — non-financial axis"
+                />
+                {data.raw_metadata.audio_emotion.prediction ? (
+                  <div className="grid gap-4 sm:grid-cols-2">
+                    <div>
+                      <p className="label">Predicted voice emotion</p>
+                      <p className="text-lg font-semibold capitalize text-sky-300">
+                        {data.raw_metadata.audio_emotion.prediction}
+                      </p>
+                      <p className="mt-1 font-mono text-[11px] text-slate-400">
+                        Model: {data.raw_metadata.audio_emotion.model_name}
+                      </p>
+                    </div>
+                    <div>
+                      <p className="label">Calibrated voice emotion probability</p>
+                      <p className="tabular font-mono text-sm text-white">
+                        {data.raw_metadata.audio_emotion.confidence != null
+                          ? `${(Number(data.raw_metadata.audio_emotion.confidence) * 100).toFixed(2)}%`
+                          : "—"}
+                      </p>
+                    </div>
+                  </div>
+                ) : (
+                  <p className="text-xs text-amber-200/90">
+                    Voice emotion unavailable ({data.raw_metadata.audio_emotion.status || data.raw_metadata.audio_emotion.error || "unavailable"}).
+                  </p>
+                )}
+              </Card>
+            )}
+
+            {(data.raw_metadata?.investor_emotion || data.raw_metadata?.aggregated_frame_emotion || data.emotion) && (
+              <Card>
+                <SectionTitle
+                  title="Investor Emotion"
+                  subtitle="12-class StockEmotions affect axis — kept separate from market stance"
+                />
+                {(() => {
+                  const ie = data.raw_metadata?.investor_emotion || data.raw_metadata?.aggregated_frame_emotion;
+                  return ie?.prediction ? (
+                    <div className="grid gap-4 sm:grid-cols-2">
+                      <div>
+                        <p className="label">Predicted investor emotion</p>
+                        <p className="text-lg font-semibold capitalize text-cyan-300">{ie.prediction}</p>
+                        <p className="mt-1 font-mono text-[11px] text-slate-400">Model: {ie.model_name}</p>
+                      </div>
+                      <div>
+                        <p className="label">Calibrated probability &amp; emojis</p>
+                        <p className="tabular font-mono text-sm text-white">
+                          {ie.confidence != null ? `${(Number(ie.confidence) * 100).toFixed(2)}%` : "—"} · Emojis detected:{" "}
+                          {ie.emoji_count ?? 0}
+                        </p>
+                      </div>
+                    </div>
+                  ) : (
+                    <p className="text-sm font-semibold capitalize text-cyan-300">{data.emotion}</p>
+                  );
+                })()}
+              </Card>
+            )}
 
             {data.modality === "video" && data.raw_metadata?.ocr_analysis && (
               <Card>
@@ -288,6 +368,29 @@ export default function AnalysisDetailPage() {
                           <p className="text-xs text-slate-500">None matched</p>
                         )}
                       </div>
+
+                      {Array.isArray(data.raw_metadata?.frame_analyses) && data.raw_metadata.frame_analyses.length > 0 && (
+                        <div className="border-t border-white/[0.07] pt-3">
+                          <p className="label">Sampled frame timestamps ({data.raw_metadata.frame_analyses.length})</p>
+                          <div className="grid gap-2.5 sm:grid-cols-2">
+                            {data.raw_metadata.frame_analyses.map((fa: any) => (
+                              <div key={fa.frame_index} className="rounded-lg border border-white/[0.06] bg-navy-900 p-2.5 text-xs">
+                                <div className="flex items-center justify-between gap-2">
+                                  <span className="font-mono text-[11px] text-slate-300">
+                                    Frame #{fa.frame_index} · t={Number(fa.timestamp_sec).toFixed(2)}s
+                                  </span>
+                                  <Badge tone="slate">{fa.ocr?.status || "—"}</Badge>
+                                </div>
+                                {fa.ocr?.extracted_text ? (
+                                  <p className="mt-1.5 text-[11px] text-slate-300">{fa.ocr.extracted_text}</p>
+                                ) : (
+                                  <p className="mt-1.5 text-[11px] text-slate-500">No text detected</p>
+                                )}
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      )}
                     </div>
                   );
                 })()}

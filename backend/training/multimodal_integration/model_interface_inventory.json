@@ -1,0 +1,209 @@
+{
+  "schema_version": "1.0",
+  "audit_phase": "Phase 3E - Multimodal Integration Readiness Audit",
+  "generated_at": "2026-12-13T16:02:00+00:00",
+  "audit_mode": "read_only_non_destructive",
+  "legacy_backend_model_status": {
+    "artifact_dir": "backend/data/models",
+    "loaded": false,
+    "error": "vectorizer.pkl not found at backend/data/models/vectorizer.pkl",
+    "note": "Existing /api/analyze/* routes cannot score sentiment until wired cleanly to validated models or scripts/train_models.py."
+  },
+  "models": [
+    {
+      "component_id": "phase_3a_financial_text_sentiment",
+      "phase": "3A",
+      "axis": "financial_sentiment",
+      "domain": "financial_news_and_social_text",
+      "selected_architecture": "TF-IDF (40,000 unigrams+bigrams, sublinear_tf, min_df=2) + LinearSVC (class_weight='balanced', C=1.0)",
+      "alternative_probabilistic_model": {
+        "model_id": "logreg_balanced_c2",
+        "artifact_path": "backend/training/models/best_logreg.joblib",
+        "size_kb": 938.34,
+        "load_time_s_observed": 0.0144,
+        "has_predict_proba": true,
+        "test_macro_f1": 0.7696
+      },
+      "artifacts": {
+        "classifier": "backend/training/models/best_model.joblib",
+        "vectorizer": "backend/training/models/tfidf_vectorizer.joblib",
+        "metadata": "backend/training/models/model_metadata.json",
+        "classifier_size_kb": 938.25,
+        "vectorizer_size_kb": 1365.62,
+        "cold_load_time_s_observed": 2.8285
+      },
+      "verified_test_metrics": {
+        "test_samples": 4697,
+        "accuracy": 0.7862,
+        "macro_f1": 0.7715,
+        "weighted_f1": 0.7860
+      },
+      "input_format": "Raw UTF-8 text string cleaned via ml_service.clean_text() (lowercase, URL-stripped, $TICKER -> ticker_xxx, punctuation stripped)",
+      "required_preprocessing": [
+        "Strip empty/whitespace inputs before transform",
+        "Call app.services.ml_service.clean_text(raw_text) matching text_pipeline.py",
+        "Transform via tfidf_vectorizer.joblib into (1, 40000) sparse float64 CSR matrix"
+      ],
+      "output_format": {
+        "raw_labels": [-1, 0, 1],
+        "label_mapping": {"-1": "negative", "0": "neutral", "1": "positive"}
+      },
+      "confidence_availability": {
+        "best_model_linear_svc": "NO predict_proba; exposes 3-class decision_function margins only (requires softmax/Platt calibration or switching to best_logreg.joblib for native predict_proba).",
+        "best_logreg": "Native 3-class predict_proba in [0, 1]."
+      },
+      "cpu_compatible": true,
+      "observed_single_inference_ms": "<1.0 (warm CPU)",
+      "callable_independently_without_modifying_phase3a": true,
+      "known_limitations": [
+        "TfidfVectorizer is stored separately from LinearSVC (not bundled into a single Pipeline object).",
+        "LinearSVC lacks native predict_proba calibrated probabilities.",
+        "ml_service.clean_text strips Unicode emojis.",
+        "Bag-of-ngrams misses negation/sarcasm; ProsusAI/finbert skipped (torch/transformers unavailable)."
+      ]
+    },
+    {
+      "component_id": "phase_3b_investor_emotion",
+      "phase": "3B",
+      "axis": "investor_emotion",
+      "domain": "financial_social_media_stocktwits",
+      "selected_architecture": "Experiment C Separate Channels: Text TF-IDF + Emoji Token TF-IDF + MaxAbsScaler(log1p(emoji_count)) + LogisticRegression(class_weight='balanced', C=1.0)",
+      "artifacts": {
+        "bundle_path": "backend/training/investor_emotion/models/best_model_bundle.joblib",
+        "metadata": "backend/training/investor_emotion/models/model_metadata.json",
+        "bundle_size_kb": 2569.66,
+        "load_time_s_observed": 0.1968
+      },
+      "verified_test_metrics": {
+        "test_samples": 1000,
+        "accuracy": 0.3940,
+        "macro_f1": 0.3826,
+        "weighted_f1": 0.3934,
+        "emoji_ablation_delta_macro_f1": 0.1683
+      },
+      "input_format": "Raw UTF-8 text WITH original Unicode emojis intact (never pass pre-stripped ml_service.clean_text output)",
+      "required_preprocessing": [
+        "Branch from raw text BEFORE ml_service.clean_text()",
+        "Extract Unicode emoji sequences via preprocessing.common.extract_emoji_details()",
+        "Map each sequence via _emoji_to_token() -> emoji_tokens_str",
+        "Clean surrounding text via _clean_text_without_emojis()",
+        "Featurize via training.investor_emotion.train_model.transform_for_bundle(bundle['featurizer'], df)"
+      ],
+      "output_format": {
+        "classes_count": 12,
+        "labels": [
+          "ambiguous", "amusement", "anger", "anxiety", "belief", "confusion",
+          "depression", "disgust", "excitement", "optimism", "panic", "surprise"
+        ]
+      },
+      "confidence_availability": {
+        "has_predict_proba": true,
+        "type": "12-class LogisticRegression probabilities (uniform chance baseline = 0.0833)"
+      },
+      "cpu_compatible": true,
+      "observed_single_inference_ms": 8.38,
+      "callable_independently_without_modifying_phase3b": true,
+      "known_limitations": [
+        "Featurizer inside bundle is a dict rather than an sklearn.Pipeline; requires transform_for_bundle() helper.",
+        "Trained on 10,000 StockEmotions posts where 99.83% contain emojis; performance drops to Macro-F1=0.2143 without emojis.",
+        "Low absolute Macro-F1 (0.3826) across 12 overlapping emotion categories; investor emotions are not deterministic market movement signals.",
+        "Pretrained emotion transformers skipped (torch/transformers unavailable)."
+      ]
+    },
+    {
+      "component_id": "phase_3c_general_audio_emotion",
+      "phase": "3C",
+      "axis": "general_voice_emotion",
+      "domain": "general_acted_english_speech_non_financial",
+      "general_emotion_only": true,
+      "financial_sentiment_ground_truth": false,
+      "selected_architecture": "StandardScaler + SVC(kernel='rbf', C=2.0, gamma='scale', class_weight='balanced', probability=True) over 242-dim NumPy/SciPy acoustic vector",
+      "alternative_track_8class": {
+        "bundle_path": "backend/training/audio_emotion/models/ravdess_8class_bundle.joblib",
+        "bundle_size_kb": 30427.91,
+        "load_time_s_observed": 0.8036,
+        "winner_id": "svm_linear_balanced_c05",
+        "has_predict_proba": false,
+        "test_macro_f1": 0.4832,
+        "note": "Bundle stores all 8 candidate pipelines (30.4 MB) and winner lacks predict_proba; preserves RAVDESS calm & surprised separately."
+      },
+      "artifacts": {
+        "bundle_path": "backend/training/audio_emotion/models/best_model_bundle.joblib",
+        "metadata": "backend/training/audio_emotion/models/model_metadata.json",
+        "bundle_size_kb": 11691.36,
+        "load_time_s_observed": 0.0542
+      },
+      "verified_test_metrics": {
+        "combined_6class_test_n": 946,
+        "accuracy": 0.5772,
+        "macro_f1": 0.5768,
+        "weighted_f1": 0.5791,
+        "cross_corpus_zero_shot_macro_f1": "0.0513 - 0.0679"
+      },
+      "input_format": "Valid non-silent 16,000 Hz mono PCM16 WAV file (or decoded via media_service.preprocess_audio_to_wav())",
+      "required_preprocessing": [
+        "Decode/resample uploaded audio (.wav/.mp3/.m4a/.ogg/.flac) to 16 kHz mono PCM16 WAV via imageio-ffmpeg / media_service.preprocess_audio_to_wav()",
+        "Validate inspect_wav_audio()['valid'] and check is_empty == False (reject digital silence cleanly)",
+        "Extract 242-dim feature vector via training.audio_emotion.extract_features.extract_utterance_features()"
+      ],
+      "output_format": {
+        "classes_count": 6,
+        "labels": ["angry", "disgust", "fear", "happy", "neutral", "sad"]
+      },
+      "confidence_availability": {
+        "has_predict_proba": true,
+        "type": "6-class Platt-scaled RBF SVC probabilities (uniform chance baseline = 0.1667)"
+      },
+      "cpu_compatible": true,
+      "observed_single_inference_ms": 61.9,
+      "callable_independently_without_modifying_phase3c": true,
+      "known_limitations": [
+        "Strictly general vocal emotion recognition; NOT financial sentiment.",
+        "Poor zero-shot cross-corpus transfer when recording channel/gain differs (0.0513 - 0.0679 Macro-F1); untested on noisy real-world social-media audio.",
+        "CREMA-D 7.44:1 corpus majority in combined training set; RAVDESS calm/surprised excluded from combined 6-class model.",
+        "No pretrained speech SSL embeddings (Wav2Vec2/HuBERT) or automatic STT (faster-whisper missing in runtime)."
+      ]
+    },
+    {
+      "component_id": "phase_3d_image_analysis_and_ocr",
+      "phase": "3D",
+      "axis": "visual_text_extraction_exploratory",
+      "domain": "financial_memes_and_images",
+      "selected_architecture": "Exploratory Audit Only: RapidOCR (ONNXRuntime CPU) + OpenCV geometry/color heuristics; NO trained visual classifier",
+      "artifacts": {
+        "audit_reports_dir": "backend/training/image_analysis/reports/",
+        "annotation_sample": "backend/training/image_analysis/reports/annotation_sample_120.csv",
+        "trained_visual_sentiment_model": null
+      },
+      "verified_exploratory_findings": {
+        "coinmeme_readable_jpgs": 3584,
+        "macosx_sidecars_filtered": 3596,
+        "exact_sha256_excess_duplicates": 862,
+        "ocr_meaningful_alpha_text_pct": 20.33,
+        "supervised_image_sentiment_labels": 0
+      },
+      "input_format": "Static RGB image (.jpg/.jpeg/.png/.bmp/.webp/.gif first frame); if ZIP ingestion is used, exclude __MACOSX/._* and *.DS_Store",
+      "required_preprocessing": [
+        "Extract embedded text via media_service.ocr_image() (RapidOCR ONNX)",
+        "If alpha_chars >= 3, route extracted text cleanly as image_ocr_text -> Phase 3A financial text classifier",
+        "Tag output explicitly as OCR-text-derived financial sentiment, NOT direct visual sentiment"
+      ],
+      "output_format": {
+        "ocr_engine_output": "status, extracted_text, confidence (0-100 OCR readability), engine='rapidocr-onnx'",
+        "downstream_text_sentiment": "[-1, 0, 1] ONLY when meaningful OCR text is present; otherwise no sentiment predicted"
+      },
+      "confidence_availability": {
+        "ocr_confidence": "0-100 character detection confidence (NOT sentiment score)",
+        "visual_sentiment_confidence": "Unavailable (no visual sentiment classifier trained)"
+      },
+      "cpu_compatible": true,
+      "observed_single_inference_ms": "3958.27 cold (RapidOCR init + infer + 3A), ~941 ms warm per image",
+      "callable_independently_without_modifying_phase3d": true,
+      "known_limitations": [
+        "Only 20.33% of unique CoinMeme images have >= 3 readable alphabetic OCR characters; ~79.7% have minimal/no OCR text.",
+        "No CLIP/SigLIP/VLM weights or PyTorch runtime installed locally.",
+        "Zero human-verified image sentiment labels exist yet (CoinMeme comments cannot act as labels)."
+      ]
+    }
+  ]
+}

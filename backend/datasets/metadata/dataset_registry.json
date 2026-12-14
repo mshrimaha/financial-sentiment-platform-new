@@ -1,0 +1,443 @@
+{
+  "schema_version": "1.0",
+  "updated_at": "2026-12-13T14:55:00Z",
+  "datasets": [
+    {
+      "dataset_id": "twitter_financial_news",
+      "name": "Twitter Financial News Sentiment",
+      "modality": "text",
+      "secondary_modalities": [],
+      "format": "csv",
+      "raw_path": "datasets/raw/text/twitter_financial_news",
+      "processed_path": "datasets/processed/text/twitter_financial_news",
+      "legacy_path": "data/sent_train.csv, data/sent_valid.csv",
+      "source_id": "src_twitter_financial_news",
+      "license_id": "MIT",
+      "collection_date": "2022 (upstream HF release)",
+      "downloaded_at": "2026-12-13T14:33:32Z",
+      "size_bytes": 1088449,
+      "sample_count": {
+        "train": 9543,
+        "validation": 2388,
+        "total": 11931
+      },
+      "labels": {
+        "sentiment": ["0: Bearish/negative", "1: Bullish/positive", "2: Neutral"]
+      },
+      "status": "downloaded_verified"
+    },
+    {
+      "dataset_id": "financial_phrasebank",
+      "name": "Financial PhraseBank v1.0",
+      "modality": "text",
+      "secondary_modalities": [],
+      "format": "txt_at_delimited",
+      "raw_path": "datasets/raw/text/financial_phrasebank",
+      "processed_path": "datasets/processed/text/financial_phrasebank",
+      "legacy_path": "data/FinancialPhraseBank-v1.0.zip",
+      "source_id": "src_financial_phrasebank",
+      "license_id": "CC-BY-NC-SA-3.0",
+      "collection_date": "2013-07-19 (v1.0 release)",
+      "downloaded_at": "2026-12-13T14:33:32Z",
+      "size_bytes": 2705226,
+      "sample_count": {
+        "Sentences_AllAgree": 2264,
+        "Sentences_75Agree": 3453,
+        "Sentences_66Agree": 4217,
+        "Sentences_50Agree": 4846
+      },
+      "labels": {
+        "sentiment": ["positive", "negative", "neutral"]
+      },
+      "status": "downloaded_verified"
+    },
+    {
+      "dataset_id": "fiqa_2018",
+      "name": "FiQA 2018 Financial Sentiment (Task 1)",
+      "modality": "text",
+      "secondary_modalities": [],
+      "format": "csv",
+      "raw_path": "datasets/raw/text/fiqa_2018",
+      "processed_path": "datasets/processed/text/fiqa_2018",
+      "source_id": "src_fiqa_2018",
+      "license_id": "CC-BY-3.0",
+      "collection_date": "2018 (WWW'18 FiQA challenge)",
+      "downloaded_at": "2026-12-13T14:33:33Z",
+      "size_bytes": 203341,
+      "sample_count": {
+        "train": 961,
+        "validation": 102,
+        "test": 150,
+        "total": 1213
+      },
+      "labels": {
+        "sentiment_discrete_label": [0, 1, 2],
+        "sentiment_score": "continuous float [-1, 1]",
+        "aspects": "aspect taxonomy list"
+      },
+      "status": "downloaded_verified"
+    },
+    {
+      "dataset_id": "stockemotions",
+      "name": "StockEmotions (StockTwits Investor Emotions & Sentiment)",
+      "modality": "text",
+      "secondary_modalities": ["emoji"],
+      "format": "csv",
+      "raw_path": "datasets/raw/text/stockemotions",
+      "processed_path": "datasets/processed/text/stockemotions",
+      "source_id": "src_stockemotions",
+      "license_id": "Academic-StockTwits-Yahoo-ToS",
+      "collection_date": "2020-01 to 2020-12",
+      "downloaded_at": "2026-12-13T14:33:36Z",
+      "size_bytes": 16202128,
+      "sample_count": {
+        "train": 8000,
+        "validation": 1000,
+        "test": 1000,
+        "annotated_total": 10000,
+        "processed_unlabeled_topic_corpus": 50281
+      },
+      "labels": {
+        "sentiment": ["bullish", "bearish"],
+        "emotion_12": [
+          "ambiguous", "amusement", "anger", "anxiety", "belief", "confusion",
+          "depression", "disgust", "excitement", "optimism", "panic", "surprise"
+        ]
+      },
+      "status": "downloaded_verified"
+    },
+    {
+      "dataset_id": "sentfin_1_0",
+      "name": "SEntFiN 1.0 (Entity-Level Financial News Sentiment)",
+      "modality": "text",
+      "secondary_modalities": [],
+      "format": "csv",
+      "raw_path": "datasets/raw/text/sentfin_1_0",
+      "processed_path": "datasets/processed/text/sentfin_1_0",
+      "source_id": "src_sentfin",
+      "license_id": "MIT",
+      "collection_date": "2021-2022 (SEntFiN 1.0)",
+      "downloaded_at": "2026-12-13T14:33:45Z",
+      "size_bytes": 1209696,
+      "sample_count": {
+        "headlines": 10753,
+        "entities_lexicon": 1010
+      },
+      "labels": {
+        "entity_decisions": ["positive", "negative", "neutral"]
+      },
+      "status": "downloaded_verified"
+    },
+    {
+      "dataset_id": "tweet_eval_semeval",
+      "name": "SemEval / TweetEval (Emoji, Emotion, Sentiment)",
+      "modality": "emoji",
+      "secondary_modalities": ["text"],
+      "format": "txt_split",
+      "raw_path": "datasets/raw/emoji/tweet_eval_semeval",
+      "processed_path": "datasets/processed/emoji/tweet_eval_semeval",
+      "source_id": "src_tweeteval",
+      "license_id": "Academic-SemEval-Unknown",
+      "collection_date": "2017-2018 (SemEval tasks)",
+      "downloaded_at": "2026-12-13T14:33:55Z",
+      "size_bytes": 14578984,
+      "sample_count": {
+        "emoji_total": 100000,
+        "emotion_total": 5052,
+        "sentiment_total": 59899,
+        "combined_total": 164951
+      },
+      "labels": {
+        "emoji": "20 emoji classes (0-19 via emoji/mapping.txt)",
+        "emotion": ["anger", "joy", "optimism", "sadness"],
+        "sentiment": ["negative", "neutral", "positive"]
+      },
+      "status": "downloaded_verified"
+    },
+    {
+      "dataset_id": "reaction_gif",
+      "name": "ReactionGIF (Induced Affect & 43 Reaction Categories)",
+      "modality": "stickers",
+      "secondary_modalities": ["text"],
+      "format": "jsonl_and_gif",
+      "raw_path": "datasets/raw/stickers/reaction_gif",
+      "processed_path": "datasets/processed/stickers/reaction_gif",
+      "source_id": "src_reaction_gif",
+      "license_id": "Academic-Research-Unknown",
+      "collection_date": "2020-2021 (ACL 2021)",
+      "downloaded_at": "2026-12-13T14:34:20Z",
+      "size_bytes": 8725862,
+      "sample_count": {
+        "hydrated_text_records_json": 22995,
+        "tweet_id_pairs_json": 29710,
+        "reaction_categories": 43,
+        "sample_gif_files": 1
+      },
+      "labels": {
+        "reaction_categories": "43 GIF reaction labels (agree, applause, facepalm, etc.) + Reactions2GoEmotions.csv"
+      },
+      "note": "Original reply GIF binaries are not redistributed due to X/Twitter ToS; fetch-tweets.py requires X API credentials.",
+      "status": "downloaded_partial_ids_and_text"
+    },
+    {
+      "dataset_id": "telegram_stickers_examples",
+      "name": "Telegram Stickers Emoji-Mapped Dataset (Docs & Sample Images)",
+      "modality": "stickers",
+      "secondary_modalities": ["emoji"],
+      "format": "png_and_docs",
+      "raw_path": "datasets/raw/stickers/telegram_stickers_examples",
+      "processed_path": "datasets/processed/stickers/telegram_stickers_examples",
+      "source_id": "src_telegram_stickers",
+      "license_id": "WTFPL",
+      "collection_date": "2023 (HF release)",
+      "downloaded_at": "2026-12-13T14:34:38Z",
+      "size_bytes": 777662,
+      "sample_count": {
+        "sample_images_local": 3,
+        "upstream_total_images": 672911,
+        "upstream_emoji_classes": 1276
+      },
+      "labels": {
+        "emoji_unicode": "Unicode emoji codepoints (1,276 classes upstream)"
+      },
+      "note": "Only docs + 3 example PNGs downloaded by default; 128x128 val.zip (706.6 MB) available via research_downloader.py --tier extended.",
+      "status": "downloaded_metadata_and_samples"
+    },
+    {
+      "dataset_id": "coin_meme",
+      "name": "Coin-Meme (Web3 Financial Memes, Descriptions, Comments & Market Metrics)",
+      "modality": "images",
+      "secondary_modalities": ["text"],
+      "format": "csv_and_zip_images",
+      "raw_path": "datasets/raw/images/coin_meme",
+      "processed_path": "datasets/processed/images/coin_meme",
+      "source_id": "src_coin_meme",
+      "license_id": "MIT",
+      "collection_date": "2024-01 to 2024-11",
+      "downloaded_at": "2026-12-13T14:37:00Z",
+      "size_bytes": 236155563,
+      "sample_count": {
+        "memecoins_metadata": 3751,
+        "comments": 223228,
+        "images_in_zips": 3586
+      },
+      "labels": {
+        "financial_targets": ["mCap (market cap)", "createdAt", "bonding_completeTime (Raydium migration)"]
+      },
+      "status": "downloaded_verified"
+    },
+    {
+      "dataset_id": "ravdess_audio_speech",
+      "name": "RAVDESS Audio-Only Speech (Actors 01-24)",
+      "modality": "audio",
+      "secondary_modalities": [],
+      "format": "zip_wav",
+      "raw_path": "datasets/raw/audio/ravdess_audio_speech",
+      "processed_path": "datasets/processed/audio/ravdess_audio_speech",
+      "source_id": "src_ravdess",
+      "license_id": "CC-BY-NC-SA-4.0",
+      "collection_date": "2018 (Zenodo 1188976)",
+      "downloaded_at": "2026-12-13T14:38:30Z",
+      "size_bytes": 798817403,
+      "sample_count": {
+        "wav_files": 1440,
+        "actors": 24
+      },
+      "labels": {
+        "emotion_8": ["neutral", "calm", "happy", "sad", "angry", "fearful", "disgust", "surprised"],
+        "intensity": ["normal", "strong"]
+      },
+      "status": "downloaded_verified"
+    },
+    {
+      "dataset_id": "crema_d_audio",
+      "name": "CREMA-D Audio Speech Clips & Metadata",
+      "modality": "audio",
+      "secondary_modalities": [],
+      "format": "tar_gz_wav_and_csv",
+      "raw_path": "datasets/raw/audio/crema_d_audio",
+      "processed_path": "datasets/processed/audio/crema_d_audio",
+      "source_id": "src_crema_d",
+      "license_id": "ODbL-1.0",
+      "collection_date": "2014",
+      "downloaded_at": "2026-12-13T14:47:00Z",
+      "size_bytes": 1076831116,
+      "sample_count": {
+        "wav_files": 7442,
+        "actors": 91
+      },
+      "labels": {
+        "emotion_6": ["Anger", "Disgust", "Fear", "Happy", "Neutral", "Sad"],
+        "intensity": ["Low", "Medium", "High", "Unspecified"]
+      },
+      "status": "downloaded_verified"
+    },
+    {
+      "dataset_id": "cmu_mosei_text",
+      "name": "CMU-MOSEI Aligned Text Sentiment & Emotion Splits",
+      "modality": "audio",
+      "secondary_modalities": ["text", "video"],
+      "format": "csv",
+      "raw_path": "datasets/raw/audio/cmu_mosei_text",
+      "processed_path": "datasets/processed/audio/cmu_mosei_text",
+      "source_id": "src_cmu_mosei",
+      "license_id": "CC-BY-SA-4.0-CMU-Research",
+      "collection_date": "2018 (ACL 2018)",
+      "downloaded_at": "2026-12-13T14:34:44Z",
+      "size_bytes": 6552787,
+      "sample_count": {
+        "train": 16274,
+        "validation": 1861,
+        "test": 4653,
+        "total": 22788
+      },
+      "labels": {
+        "sentiment": "continuous [-3, 3]",
+        "emotion_6": ["happy", "sad", "anger", "surprise", "disgust", "fear"]
+      },
+      "note": "Aligned text + ASR transcripts + sentiment/emotion labels downloaded; full acoustic/visual .csd features require CMU-MultimodalSDK / MultiBench.",
+      "status": "downloaded_text_splits_only"
+    },
+    {
+      "dataset_id": "maec_earnings_calls",
+      "name": "MAEC Multimodal Aligned Earnings Conference Calls",
+      "modality": "audio",
+      "secondary_modalities": ["text"],
+      "format": "zip_repo_csv_txt",
+      "raw_path": "datasets/raw/audio/maec_earnings_calls",
+      "processed_path": "datasets/processed/audio/maec_earnings_calls",
+      "source_id": "src_maec",
+      "license_id": "CC-BY-SA-4.0",
+      "collection_date": "2015-2018 (CIKM 2020)",
+      "downloaded_at": "2026-12-13T14:48:00Z",
+      "size_bytes": 80420314,
+      "sample_count": {
+        "earnings_call_transcripts": 3443,
+        "acoustic_feature_csvs": 3443
+      },
+      "labels": {
+        "financial_task": "Post-call volatility / financial risk alignment (S&P 1500)"
+      },
+      "status": "downloaded_verified"
+    },
+    {
+      "dataset_id": "ravdess_video_actor01",
+      "name": "RAVDESS Video Speech Sample (Actor 01)",
+      "modality": "video",
+      "secondary_modalities": ["audio"],
+      "format": "zip_mp4",
+      "raw_path": "datasets/raw/video/ravdess_video_actor01",
+      "processed_path": "datasets/processed/video/ravdess_video_actor01",
+      "source_id": "src_ravdess",
+      "license_id": "CC-BY-NC-SA-4.0",
+      "collection_date": "2018 (Zenodo 1188976)",
+      "downloaded_at": "2026-12-13T14:50:50Z",
+      "size_bytes": 1115171566,
+      "sample_count": {
+        "mp4_files": 120,
+        "actors_local": 1,
+        "actors_available_upstream": 24
+      },
+      "labels": {
+        "emotion_8": ["neutral", "calm", "happy", "sad", "angry", "fearful", "disgust", "surprised"]
+      },
+      "status": "downloaded_sample_actor01"
+    },
+    {
+      "dataset_id": "csmsa",
+      "name": "CSMSA (Chinese Sticker-based Multimodal Sentiment Analysis)",
+      "modality": "stickers",
+      "secondary_modalities": ["text"],
+      "format": "json_and_images",
+      "raw_path": "datasets/raw/stickers/csmsa",
+      "processed_path": "datasets/processed/stickers/csmsa",
+      "source_id": "src_csmsa",
+      "license_id": "NonCommercial-Research-Approval",
+      "collection_date": "2022 (COLING 2022)",
+      "downloaded_at": null,
+      "size_bytes": 0,
+      "sample_count": null,
+      "labels": {
+        "sentiment": ["0: Neutral", "1: Positive", "2: Negative"]
+      },
+      "status": "manual_access_required"
+    },
+    {
+      "dataset_id": "sentibank_vso",
+      "name": "SentiBank / Visual Sentiment Ontology (VSO)",
+      "modality": "images",
+      "secondary_modalities": [],
+      "format": "csv_and_images",
+      "raw_path": "datasets/raw/images/sentibank_vso",
+      "processed_path": "datasets/processed/images/sentibank_vso",
+      "source_id": "src_sentibank",
+      "license_id": "Academic-Research-Unknown",
+      "collection_date": "2013",
+      "downloaded_at": null,
+      "size_bytes": 0,
+      "sample_count": null,
+      "labels": {
+        "visual_concepts": "1,200 ANP SentiBank concepts mapped to Plutchik emotions"
+      },
+      "status": "manual_access_required"
+    },
+    {
+      "dataset_id": "sm_msd",
+      "name": "SM-MSD (Social Media MultiSent Dataset)",
+      "modality": "images",
+      "secondary_modalities": ["text", "emoji"],
+      "format": "unknown",
+      "raw_path": "datasets/raw/images/sm_msd",
+      "processed_path": "datasets/processed/images/sm_msd",
+      "source_id": "src_sm_msd",
+      "license_id": "Academic-Research-Unknown",
+      "collection_date": null,
+      "downloaded_at": null,
+      "size_bytes": 0,
+      "sample_count": null,
+      "labels": null,
+      "status": "unavailable_404"
+    },
+    {
+      "dataset_id": "memotion_3",
+      "name": "Memotion 3.0",
+      "modality": "images",
+      "secondary_modalities": ["text"],
+      "format": "csv_and_images",
+      "raw_path": "datasets/raw/images/memotion_3",
+      "processed_path": "datasets/processed/images/memotion_3",
+      "source_id": "src_memotion_3",
+      "license_id": "Apache-2.0",
+      "collection_date": "2022 (AAAI-22 De-Factify 2)",
+      "downloaded_at": null,
+      "size_bytes": 0,
+      "sample_count": null,
+      "labels": {
+        "sentiment": ["positive", "negative", "neutral"],
+        "emotion": ["humorous", "sarcastic", "offensive", "motivational"]
+      },
+      "status": "manual_access_required"
+    },
+    {
+      "dataset_id": "fmsa_sc",
+      "name": "FMSA-SC (Fine-grained Multimodal Sentiment Analysis on Stock Comment Videos)",
+      "modality": "video",
+      "secondary_modalities": ["text", "audio"],
+      "format": "pkl_16gb_baidu",
+      "raw_path": "datasets/raw/video/fmsa_sc",
+      "processed_path": "datasets/processed/video/fmsa_sc",
+      "source_id": "src_fmsa_sc",
+      "license_id": "Academic-Research-Unknown",
+      "collection_date": "2024",
+      "downloaded_at": null,
+      "size_bytes": 0,
+      "sample_count": {
+        "reported_in_readme": 1247
+      },
+      "labels": {
+        "sentiment": "Multimodal & unimodal (text, visual, acoustic) stock comment sentiment"
+      },
+      "status": "manual_access_required"
+    }
+  ]
+}

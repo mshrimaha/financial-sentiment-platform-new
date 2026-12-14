@@ -1,0 +1,33 @@
+{
+  "schema_version": "1.0",
+  "trained_at": "2026-12-13T15:18:32.815834+00:00",
+  "random_seed": 42,
+  "selection_criterion": "validation_macro_f1",
+  "test_set_used_during_selection": false,
+  "tfidf_config": {
+    "ngram_range": [
+      1,
+      2
+    ],
+    "min_df": 2,
+    "max_features": 40000,
+    "sublinear_tf": true,
+    "strip_accents": "unicode",
+    "vocab_size": 40000
+  },
+  "labels": {
+    "-1": "negative",
+    "0": "neutral",
+    "1": "positive"
+  },
+  "best_logreg_id": "logreg_balanced_c2",
+  "best_linear_svm_id": "linsvm_balanced_c1",
+  "best_overall_id": "linsvm_balanced_c1",
+  "best_overall_family": "Linear SVM",
+  "transformer_check": {
+    "available": false,
+    "model_candidate": "ProsusAI/finbert",
+    "status": "skipped_unavailable_in_environment",
+    "reason": "torch: No module named 'torch'; transformers: No module named 'transformers'"
+  }
+}

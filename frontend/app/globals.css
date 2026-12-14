@@ -4,18 +4,21 @@
 
 :root {
   color-scheme: dark;
+  --font-sans: "Inter", "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: "IBM Plex Mono", "JetBrains Mono", "Cascadia Mono", ui-monospace, SFMono-Regular, monospace;
 }
 
 html,
 body {
-  background-color: #0B0E14;
-  color: #E2E8F0;
+  background-color: #090B0E;
+  color: #E4E4E7;
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   scroll-behavior: smooth;
 }
 
 * {
   scrollbar-width: thin;
-  scrollbar-color: #253045 #0B0E14;
+  scrollbar-color: #27272A #090B0E;
 }
 
 ::-webkit-scrollbar {
@@ -24,16 +27,16 @@ body {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #253045;
+  background: #27272A;
   border-radius: 3px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #0B0E14;
+  background: #090B0E;
 }
 
 :focus-visible {
-  outline: 2px solid #3B82F6;
+  outline: 2px solid #94A3B8;
   outline-offset: 2px;
 }
 
@@ -50,40 +53,40 @@ body {
 
 @layer components {
   .panel {
-    @apply rounded-xl border border-white/[0.08] bg-surface shadow-[0_1px_2px_rgba(0,0,0,0.28)];
+    @apply rounded-lg border border-white/[0.08] bg-surface;
   }
   .card {
-    @apply rounded-xl border border-white/[0.08] bg-surface shadow-[0_1px_2px_rgba(0,0,0,0.28)];
+    @apply rounded-lg border border-white/[0.08] bg-surface;
   }
   .section-rule {
-    @apply border-t border-white/[0.07];
+    @apply border-t border-white/[0.08];
   }
   .btn {
-    @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition-colors duration-150 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex items-center justify-center gap-2 rounded-md px-3.5 py-2 text-sm font-medium transition-colors duration-150 active:translate-y-[0.5px] disabled:cursor-not-allowed disabled:opacity-45;
   }
   .btn-primary {
-    @apply btn bg-accent text-white hover:bg-accent-light;
+    @apply btn bg-zinc-100 text-zinc-950 hover:bg-white;
   }
   .btn-ghost {
-    @apply btn border border-white/[0.12] bg-white/[0.025] text-slate-200 hover:border-white/[0.22] hover:bg-white/[0.06];
+    @apply btn border border-white/[0.12] bg-white/[0.02] text-zinc-200 hover:border-white/[0.24] hover:bg-white/[0.06] hover:text-white;
   }
   .btn-danger {
     @apply btn border border-bear/35 bg-bear/10 text-red-300 hover:bg-bear/20;
   }
   .input {
-    @apply w-full rounded-lg border border-white/[0.11] bg-navy-900 px-3.5 py-2 text-sm text-slate-100 placeholder-slate-500 outline-none transition-colors duration-150 focus:border-accent focus:ring-1 focus:ring-accent/35;
+    @apply w-full rounded-md border border-white/[0.11] bg-navy-900 px-3 py-2 text-sm text-zinc-100 placeholder-zinc-500 outline-none transition-colors duration-150 focus:border-zinc-400 focus:ring-1 focus:ring-zinc-400/25;
   }
   .label {
-    @apply mb-1.5 block text-[11px] font-medium uppercase tracking-wider text-slate-400;
+    @apply mb-1.5 block text-[11px] font-medium uppercase tracking-[0.06em] text-zinc-400;
   }
   .badge {
-    @apply inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[11px] font-medium;
+    @apply inline-flex items-center gap-1 rounded px-2 py-0.5 text-[11px] font-medium;
   }
   .th {
-    @apply px-4 py-3 text-left text-[11px] font-semibold uppercase tracking-wider text-slate-400;
+    @apply px-4 py-2.5 text-left text-[11px] font-medium uppercase tracking-[0.06em] text-zinc-400;
   }
   .td {
-    @apply px-4 py-3 text-sm text-slate-300;
+    @apply px-4 py-3 text-sm text-zinc-300;
   }
   .tabular {
     font-variant-numeric: tabular-nums;

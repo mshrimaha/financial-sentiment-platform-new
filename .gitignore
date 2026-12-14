@@ -12,3 +12,26 @@ backend/data/phrasebank_raw/
 backend/venv/
 venv/
 backend/venv/
+
+# New 6-modality raw & processed datasets (keep metadata JSONs and .gitkeep tracked)
+backend/datasets/raw/**
+!backend/datasets/raw/**/
+!backend/datasets/raw/**/.gitkeep
+backend/datasets/processed/**
+!backend/datasets/processed/**/
+!backend/datasets/processed/**/.gitkeep
+!backend/datasets/processed/preprocessing_report.md
+!backend/datasets/processed/dataset_statistics.json
+!backend/datasets/processed/label_mapping.json
+!backend/datasets/processed/preprocessing_config.json
+
+# Collector secrets & credential files
+backend/collectors/.env
+backend/collectors/*.key
+backend/collectors/credentials*
+backend/datasets/metadata/last_download_run.json
+*.pem
+# Large trained ML model artifacts
+backend/training/**/*.joblib
+backend/training/**/*.pkl
+backend/training/**/*.npz

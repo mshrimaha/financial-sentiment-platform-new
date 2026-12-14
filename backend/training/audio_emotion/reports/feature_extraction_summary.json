@@ -1,0 +1,28 @@
+{
+  "total_clips_extracted": 8881,
+  "feature_dimensions": 242,
+  "extraction_time_sec": 65.214,
+  "nan_count": 0,
+  "inf_count": 0,
+  "feature_groups": {
+    "mfcc_20_stats_mean_std_med_iqr": 80,
+    "delta_mfcc_20_mean_std": 40,
+    "log_mel_40_mean_std": 80,
+    "chroma_12_mean_std": 24,
+    "spectral_centroid_bandwidth_rolloff_flatness": 10,
+    "zero_crossing_rate": 2,
+    "rms_and_db_rms_energy": 6
+  },
+  "config": {
+    "sample_rate": 16000,
+    "win_length": 400,
+    "hop_length": 160,
+    "n_fft": 512,
+    "n_mels": 40,
+    "fmin": 50.0,
+    "fmax": 8000.0,
+    "n_mfcc": 20,
+    "n_chroma": 12,
+    "rolloff_percent": 0.85
+  }
+}

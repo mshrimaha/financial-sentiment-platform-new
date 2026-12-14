@@ -1,0 +1,564 @@
+{
+  "schema_version": "1.0",
+  "generated_at": "2026-12-13T15:23:48.327683+00:00",
+  "original_stockemotions_3class": {
+    "n": 1000,
+    "accuracy": 0.718,
+    "precision_macro": 0.4791,
+    "recall_macro": 0.4759,
+    "f1_macro": 0.4775,
+    "f1_weighted": 0.72,
+    "confusion_matrix": [
+      [
+        301,
+        4,
+        140
+      ],
+      [
+        0,
+        0,
+        0
+      ],
+      [
+        136,
+        2,
+        417
+      ]
+    ],
+    "labels_order": [
+      "negative",
+      "neutral",
+      "positive"
+    ],
+    "per_class": {
+      "negative": {
+        "precision": 0.6887871853546911,
+        "recall": 0.6764044943820224,
+        "f1-score": 0.6825396825396826,
+        "support": 445.0
+      },
+      "neutral": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1-score": 0.0,
+        "support": 0.0
+      },
+      "positive": {
+        "precision": 0.748653500897666,
+        "recall": 0.7513513513513513,
+        "f1-score": 0.75,
+        "support": 555.0
+      },
+      "accuracy": 0.718,
+      "macro avg": {
+        "precision": 0.4791468954174524,
+        "recall": 0.47591861524445794,
+        "f1-score": 0.4775132275132275,
+        "support": 1000.0
+      },
+      "weighted avg": {
+        "precision": 0.7220129904810422,
+        "recall": 0.718,
+        "f1-score": 0.7199801587301587,
+        "support": 1000.0
+      }
+    }
+  },
+  "stockemotions": {
+    "linsvm_balanced_c1": {
+      "n_total": 1000,
+      "true_counts": {
+        "bullish (1)": 555,
+        "bearish (-1)": 445
+      },
+      "three_class_breakdown": {
+        "bullish_predicted_positive": 417,
+        "bullish_predicted_neutral": 2,
+        "bullish_predicted_negative": 136,
+        "bearish_predicted_positive": 140,
+        "bearish_predicted_neutral": 4,
+        "bearish_predicted_negative": 301
+      },
+      "neutral_abstention": {
+        "total_abstained": 6,
+        "abstention_rate": 0.006,
+        "coverage_count": 994,
+        "coverage_rate": 0.994,
+        "bullish_neutral_rate": 0.0036,
+        "bearish_neutral_rate": 0.009
+      },
+      "binary_non_abstained_metrics": {
+        "n_evaluated": 994,
+        "accuracy": 0.7223,
+        "precision_macro": 0.7187,
+        "recall_macro": 0.7183,
+        "f1_macro": 0.7185,
+        "f1_weighted": 0.7222,
+        "confusion_matrix_bearish_bullish": [
+          [
+            301,
+            140
+          ],
+          [
+            136,
+            417
+          ]
+        ],
+        "per_class": {
+          "bearish (-1)": {
+            "precision": 0.6887871853546911,
+            "recall": 0.6825396825396826,
+            "f1-score": 0.6856492027334852,
+            "support": 441.0
+          },
+          "bullish (1)": {
+            "precision": 0.748653500897666,
+            "recall": 0.7540687160940326,
+            "f1-score": 0.7513513513513513,
+            "support": 553.0
+          },
+          "accuracy": 0.7223340040241448,
+          "macro avg": {
+            "precision": 0.7187203431261786,
+            "recall": 0.7183041993168575,
+            "f1-score": 0.7185002770424183,
+            "support": 994.0
+          },
+          "weighted avg": {
+            "precision": 0.7220930932976137,
+            "recall": 0.7223340040241448,
+            "f1-score": 0.7222018065420163,
+            "support": 994.0
+          }
+        }
+      }
+    },
+    "logreg_balanced_c2": {
+      "n_total": 1000,
+      "true_counts": {
+        "bullish (1)": 555,
+        "bearish (-1)": 445
+      },
+      "three_class_breakdown": {
+        "bullish_predicted_positive": 409,
+        "bullish_predicted_neutral": 1,
+        "bullish_predicted_negative": 145,
+        "bearish_predicted_positive": 130,
+        "bearish_predicted_neutral": 1,
+        "bearish_predicted_negative": 314
+      },
+      "neutral_abstention": {
+        "total_abstained": 2,
+        "abstention_rate": 0.002,
+        "coverage_count": 998,
+        "coverage_rate": 0.998,
+        "bullish_neutral_rate": 0.0018,
+        "bearish_neutral_rate": 0.0022
+      },
+      "binary_non_abstained_metrics": {
+        "n_evaluated": 998,
+        "accuracy": 0.7244,
+        "precision_macro": 0.7215,
+        "recall_macro": 0.7227,
+        "f1_macro": 0.7219,
+        "f1_weighted": 0.7248,
+        "confusion_matrix_bearish_bullish": [
+          [
+            314,
+            130
+          ],
+          [
+            145,
+            409
+          ]
+        ],
+        "per_class": {
+          "bearish (-1)": {
+            "precision": 0.6840958605664488,
+            "recall": 0.7072072072072072,
+            "f1-score": 0.6954595791805094,
+            "support": 444.0
+          },
+          "bullish (1)": {
+            "precision": 0.7588126159554731,
+            "recall": 0.7382671480144405,
+            "f1-score": 0.7483989021043,
+            "support": 554.0
+          },
+          "accuracy": 0.7244488977955912,
+          "macro avg": {
+            "precision": 0.721454238260961,
+            "recall": 0.7227371776108238,
+            "f1-score": 0.7219292406424047,
+            "support": 998.0
+          },
+          "weighted avg": {
+            "precision": 0.7255718951210774,
+            "recall": 0.7244488977955912,
+            "f1-score": 0.7248467383987259,
+            "support": 998.0
+          }
+        }
+      }
+    }
+  },
+  "error_analysis": {
+    "total_errors": 1004,
+    "overall_error_rate": 0.2138,
+    "confusion_pairs": {
+      "positive->neutral": 180,
+      "neutral->negative": 125,
+      "neutral->positive": 180,
+      "negative->positive": 202,
+      "positive->negative": 179,
+      "negative->neutral": 138
+    },
+    "negative_errors_total": 340,
+    "negative_examples": [
+      {
+        "record_id": "stockemotions_8a46b55d67036038",
+        "source_dataset": "stockemotions",
+        "true_label": "negative",
+        "pred_label": "positive",
+        "confidence": 0.911,
+        "text_original": "$AAPL Congrats, Bears. Celebrating this weekend. 🥳",
+        "explanation": "Subtle factual vs evaluative phrasing boundary (e.g., reporting a figure or strategic event whose directional implication depends on context)."
+      },
+      {
+        "record_id": "stockemotions_5fcffa44d2909c0c",
+        "source_dataset": "stockemotions",
+        "true_label": "negative",
+        "pred_label": "positive",
+        "confidence": 0.8943,
+        "text_original": "$TSLA 📣 ALL ABOARD 🔔\n$1000 tomorrow just to squeeze the bears out 😈🥳 🚀🚀🚀",
+        "explanation": "Subtle factual vs evaluative phrasing boundary (e.g., reporting a figure or strategic event whose directional implication depends on context)."
+      },
+      {
+        "record_id": "twitter_financial_news_7525b29c37905645",
+        "source_dataset": "twitter_financial_news",
+        "true_label": "negative",
+        "pred_label": "neutral",
+        "confidence": 0.8831,
+        "text_original": "Jerome Powell comes close to acknowledging that the Federal Reserve may not have the firepower to fight the next re… https://t.co/UD2rqlD6SD",
+        "explanation": "Negation, contrast, or inverse financial relationship (e.g., falling yields/costs) missed by bag-of-ngrams."
+      },
+      {
+        "record_id": "sentfin_hl_26893d44b01c8d2c",
+        "source_dataset": "sentfin_1_0",
+        "true_label": "negative",
+        "pred_label": "neutral",
+        "confidence": 0.8729,
+        "text_original": "Assocham urges government to probe price manipulation at NCDEX",
+        "explanation": "Subtle factual vs evaluative phrasing boundary (e.g., reporting a figure or strategic event whose directional implication depends on context)."
+      },
+      {
+        "record_id": "twitter_financial_news_e6afd4b80e63fba1",
+        "source_dataset": "twitter_financial_news",
+        "true_label": "negative",
+        "pred_label": "neutral",
+        "confidence": 0.8487,
+        "text_original": "JUST IN: Slack shares halted for pending news.\r\n\r\nhttps://t.co/jn8limUSe7",
+        "explanation": "Subtle factual vs evaluative phrasing boundary (e.g., reporting a figure or strategic event whose directional implication depends on context)."
+      }
+    ],
+    "fiqa_errors_total": 56,
+    "fiqa_examples": [
+      {
+        "record_id": "fiqa_2018_b2fcf8308732b654",
+        "source_dataset": "fiqa_2018",
+        "true_label": "neutral",
+        "pred_label": "positive",
+        "confidence": 0.8393,
+        "text_original": "$PAY 2nd time test of the 21.20-30 b/o zone.  Still not breaking out.  Moved my stop up to 20.80.",
+        "explanation": "Aspect-specific headline/microblog where sentiment depends on target company or financial nuance (e.g., mixed action vs neutral phrasing) not modeled by sentence-level TF-IDF."
+      },
+      {
+        "record_id": "fiqa_2018_322e6e510bcd7e9d",
+        "source_dataset": "fiqa_2018",
+        "true_label": "positive",
+        "pred_label": "neutral",
+        "confidence": 0.7879,
+        "text_original": "Companies Thetrainline.com announces arrival of London IPO",
+        "explanation": "Aspect-specific headline/microblog where sentiment depends on target company or financial nuance (e.g., mixed action vs neutral phrasing) not modeled by sentence-level TF-IDF."
+      },
+      {
+        "record_id": "fiqa_2018_45803ad259e26fc2",
+        "source_dataset": "fiqa_2018",
+        "true_label": "neutral",
+        "pred_label": "positive",
+        "confidence": 0.7868,
+        "text_original": "volatility squeeze in $AAPL. I hope it gets resolved to the upside",
+        "explanation": "Aspect-specific headline/microblog where sentiment depends on target company or financial nuance (e.g., mixed action vs neutral phrasing) not modeled by sentence-level TF-IDF."
+      },
+      {
+        "record_id": "fiqa_2018_e881c0d347d84b8a",
+        "source_dataset": "fiqa_2018",
+        "true_label": "neutral",
+        "pred_label": "negative",
+        "confidence": 0.7648,
+        "text_original": "Sold some $TSLA Puts this morning Closed them at the close. Helps pay for monthly expenses",
+        "explanation": "Aspect-specific headline/microblog where sentiment depends on target company or financial nuance (e.g., mixed action vs neutral phrasing) not modeled by sentence-level TF-IDF."
+      },
+      {
+        "record_id": "fiqa_2018_c91301294e2bf5b5",
+        "source_dataset": "fiqa_2018",
+        "true_label": "neutral",
+        "pred_label": "positive",
+        "confidence": 0.7161,
+        "text_original": "$GILD Sandbagged the guidance so the can use that last 3 billion up.  CC was cautiously optimistic, wait til Next ER for confirmation",
+        "explanation": "Aspect-specific headline/microblog where sentiment depends on target company or financial nuance (e.g., mixed action vs neutral phrasing) not modeled by sentence-level TF-IDF."
+      }
+    ],
+    "stockemotions_flips_total": 276,
+    "stockemotions_abstentions_total": 6,
+    "stockemotions_flip_examples": [
+      {
+        "record_id": "stockemotions_7bbf7a4be8964912",
+        "source_dataset": "stockemotions",
+        "true_label": "positive",
+        "pred_label": "negative",
+        "confidence": 0.9497,
+        "text_original": "$TSLA I sold my puts earlier sucks😎",
+        "explanation": "Options/trading terminology ('puts', 'calls', 'bears', 'bulls') flips lexical polarity depending on whether the speaker owns, sold, or mocks that position."
+      },
+      {
+        "record_id": "stockemotions_8a46b55d67036038",
+        "source_dataset": "stockemotions",
+        "true_label": "negative",
+        "pred_label": "positive",
+        "confidence": 0.911,
+        "text_original": "$AAPL Congrats, Bears. Celebrating this weekend. 🥳",
+        "explanation": "Options/trading terminology ('puts', 'calls', 'bears', 'bulls') flips lexical polarity depending on whether the speaker owns, sold, or mocks that position."
+      },
+      {
+        "record_id": "stockemotions_53670a9b37a07235",
+        "source_dataset": "stockemotions",
+        "true_label": "positive",
+        "pred_label": "negative",
+        "confidence": 0.8984,
+        "text_original": "$DIS Wendy Wu is truly a homecoming warrior 🤷🏻‍♂️",
+        "explanation": "Sarcasm, emoji-carried tone (emojis stripped from text_clean), or colloquial trader slang reverses literal word polarity."
+      },
+      {
+        "record_id": "stockemotions_ae93b8e21ad16847",
+        "source_dataset": "stockemotions",
+        "true_label": "positive",
+        "pred_label": "negative",
+        "confidence": 0.8955,
+        "text_original": "$AAPL see a morning red candle and everybody turns bearish 🤣🤣🤣",
+        "explanation": "Options/trading terminology ('puts', 'calls', 'bears', 'bulls') flips lexical polarity depending on whether the speaker owns, sold, or mocks that position."
+      },
+      {
+        "record_id": "stockemotions_5fcffa44d2909c0c",
+        "source_dataset": "stockemotions",
+        "true_label": "negative",
+        "pred_label": "positive",
+        "confidence": 0.8943,
+        "text_original": "$TSLA 📣 ALL ABOARD 🔔\n$1000 tomorrow just to squeeze the bears out 😈🥳 🚀🚀🚀",
+        "explanation": "Options/trading terminology ('puts', 'calls', 'bears', 'bulls') flips lexical polarity depending on whether the speaker owns, sold, or mocks that position."
+      }
+    ],
+    "stockemotions_abstention_examples": [
+      {
+        "record_id": "stockemotions_fa976633408f43e3",
+        "source_dataset": "stockemotions",
+        "true_label": "negative",
+        "pred_label": "neutral",
+        "confidence": 0.5688,
+        "text_original": "$TSLA  how does that China factory  look right about now let's  ask trump his opinion 😂",
+        "explanation": "Post uses conversational StockTwits phrasing, emoji, or ticker chatter lacking strong TF-IDF directional n-grams, so the 3-class classifier defaults to neutral."
+      },
+      {
+        "record_id": "stockemotions_cacf4946658cf73f",
+        "source_dataset": "stockemotions",
+        "true_label": "negative",
+        "pred_label": "neutral",
+        "confidence": 0.416,
+        "text_original": "$TSLA tesla cooking books? stay tuned to find out, on the next episode of dragon ball z ☄️",
+        "explanation": "Post uses conversational StockTwits phrasing, emoji, or ticker chatter lacking strong TF-IDF directional n-grams, so the 3-class classifier defaults to neutral."
+      },
+      {
+        "record_id": "stockemotions_64dff6bce2a98c46",
+        "source_dataset": "stockemotions",
+        "true_label": "positive",
+        "pred_label": "neutral",
+        "confidence": 0.3923,
+        "text_original": "$TSLA Can’t believe everything you read.  Question is who paid of consumer reports🤔",
+        "explanation": "Post uses conversational StockTwits phrasing, emoji, or ticker chatter lacking strong TF-IDF directional n-grams, so the 3-class classifier defaults to neutral."
+      },
+      {
+        "record_id": "stockemotions_6d417358d00c4eb3",
+        "source_dataset": "stockemotions",
+        "true_label": "positive",
+        "pred_label": "neutral",
+        "confidence": 0.3823,
+        "text_original": "$CCL  coronavirus vaccine will begin to become available in the United States \"probably by the end of the second week in December,\" Centers for Disease Control and Prevention Director Dr. Robert Redfield 🕺🇺🇸🎉",
+        "explanation": "Post uses conversational StockTwits phrasing, emoji, or ticker chatter lacking strong TF-IDF directional n-grams, so the 3-class classifier defaults to neutral."
+      }
+    ],
+    "pos_neu_counts": {
+      "positive_to_neutral": 180,
+      "neutral_to_positive": 180
+    },
+    "pos_neu_examples": [
+      {
+        "record_id": "twitter_financial_news_b315584bad39d8c2",
+        "source_dataset": "twitter_financial_news",
+        "true_label": "neutral",
+        "pred_label": "positive",
+        "confidence": 0.9204,
+        "text_original": "Can $MSFT head higher?  https://t.co/V5l6NINYrr",
+        "explanation": "Short/compact headline with few discriminative n-grams, leading to neutral fallback or lexical overlap with opposite class."
+      },
+      {
+        "record_id": "financial_phrasebank_all_agree_d9a142eaa02b410d",
+        "source_dataset": "financial_phrasebank_all_agree",
+        "true_label": "positive",
+        "pred_label": "neutral",
+        "confidence": 0.8729,
+        "text_original": "These financing arrangements will enable the company to ensure , in line with its treasury policy , that it has sufficient financial instruments at its disposal for its potential capital requirements .",
+        "explanation": "Subtle factual vs evaluative phrasing boundary (e.g., reporting a figure or strategic event whose directional implication depends on context)."
+      },
+      {
+        "record_id": "twitter_financial_news_469700819be21805",
+        "source_dataset": "twitter_financial_news",
+        "true_label": "positive",
+        "pred_label": "neutral",
+        "confidence": 0.8675,
+        "text_original": "Zimbabwe to the IMF: “Our fundamentals are now sound” https://t.co/HSSo4iqk7M",
+        "explanation": "Subtle factual vs evaluative phrasing boundary (e.g., reporting a figure or strategic event whose directional implication depends on context)."
+      },
+      {
+        "record_id": "sentfin_hl_de4ca93a58bf642f",
+        "source_dataset": "sentfin_1_0",
+        "true_label": "positive",
+        "pred_label": "neutral",
+        "confidence": 0.8663,
+        "text_original": "RBI, Sebi better than peers in China, US, reveals study",
+        "explanation": "Subtle factual vs evaluative phrasing boundary (e.g., reporting a figure or strategic event whose directional implication depends on context)."
+      },
+      {
+        "record_id": "sentfin_hl_3d7fb06c68983970",
+        "source_dataset": "sentfin_1_0",
+        "true_label": "positive",
+        "pred_label": "neutral",
+        "confidence": 0.8471,
+        "text_original": "Automotive Stampings to raise Rs 29 cr via rights issue",
+        "explanation": "Subtle factual vs evaluative phrasing boundary (e.g., reporting a figure or strategic event whose directional implication depends on context)."
+      }
+    ],
+    "neg_neu_counts": {
+      "negative_to_neutral": 138,
+      "neutral_to_negative": 125
+    },
+    "neg_neu_examples": [
+      {
+        "record_id": "twitter_financial_news_7525b29c37905645",
+        "source_dataset": "twitter_financial_news",
+        "true_label": "negative",
+        "pred_label": "neutral",
+        "confidence": 0.8831,
+        "text_original": "Jerome Powell comes close to acknowledging that the Federal Reserve may not have the firepower to fight the next re… https://t.co/UD2rqlD6SD",
+        "explanation": "Negation, contrast, or inverse financial relationship (e.g., falling yields/costs) missed by bag-of-ngrams."
+      },
+      {
+        "record_id": "sentfin_hl_26893d44b01c8d2c",
+        "source_dataset": "sentfin_1_0",
+        "true_label": "negative",
+        "pred_label": "neutral",
+        "confidence": 0.8729,
+        "text_original": "Assocham urges government to probe price manipulation at NCDEX",
+        "explanation": "Subtle factual vs evaluative phrasing boundary (e.g., reporting a figure or strategic event whose directional implication depends on context)."
+      },
+      {
+        "record_id": "twitter_financial_news_e6afd4b80e63fba1",
+        "source_dataset": "twitter_financial_news",
+        "true_label": "negative",
+        "pred_label": "neutral",
+        "confidence": 0.8487,
+        "text_original": "JUST IN: Slack shares halted for pending news.\r\n\r\nhttps://t.co/jn8limUSe7",
+        "explanation": "Subtle factual vs evaluative phrasing boundary (e.g., reporting a figure or strategic event whose directional implication depends on context)."
+      },
+      {
+        "record_id": "sentfin_hl_f76e1fc966a37cfa",
+        "source_dataset": "sentfin_1_0",
+        "true_label": "negative",
+        "pred_label": "neutral",
+        "confidence": 0.832,
+        "text_original": "Avoid bank stocks: Prateek Agarwal, ASK Investment Managers",
+        "explanation": "Subtle factual vs evaluative phrasing boundary (e.g., reporting a figure or strategic event whose directional implication depends on context)."
+      },
+      {
+        "record_id": "fiqa_2018_e881c0d347d84b8a",
+        "source_dataset": "fiqa_2018",
+        "true_label": "neutral",
+        "pred_label": "negative",
+        "confidence": 0.7648,
+        "text_original": "Sold some $TSLA Puts this morning Closed them at the close. Helps pay for monthly expenses",
+        "explanation": "Aspect-specific headline/microblog where sentiment depends on target company or financial nuance (e.g., mixed action vs neutral phrasing) not modeled by sentence-level TF-IDF."
+      }
+    ]
+  },
+  "generalization": {
+    "per_source_comparison": [
+      {
+        "source_dataset": "financial_phrasebank_all_agree",
+        "domain": "financial_news",
+        "train_n": 1807,
+        "test_n": 226,
+        "test_dist": "31/138/57",
+        "accuracy": 0.9071,
+        "f1_macro": 0.8937,
+        "f1_weighted": 0.907,
+        "neutral_pred_pct": 0.615
+      },
+      {
+        "source_dataset": "sentfin_1_0",
+        "domain": "financial_news",
+        "train_n": 7566,
+        "test_n": 946,
+        "test_dist": "270/341/335",
+        "accuracy": 0.796,
+        "f1_macro": 0.7971,
+        "f1_weighted": 0.7964,
+        "neutral_pred_pct": 0.3879
+      },
+      {
+        "source_dataset": "twitter_financial_news",
+        "domain": "financial_social_media",
+        "train_n": 8309,
+        "test_n": 2375,
+        "test_dist": "345/1556/474",
+        "accuracy": 0.8097,
+        "f1_macro": 0.75,
+        "f1_weighted": 0.8097,
+        "neutral_pred_pct": 0.6535
+      },
+      {
+        "source_dataset": "fiqa_2018",
+        "domain": "financial_social_media",
+        "train_n": 858,
+        "test_n": 150,
+        "test_dist": "50/50/50",
+        "accuracy": 0.6267,
+        "f1_macro": 0.6217,
+        "f1_weighted": 0.6217,
+        "neutral_pred_pct": 0.2267
+      },
+      {
+        "source_dataset": "stockemotions",
+        "domain": "financial_social_media",
+        "train_n": 7998,
+        "test_n": 1000,
+        "test_dist": "445/0/555",
+        "accuracy": 0.718,
+        "f1_macro": 0.4775,
+        "f1_weighted": 0.72,
+        "neutral_pred_pct": 0.006
+      }
+    ],
+    "strongest_source": "financial_phrasebank_all_agree",
+    "weakest_3class_source": "stockemotions",
+    "weakest_true_3class_source": "fiqa_2018"
+  }
+}

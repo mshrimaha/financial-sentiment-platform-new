@@ -1,5 +1,5 @@
 """FastAPI application — Multimodal Financial Social Media Analytics Platform."""
-import os, json, csv, io, re, sqlite3
+import asyncio, os, json, csv, io, re, shutil, sqlite3, time
 from datetime import datetime, timezone
 from typing import Optional
 
@@ -9,6 +9,7 @@ from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, EmailStr, Field
+from starlette.concurrency import run_in_threadpool
 
 from .config import settings
 from .database import init_db, get_conn, now_iso, uid
@@ -231,6 +232,8 @@ def health():
         "models_loaded": model_st["loaded"],
         "model_status": model_st,
         "ocr_available": media_service.check_ocr_available()[0],
+        "audio_emotion_available": model_st.get("phase3c_loaded", False),
+        "audio_emotion_model": model_st.get("phase3c_model"),
         "whisper_available": stt_info["available"],
         "stt_engine": stt_info["engine"],
         "ffmpeg_available": ffmpeg_info["available"],
@@ -408,40 +411,75 @@ def change_password(payload: ChangePasswordIn, user=Depends(get_current_user)):
     return {"message": "Password changed successfully."}
 
 
+def _fmt_conf(conf) -> str:
+    return f"{float(conf):.3f}" if conf is not None else "uncalibrated (LinearSVC margin)"
+
+
 # ---------- Text analysis ----------
 @app.post("/api/analyze/text")
 def analyze_text(payload: AnalyzeTextIn, user=Depends(get_current_user)):
     if not payload.text or not payload.text.strip():
         raise HTTPException(status_code=400, detail="Enter financial text to analyze.")
-    result = ml_service.predict_sentiment(payload.text, payload.model_name)
-    if result.get("error"):
-        raise HTTPException(status_code=400, detail=result["error"])
+    stage1 = ml_service.analyze_text_and_emoji(payload.text, payload.model_name)
+    if stage1["processing_status"] == "error":
+        err_msg = stage1["financial_sentiment"].get("error") or stage1["investor_emotion"].get("error") or "Analysis failed."
+        raise HTTPException(status_code=400, detail=err_msg)
+
+    sent_obj = stage1["financial_sentiment"]
+    emo_obj = stage1["investor_emotion"]
+    result = stage1["_raw_sentiment"]
+    sent_valid = not bool(result.get("error"))
+
     eng = ml_service.engagement_score(payload.reactions or {})
-    emo = ml_service.emoji_analysis(payload.text)
-    tickers = list(result.get("tickers", []))
+    emo_legacy = ml_service.emoji_analysis(payload.text)
+    tickers = list(result.get("tickers", [])) if sent_valid else ml_service.extract_tickers(payload.text)
     if payload.ticker and payload.ticker.strip():
         t_clean = payload.ticker.strip().upper().lstrip("$")
         if t_clean and t_clean not in tickers:
             tickers.append(t_clean)
-    modality_results = [
-        {"modality": "text", "sentiment": result["sentiment"], "confidence": result["confidence"]}
-    ]
-    fusion = ml_service.fuse_modalities(modality_results)
-    explanation = (
-        f"Text classified as {result['sentiment']} ({result['sentiment_label']}) with confidence "
-        f"{result['confidence']:.3f} using {result['model_used']} (TF-IDF unigram+bigram, "
-        f"trained on Twitter Financial News Sentiment). "
-        f"Engagement level: {eng['level']} (score {eng['engagement_score']}). "
-        f"Reactions are engagement/emotion signals, not sentiment labels."
+
+    modality_results = (
+        [{"modality": "text", "sentiment": result["sentiment"], "confidence": result["confidence"]}]
+        if sent_valid
+        else []
     )
+    fusion = ml_service.fuse_modalities(modality_results)
+
+    if sent_valid:
+        explanation = (
+            f"Financial sentiment classified as {result['sentiment']} ({result['sentiment_label']}) "
+            f"[{_fmt_conf(result['confidence'])}] using {result['model_used']} (Phase 3A TF-IDF). "
+        )
+    else:
+        explanation = f"Financial sentiment unavailable ({result.get('error')}). "
+    if emo_obj.get("prediction"):
+        explanation += (
+            f"Investor emotion classified separately as {emo_obj['prediction']} "
+            f"(confidence {emo_obj['confidence']:.3f}, {emo_obj['model_name']}; expressed emotion axis only). "
+        )
+    explanation += (
+        f"Engagement level: {eng['level']} (score {eng['engagement_score']}). "
+        "Reactions and investor emotions remain separate from financial bullish/bearish sentiment."
+    )
+
     aid = uid()
     created = now_iso()
+    probs_out = result.get("probabilities", {}) if sent_valid else {}
+    cleaned_out = result.get("cleaned_text", "") if sent_valid else ml_service.clean_text(payload.text)
+    kws_out = result.get("keywords", []) if sent_valid else []
+    model_used_out = result.get("model_used") if sent_valid else emo_obj.get("model_name")
+    status_out = "completed" if stage1["processing_status"] == "success" else "completed_with_warnings"
+
     raw_meta = {
-        "probabilities": result["probabilities"],
-        "keywords": result.get("keywords", []),
-        "cleaned_text": result["cleaned_text"],
+        "financial_sentiment": sent_obj,
+        "investor_emotion": emo_obj,
+        "processing_status": stage1["processing_status"],
+        "warnings": stage1["warnings"],
+        "probabilities": probs_out,
+        "keywords": kws_out,
+        "cleaned_text": cleaned_out,
         "engagement": eng,
-        "emoji_analysis": emo,
+        "emoji_analysis": emo_legacy,
         "fusion": fusion,
         "platform": payload.platform,
     }
@@ -458,19 +496,19 @@ def analyze_text(payload: AnalyzeTextIn, user=Depends(get_current_user)):
                 "text",
                 payload.text,
                 payload.text,
-                result["sentiment"],
-                result["confidence"],
-                emo.get("emotion_hint"),
+                result["sentiment"] if sent_valid else None,
+                result["confidence"] if sent_valid else None,
+                emo_obj.get("prediction") or emo_legacy.get("emotion_hint"),
                 eng.get("engagement_score"),
                 json.dumps(tickers),
                 json.dumps(modality_results),
                 explanation,
-                "completed",
+                status_out,
                 created,
                 payload.platform,
-                result["model_used"],
-                json.dumps(result.get("keywords", [])),
-                json.dumps(result["probabilities"]),
+                model_used_out,
+                json.dumps(kws_out),
+                json.dumps(probs_out),
                 json.dumps(raw_meta),
             ),
         )
@@ -482,21 +520,25 @@ def analyze_text(payload: AnalyzeTextIn, user=Depends(get_current_user)):
         "modality": "text",
         "input_text": payload.text,
         "platform": payload.platform,
-        "sentiment": result["sentiment"],
-        "sentiment_label": result["sentiment_label"],
-        "confidence": result["confidence"],
-        "probabilities": result["probabilities"],
-        "model_used": result["model_used"],
-        "available_models": result.get("available_models", []),
-        "cleaned_text": result["cleaned_text"],
-        "keywords": result.get("keywords", []),
+        "financial_sentiment": sent_obj,
+        "investor_emotion": emo_obj,
+        "processing_status": stage1["processing_status"],
+        "warnings": stage1["warnings"],
+        "sentiment": result["sentiment"] if sent_valid else None,
+        "sentiment_label": result.get("sentiment_label") if sent_valid else None,
+        "confidence": result.get("confidence") if sent_valid else None,
+        "probabilities": probs_out,
+        "model_used": model_used_out,
+        "available_models": result.get("available_models", ml_service.get_model_status().get("available_models", [])),
+        "cleaned_text": cleaned_out,
+        "keywords": kws_out,
         "tickers": tickers,
         "engagement": eng,
-        "emoji_analysis": emo,
+        "emoji_analysis": emo_legacy,
         "modality_results": modality_results,
         "fusion": fusion,
         "explanation": explanation,
-        "status": "completed",
+        "status": status_out,
         "created_at": created,
     }
 
@@ -542,6 +584,40 @@ def _save_upload(file: UploadFile, subdir: str) -> tuple:
     return path, ext
 
 
+def _process_image_upload_sync(path: str) -> dict:
+    """Validate image safety/dimensions, run RapidOCR, and route meaningful text via Stage 1."""
+    val = media_service.validate_image_file(path)
+    if val.get("status") == "dimensions_exceeded":
+        return {"dimensions_exceeded": True, "validation": val}
+    if not val.get("valid"):
+        return {
+            "dimensions_exceeded": False,
+            "validation": val,
+            "basic": {"status": "failed", "reason": val.get("reason")},
+            "ocr": {
+                "status": val.get("status", "corrupted_image"),
+                "extracted_text": "",
+                "confidence": None,
+                "average_confidence": None,
+                "text_regions": 0,
+                "reason": val.get("reason"),
+            },
+            "stage1": None,
+        }
+
+    basic = media_service.analyze_image_basic(path)
+    ocr = media_service.ocr_image(path)
+    extracted = (ocr.get("extracted_text") or "").strip()
+    stage1 = ml_service.analyze_text_and_emoji(extracted) if (ocr.get("status") == "completed" and extracted) else None
+    return {
+        "dimensions_exceeded": False,
+        "validation": val,
+        "basic": basic,
+        "ocr": ocr,
+        "stage1": stage1,
+    }
+
+
 @app.post("/api/analyze/image")
 async def analyze_image(
     file: UploadFile = File(...),
@@ -553,41 +629,135 @@ async def analyze_image(
     if ext not in ALLOWED_IMAGE:
         raise HTTPException(status_code=400, detail=f"Unsupported image type '{ext}'. Allowed: {', '.join(sorted(ALLOWED_IMAGE))}")
     path, _ = _save_upload(file, "images")
-    basic = media_service.analyze_image_basic(path)
-    ocr = media_service.ocr_image(path)
-    modality_results = []
+
+    try:
+        proc = await asyncio.wait_for(
+            run_in_threadpool(_process_image_upload_sync, path),
+            timeout=media_service.IMAGE_PROCESS_TIMEOUT_SEC,
+        )
+    except asyncio.TimeoutError:
+        if os.path.exists(path):
+            try:
+                os.remove(path)
+            except OSError:
+                pass
+        raise HTTPException(
+            status_code=504,
+            detail=f"Image OCR processing timed out after {int(media_service.IMAGE_PROCESS_TIMEOUT_SEC)}s.",
+        )
+
+    if proc.get("dimensions_exceeded"):
+        if os.path.exists(path):
+            try:
+                os.remove(path)
+            except OSError:
+                pass
+        raise HTTPException(status_code=400, detail=proc["validation"]["reason"])
+
+    basic = proc["basic"]
+    ocr = proc["ocr"]
+    stage1 = proc.get("stage1")
+    extracted = (ocr.get("extracted_text") or "").strip()
+
+    fin_sent = None
+    inv_emo = None
     sentiment_result = None
-    extracted = ocr.get("extracted_text", "")
-    if extracted:
-        sentiment_result = ml_service.predict_sentiment(extracted)
-        if not sentiment_result.get("error"):
+    modality_results = []
+
+    if stage1:
+        raw_sent = stage1["_raw_sentiment"]
+        if not raw_sent.get("error"):
+            sentiment_result = raw_sent
             modality_results.append(
                 {
                     "modality": "image_ocr_text",
-                    "sentiment": sentiment_result["sentiment"],
-                    "confidence": sentiment_result["confidence"],
+                    "sentiment": raw_sent["sentiment"],
+                    "confidence": raw_sent["confidence"],
                 }
             )
-    tickers = list(sentiment_result.get("tickers", [])) if sentiment_result and not sentiment_result.get("error") else []
+        fin_sent = {
+            **stage1["financial_sentiment"],
+            "provenance": "ocr_extracted_text",
+            "note": "Predicted from OCR-extracted image text, not direct visual sentiment.",
+        }
+        if stage1["investor_emotion"]:
+            inv_emo = {
+                **stage1["investor_emotion"],
+                "provenance": "ocr_extracted_text",
+                "note": "Predicted from OCR-extracted image text, not direct visual meme interpretation.",
+            }
+
+    valid_sent = sentiment_result if sentiment_result and not sentiment_result.get("error") else None
+    tickers = list(valid_sent.get("tickers", [])) if valid_sent else (ml_service.extract_tickers(extracted) if extracted else [])
     if ticker and ticker.strip():
         t_clean = ticker.strip().upper().lstrip("$")
         if t_clean and t_clean not in tickers:
             tickers.append(t_clean)
     fusion = ml_service.fuse_modalities(modality_results)
-    status = "completed" if ocr.get("status") == "completed" else ocr.get("status", "completed_with_warnings")
-    explanation = (
-        f"Image analysed. OCR status: {ocr.get('status')}. "
-        + (
-            f"Extracted text sentiment: {sentiment_result['sentiment']} "
-            f"(confidence {sentiment_result['confidence']:.3f})."
-            if sentiment_result and not sentiment_result.get("error")
-            else "No OCR text available for sentiment classification — no sentiment fabricated."
-        )
-        + f" Image size: {basic.get('width')}x{basic.get('height')}."
+
+    warnings: list[str] = [
+        "Direct visual meme/chart sentiment classification is not available (CoinMeme lacks verified ground-truth image labels)."
+    ]
+    if ocr.get("status") == "no_text_detected":
+        processing_status = "no_text_detected"
+        warnings.append(ocr.get("note") or "No meaningful alphabetic text detected; no sentiment fabricated.")
+    elif ocr.get("status") in ("corrupted_image", "empty_image", "ocr_unavailable", "failed"):
+        processing_status = ocr["status"]
+        if ocr.get("reason"):
+            warnings.append(ocr["reason"])
+    elif stage1:
+        processing_status = stage1["processing_status"]
+        warnings.extend(stage1.get("warnings", []))
+    else:
+        processing_status = "no_text_detected"
+
+    image_analysis = {
+        "processing_status": processing_status,
+        "ocr": {
+            "status": ocr.get("status"),
+            "engine": ocr.get("engine"),
+            "extracted_text": extracted,
+            "average_confidence": ocr.get("average_confidence", ocr.get("confidence")),
+            "text_regions": int(ocr.get("text_regions", 0)),
+        },
+        "financial_sentiment": fin_sent,
+        "investor_emotion": inv_emo,
+        "visual_sentiment_available": False,
+        "warnings": warnings,
+    }
+
+    status = "completed" if (ocr.get("status") == "completed" and (valid_sent or (inv_emo and inv_emo.get("prediction")))) else (
+        ocr.get("status", "completed_with_warnings") if ocr.get("status") != "completed" else "completed_with_warnings"
     )
+    explanation = (
+        f"Image validated ({basic.get('width')}x{basic.get('height')}). OCR status: {ocr.get('status')}. "
+        + (
+            f"OCR-text financial sentiment: {valid_sent['sentiment']} [{_fmt_conf(valid_sent.get('confidence'))}]. "
+            if valid_sent
+            else "No usable OCR text sentiment — direct visual meme/chart sentiment is not currently available. "
+        )
+        + (
+            f"OCR-text investor emotion: {inv_emo['prediction']} ({inv_emo['confidence']:.3f})."
+            if inv_emo and inv_emo.get("prediction")
+            else ""
+        )
+    ).strip()
+
     aid = uid()
     created = now_iso()
-    raw_meta = {"image_info": basic, "ocr": ocr, "fusion": fusion, "platform": platform, "file_url": f"/uploads/images/{os.path.basename(path)}"}
+    file_url = f"/uploads/images/{os.path.basename(path)}"
+    raw_meta = {
+        "image_info": basic,
+        "ocr": ocr,
+        "image_analysis": image_analysis,
+        "financial_sentiment": fin_sent,
+        "investor_emotion": inv_emo,
+        "processing_status": processing_status,
+        "warnings": warnings,
+        "fusion": fusion,
+        "platform": platform,
+        "file_url": file_url,
+    }
     conn = get_conn()
     try:
         conn.execute(
@@ -601,9 +771,9 @@ async def analyze_image(
                 "image",
                 file.filename,
                 extracted,
-                sentiment_result.get("sentiment") if sentiment_result and not sentiment_result.get("error") else None,
-                sentiment_result.get("confidence") if sentiment_result and not sentiment_result.get("error") else None,
-                None,
+                valid_sent.get("sentiment") if valid_sent else None,
+                valid_sent.get("confidence") if valid_sent else None,
+                inv_emo.get("prediction") if inv_emo else None,
                 None,
                 json.dumps(tickers),
                 json.dumps(modality_results),
@@ -611,9 +781,9 @@ async def analyze_image(
                 status,
                 created,
                 platform,
-                sentiment_result.get("model_used") if sentiment_result else None,
-                json.dumps(sentiment_result.get("keywords", []) if sentiment_result else []),
-                json.dumps(sentiment_result.get("probabilities", {}) if sentiment_result else {}),
+                valid_sent.get("model_used") if valid_sent else (inv_emo.get("model_name") if inv_emo else None),
+                json.dumps(valid_sent.get("keywords", []) if valid_sent else []),
+                json.dumps(valid_sent.get("probabilities", {}) if valid_sent else {}),
                 json.dumps(raw_meta),
             ),
         )
@@ -624,7 +794,6 @@ async def analyze_image(
         conn.commit()
     finally:
         conn.close()
-    file_url = f"/uploads/images/{os.path.basename(path)}"
     return {
         "id": aid,
         "modality": "image",
@@ -634,14 +803,89 @@ async def analyze_image(
         "file_url": file_url,
         "image_info": basic,
         "ocr": ocr,
+        "image_analysis": image_analysis,
+        "financial_sentiment": fin_sent,
+        "investor_emotion": inv_emo,
+        "processing_status": processing_status,
+        "warnings": warnings,
         "tickers": tickers,
-        "keywords": sentiment_result.get("keywords", []) if sentiment_result else [],
-        "sentiment": sentiment_result,
+        "keywords": valid_sent.get("keywords", []) if valid_sent else [],
+        "sentiment": valid_sent,
         "modality_results": modality_results,
         "fusion": fusion,
         "explanation": explanation,
         "status": status,
         "created_at": created,
+    }
+
+
+def _process_audio_upload_sync(path: str, temp_wav_path: str, manual_text: str) -> dict:
+    """CPU/subprocess audio standardization, Phase 3C emotion inference, and optional transcript scoring."""
+    audio_emo = {
+        "prediction": None,
+        "confidence": None,
+        "confidence_type": None,
+        "probabilities": {},
+        "model_name": ml_service.PHASE3C_MODEL_NAME,
+        "general_emotion_only": True,
+        "financial_sentiment_ground_truth": False,
+    }
+    prep_res = media_service.preprocess_audio_to_wav(path, temp_wav_path)
+    dur = prep_res.get("duration_sec")
+    if dur is not None and float(dur) > ml_service.MAX_AUDIO_DURATION_SEC:
+        return {
+            "duration_exceeded": True,
+            "duration_sec": float(dur),
+            "prep_res": prep_res,
+            "audio_emotion": {
+                **audio_emo,
+                "duration_sec": float(dur),
+                "error": f"Audio duration ({float(dur):.2f}s) exceeds maximum allowed {ml_service.MAX_AUDIO_DURATION_SEC:.0f}s.",
+            },
+            "transcription": {"status": "skipped", "transcript": "", "engine": None},
+            "stage1_transcript": None,
+        }
+
+    # Phase 3C General Voice Emotion on verified non-silent 16 kHz mono WAV
+    if prep_res.get("status") == "completed":
+        wav_target = prep_res.get("audio_path") or path
+        audio_emo = ml_service.predict_audio_emotion(wav_target)
+    else:
+        audio_emo["error"] = prep_res.get("reason") or f"Audio preprocessing status: {prep_res.get('status')}"
+
+    # Transcript path: manual_transcript first; automatic STT strictly gated on verified engine availability
+    if manual_text:
+        transcription = {"status": "manual", "transcript": manual_text, "engine": "manual"}
+    elif prep_res.get("status") == "completed":
+        stt_info = media_service.get_stt_engine_info()
+        if stt_info.get("available"):
+            transcription = media_service.transcribe_audio(prep_res.get("audio_path") or path)
+        else:
+            transcription = {
+                "status": "transcription_unavailable",
+                "transcript": "",
+                "confidence": None,
+                "reason": stt_info.get("detail"),
+                "engine": None,
+            }
+    else:
+        transcription = {
+            "status": prep_res.get("status", "failed"),
+            "transcript": "",
+            "duration_sec": prep_res.get("duration_sec"),
+            "reason": prep_res.get("reason"),
+            "engine": None,
+        }
+
+    transcript = (transcription.get("transcript") or "").strip()
+    stage1_transcript = ml_service.analyze_text_and_emoji(transcript) if transcript else None
+    return {
+        "duration_exceeded": False,
+        "prep_res": prep_res,
+        "audio_emotion": audio_emo,
+        "transcription": transcription,
+        "transcript": transcript,
+        "stage1_transcript": stage1_transcript,
     }
 
 
@@ -659,25 +903,23 @@ async def analyze_audio(
     path, _ = _save_upload(file, "audio")
     manual_text = (manual_transcript or "").strip()
     temp_wav_path = os.path.join(settings.upload_dir, "audio", f"tmp_{uid()}.wav")
-    prep_res = {"status": "completed", "duration_sec": None}
-    transcription = {"status": "manual" if manual_text else "not_attempted", "transcript": manual_text, "engine": "manual" if manual_text else None}
 
     try:
-        prep_res = media_service.preprocess_audio_to_wav(path, temp_wav_path)
-        if manual_text:
-            transcript = manual_text
-        elif prep_res.get("status") == "completed":
-            stt_target = prep_res.get("audio_path") or path
-            transcription = media_service.transcribe_audio(stt_target)
-            transcript = (transcription.get("transcript") or "").strip()
-        else:
-            transcription = {
-                "status": prep_res.get("status", "failed"),
-                "transcript": "",
-                "duration_sec": prep_res.get("duration_sec"),
-                "reason": prep_res.get("reason"),
-            }
-            transcript = ""
+        try:
+            proc = await asyncio.wait_for(
+                run_in_threadpool(_process_audio_upload_sync, path, temp_wav_path, manual_text),
+                timeout=ml_service.AUDIO_PROCESS_TIMEOUT_SEC,
+            )
+        except asyncio.TimeoutError:
+            if os.path.exists(path):
+                try:
+                    os.remove(path)
+                except OSError:
+                    pass
+            raise HTTPException(
+                status_code=504,
+                detail=f"Audio processing timed out after {int(ml_service.AUDIO_PROCESS_TIMEOUT_SEC)}s.",
+            )
     finally:
         if os.path.exists(temp_wav_path):
             try:
@@ -685,19 +927,37 @@ async def analyze_audio(
             except OSError:
                 pass
 
-    modality_results, sentiment_result = [], None
-    if transcript:
-        sentiment_result = ml_service.predict_sentiment(transcript)
-        if not sentiment_result.get("error"):
-            modality_results.append(
-                {
-                    "modality": "audio_transcript",
-                    "sentiment": sentiment_result["sentiment"],
-                    "confidence": sentiment_result["confidence"],
-                }
-            )
+    if proc.get("duration_exceeded"):
+        if os.path.exists(path):
+            try:
+                os.remove(path)
+            except OSError:
+                pass
+        raise HTTPException(status_code=400, detail=proc["audio_emotion"]["error"])
+
+    prep_res = proc["prep_res"]
+    audio_emo = proc["audio_emotion"]
+    transcription = proc["transcription"]
+    transcript = proc.get("transcript", "")
+    stage1_tx = proc.get("stage1_transcript")
+
+    # Transcript sentiment & investor emotion (strictly separate from Phase 3C vocal emotion)
+    sentiment_result = stage1_tx["_raw_sentiment"] if stage1_tx else None
     valid_sent = sentiment_result if sentiment_result and not sentiment_result.get("error") else None
-    tickers = list(valid_sent.get("tickers", [])) if valid_sent else []
+    tx_fin_sent = stage1_tx["financial_sentiment"] if stage1_tx else None
+    tx_inv_emo = stage1_tx["investor_emotion"] if stage1_tx else None
+
+    modality_results = []
+    if valid_sent:
+        modality_results.append(
+            {
+                "modality": "audio_transcript",
+                "sentiment": valid_sent["sentiment"],
+                "confidence": valid_sent["confidence"],
+            }
+        )
+
+    tickers = list(valid_sent.get("tickers", [])) if valid_sent else (ml_service.extract_tickers(transcript) if transcript else [])
     if ticker and ticker.strip():
         t_clean = ticker.strip().upper().lstrip("$")
         if t_clean and t_clean not in tickers:
@@ -711,12 +971,38 @@ async def analyze_audio(
             else (transcription.get("reason") or prep_res.get("reason"))
         )
     )
+
+    warnings: list[str] = []
+    if audio_emo.get("error"):
+        warnings.append(f"Audio emotion unavailable: {audio_emo['error']}")
+    else:
+        warnings.append(
+            "Audio emotion reflects general acted human vocal expression (RAVDESS + CREMA-D), NOT financial sentiment."
+        )
+    if transcription.get("status") == "transcription_unavailable":
+        warnings.append(
+            transcription.get("reason") or "Automatic speech-to-text unavailable; supply manual_transcript for financial text analysis."
+        )
+    if stage1_tx and stage1_tx.get("warnings"):
+        warnings.extend(stage1_tx["warnings"])
+
+    has_audio_emo = audio_emo.get("prediction") is not None
+    if has_audio_emo and (not transcript or valid_sent):
+        processing_status = "success" if not transcription.get("status") == "transcription_unavailable" else "partial_success"
+    elif has_audio_emo or valid_sent:
+        processing_status = "partial_success"
+    elif prep_res.get("status") == "empty_audio":
+        processing_status = "empty_audio"
+    else:
+        processing_status = "failed"
+
     audio_analysis = {
         "audio_extraction_status": prep_res.get("status"),
         "has_audio_track": True,
         "audio_duration_sec": audio_duration,
         "sample_rate": prep_res.get("sample_rate"),
         "channels": prep_res.get("channels"),
+        "audio_emotion": audio_emo,
         "transcription_status": transcription.get("status"),
         "transcription_engine": transcription.get("engine"),
         "language": transcription.get("language"),
@@ -731,20 +1017,32 @@ async def analyze_audio(
         "model_used": valid_sent.get("model_used") if valid_sent else None,
         "failure_reason": failure_reason,
     }
-    status = "completed" if valid_sent else transcription.get("status", "completed_with_warnings")
+    status = "completed" if (has_audio_emo and valid_sent) else ("completed_with_warnings" if has_audio_emo or valid_sent else prep_res.get("status", "failed"))
+
     explanation = (
-        f"Audio preprocessing: {prep_res.get('status')}. Transcription status: {transcription.get('status')}. "
+        f"Audio preprocessing: {prep_res.get('status')}. "
         + (
-            f"Transcript sentiment: {valid_sent['sentiment']} (confidence {valid_sent['confidence']:.3f}). "
-            if valid_sent
-            else f"No usable transcript sentiment ({failure_reason or 'no readable speech'}) — no sentiment fabricated. "
+            f"General voice emotion: {audio_emo['prediction']} (confidence {audio_emo['confidence']:.3f}, {audio_emo['model_name']}; non-financial affect). "
+            if has_audio_emo
+            else f"General voice emotion unavailable ({audio_emo.get('error', 'unprocessed')}). "
         )
-        + "Vocal emotion is NOT analysed (no trained audio-emotion model bundled); spoken opinion kept separate from emotion."
+        + f"Transcription: {transcription.get('status')}. "
+        + (
+            f"Transcript financial sentiment: {valid_sent['sentiment']} [{_fmt_conf(valid_sent.get('confidence'))}]."
+            if valid_sent
+            else "No transcript financial sentiment produced — general voice emotion is never converted into financial sentiment."
+        )
     )
+
     aid = uid()
     created = now_iso()
     raw_meta = {
         "audio_preprocessing": {k: v for k, v in prep_res.items() if k != "audio_path"},
+        "audio_emotion": audio_emo,
+        "financial_sentiment": tx_fin_sent,
+        "investor_emotion": tx_inv_emo,
+        "processing_status": processing_status,
+        "warnings": warnings,
         "transcription": transcription,
         "audio_analysis": audio_analysis,
         "fusion": fusion,
@@ -766,7 +1064,7 @@ async def analyze_audio(
                 transcript,
                 valid_sent.get("sentiment") if valid_sent else None,
                 valid_sent.get("confidence") if valid_sent else None,
-                None,
+                audio_emo.get("prediction") or (tx_inv_emo.get("prediction") if tx_inv_emo else None),
                 None,
                 json.dumps(tickers),
                 json.dumps(modality_results),
@@ -774,7 +1072,7 @@ async def analyze_audio(
                 status,
                 created,
                 platform,
-                valid_sent.get("model_used") if valid_sent else None,
+                (valid_sent.get("model_used") if valid_sent else audio_emo.get("model_name")) if (valid_sent or has_audio_emo) else None,
                 json.dumps(valid_sent.get("keywords", []) if valid_sent else []),
                 json.dumps(valid_sent.get("probabilities", {}) if valid_sent else {}),
                 json.dumps(raw_meta),
@@ -794,6 +1092,11 @@ async def analyze_audio(
         "platform": platform,
         "file_path": path,
         "file_url": f"/uploads/audio/{os.path.basename(path)}",
+        "audio_emotion": audio_emo,
+        "financial_sentiment": tx_fin_sent,
+        "investor_emotion": tx_inv_emo,
+        "processing_status": processing_status,
+        "warnings": warnings,
         "transcription": transcription,
         "audio_analysis": audio_analysis,
         "transcript": transcript,
@@ -805,7 +1108,244 @@ async def analyze_audio(
         "explanation": explanation,
         "status": status,
         "created_at": created,
-        "note": "Audio emotion recognition requires a trained model (e.g. RAVDESS-trained). Not bundled — see methodology.",
+        "note": "General voice emotion (Phase 3C) and optional manual-transcript sentiment (Phase 3A/3B) remain strictly separate axes.",
+    }
+
+
+def _process_video_upload_sync(path: str, frame_dir: str, frame_sub: str, manual_text: str) -> dict:
+    """Threadpool-offloaded video validation, bounded frame extraction, per-frame OCR,
+    deduplicated Stage 1 text/emoji inference, audio extraction, Phase 3C voice emotion,
+    and optional manual transcript analysis. Never invents video-level sentiment."""
+    t_start = time.perf_counter()
+
+    # 1. Validate container, tracks, duration, and resolution
+    probe_res = media_service.probe_video(path)
+    if probe_res.get("status") == "corrupted_video":
+        return {"reject_status": 400, "reject_detail": probe_res.get("reason") or "Corrupted or unreadable video file.", "probe_res": probe_res}
+    if not probe_res.get("valid"):
+        return {"reject_status": 400, "reject_detail": probe_res.get("reason") or "Video processing tools unavailable.", "probe_res": probe_res}
+
+    p_dur = probe_res.get("duration_sec")
+    p_w = probe_res.get("width")
+    p_h = probe_res.get("height")
+    if p_dur is not None and float(p_dur) > media_service.MAX_VIDEO_DURATION_SEC:
+        return {
+            "reject_status": 400,
+            "reject_detail": f"Video duration ({float(p_dur):.2f}s) exceeds maximum allowed limit of {media_service.MAX_VIDEO_DURATION_SEC:.0f}s.",
+            "probe_res": probe_res,
+        }
+    if (
+        (p_w is not None and p_w > media_service.MAX_VIDEO_RESOLUTION_WIDTH)
+        or (p_h is not None and p_h > media_service.MAX_VIDEO_RESOLUTION_HEIGHT)
+    ):
+        return {
+            "reject_status": 400,
+            "reject_detail": (
+                f"Video resolution ({p_w}x{p_h}) exceeds maximum allowed limit "
+                f"({media_service.MAX_VIDEO_RESOLUTION_WIDTH}x{media_service.MAX_VIDEO_RESOLUTION_HEIGHT})."
+            ),
+            "probe_res": probe_res,
+        }
+
+    # 2. Controlled keyframe extraction (bounded count, min interval, max dim, timestamps)
+    if probe_res.get("has_video_track") is False:
+        frames_res = {"status": "no_video_track", "frames": [], "frame_records": [], "duration_sec": p_dur}
+    else:
+        frames_res = media_service.extract_video_frames(path, frame_dir)
+
+    if frames_res.get("status") in ("resolution_exceeded", "duration_exceeded"):
+        return {"reject_status": 400, "reject_detail": frames_res.get("reason") or "Video limit exceeded.", "probe_res": probe_res}
+    if frames_res.get("status") == "corrupted_video" and not frames_res.get("frames"):
+        return {"reject_status": 400, "reject_detail": frames_res.get("reason") or "Corrupted or unreadable video.", "probe_res": probe_res}
+
+    # 3. Per-frame RapidOCR + deduplicated Phase 3A/3B analysis
+    frame_records = frames_res.get("frame_records") or []
+    frame_analyses: list[dict] = []
+    seen_norm_texts: dict[str, dict] = {}
+    unique_ocr_texts: list[str] = []
+    ocr_confs: list[float] = []
+    ocr_engine_used = None
+    ocr_error_note = None
+
+    for rec in frame_records:
+        fp = rec["path"]
+        ts_sec = rec["timestamp_sec"]
+        f_idx = rec["frame_index"]
+        f_url = f"/uploads/frames/{frame_sub}/{os.path.basename(fp)}"
+        try:
+            f_ocr = media_service.ocr_image(fp)
+        except Exception as e:
+            f_ocr = {"status": "failed", "extracted_text": "", "average_confidence": None, "text_regions": 0, "reason": str(e)}
+
+        ocr_engine_used = ocr_engine_used or f_ocr.get("engine")
+        if f_ocr.get("status") in ("failed", "ocr_unavailable") and not ocr_error_note:
+            ocr_error_note = f_ocr.get("reason")
+
+        txt = (f_ocr.get("extracted_text") or "").strip()
+        avg_conf = f_ocr.get("average_confidence", f_ocr.get("confidence"))
+        text_regions = int(f_ocr.get("text_regions", 0))
+
+        frame_fin_sent = None
+        frame_inv_emo = None
+        counted = False
+        dup_of_ts = None
+
+        if f_ocr.get("status") == "completed" and txt:
+            if avg_conf is not None:
+                ocr_confs.append(float(avg_conf))
+            norm = re.sub(r"\s+", " ", txt.lower()).strip()
+            provenance_tag = f"video_frame_{f_idx}_t{ts_sec:.2f}s"
+            if norm in seen_norm_texts:
+                cached_s1 = seen_norm_texts[norm]
+                dup_of_ts = cached_s1["first_timestamp_sec"]
+                if cached_s1["financial_sentiment"]:
+                    frame_fin_sent = {**cached_s1["financial_sentiment"], "provenance": provenance_tag, "duplicate_of_timestamp_sec": dup_of_ts}
+                if cached_s1["investor_emotion"]:
+                    frame_inv_emo = {**cached_s1["investor_emotion"], "provenance": provenance_tag, "duplicate_of_timestamp_sec": dup_of_ts}
+            else:
+                s1 = ml_service.analyze_text_and_emoji(txt)
+                frame_fin_sent = {**s1["financial_sentiment"], "provenance": provenance_tag}
+                frame_inv_emo = {**s1["investor_emotion"], "provenance": provenance_tag}
+                seen_norm_texts[norm] = {
+                    "first_timestamp_sec": ts_sec,
+                    "financial_sentiment": s1["financial_sentiment"],
+                    "investor_emotion": s1["investor_emotion"],
+                    "stage1_raw": s1,
+                }
+                unique_ocr_texts.append(txt)
+                counted = True
+
+        frame_analyses.append({
+            "frame_index": f_idx,
+            "timestamp_sec": ts_sec,
+            "frame_url": f_url,
+            "width": rec["width"],
+            "height": rec["height"],
+            "ocr": {
+                "status": f_ocr.get("status"),
+                "engine": f_ocr.get("engine"),
+                "extracted_text": txt,
+                "average_confidence": avg_conf,
+                "text_regions": text_regions,
+                "reason": f_ocr.get("reason") or f_ocr.get("note"),
+            },
+            "counted_in_aggregation": counted,
+            "duplicate_of_timestamp_sec": dup_of_ts,
+            "financial_sentiment": frame_fin_sent,
+            "investor_emotion": frame_inv_emo,
+        })
+
+    aggregated_ocr_text = " ".join(unique_ocr_texts).strip()
+    if len(unique_ocr_texts) == 1:
+        only_norm = re.sub(r"\s+", " ", unique_ocr_texts[0].lower()).strip()
+        agg_stage1 = seen_norm_texts[only_norm]["stage1_raw"]
+    elif len(unique_ocr_texts) > 1:
+        agg_stage1 = ml_service.analyze_text_and_emoji(aggregated_ocr_text)
+    else:
+        agg_stage1 = None
+
+    agg_ocr_status = (
+        "completed" if unique_ocr_texts
+        else ("no_frames" if not frame_records else (
+            "ocr_unavailable" if (ocr_error_note and any(fa["ocr"]["status"] == "ocr_unavailable" for fa in frame_analyses))
+            else ("failed" if (ocr_error_note and all(fa["ocr"]["status"] == "failed" for fa in frame_analyses)) else "no_text_detected")
+        ))
+    )
+    frame_ocr = {
+        "status": agg_ocr_status,
+        "engine": ocr_engine_used,
+        "frames_scanned": len(frame_records),
+        "unique_text_frames": len(unique_ocr_texts),
+        "extracted_text": aggregated_ocr_text,
+        "average_confidence": round(sum(ocr_confs) / len(ocr_confs), 2) if ocr_confs else None,
+        "confidence": round(sum(ocr_confs) / len(ocr_confs), 2) if ocr_confs else None,
+        "reason": ocr_error_note,
+    }
+
+    # 4. Audio extraction -> Phase 3C General Voice Emotion + STT check (temp WAV always cleaned up)
+    temp_audio_path = os.path.join(frame_dir, f"tmp_audio_{uid()}.wav")
+    audio_emo = {
+        "prediction": None,
+        "confidence": None,
+        "confidence_type": None,
+        "probabilities": {},
+        "model_name": ml_service.PHASE3C_MODEL_NAME,
+        "general_emotion_only": True,
+        "financial_sentiment_ground_truth": False,
+        "status": "audio_unavailable",
+    }
+    try:
+        audio_res = media_service.extract_video_audio(path, temp_audio_path)
+        if audio_res.get("status") == "completed":
+            emo_res = ml_service.predict_audio_emotion(temp_audio_path, max_duration_sec=media_service.MAX_VIDEO_DURATION_SEC)
+            audio_emo = {
+                **emo_res,
+                "status": "completed" if emo_res.get("prediction") else ("empty_audio" if emo_res.get("is_empty") else "failed"),
+            }
+        elif audio_res.get("status") in ("no_audio_track", "empty_audio"):
+            audio_emo["status"] = "audio_unavailable" if audio_res.get("status") == "no_audio_track" else "empty_audio"
+            audio_emo["error"] = audio_res.get("reason")
+        else:
+            audio_emo["status"] = audio_res.get("status", "audio_unavailable")
+            audio_emo["error"] = audio_res.get("reason")
+
+        if manual_text:
+            transcription = {"status": "manual", "transcript": manual_text, "engine": "manual"}
+        elif audio_res.get("status") == "completed":
+            stt_info = media_service.get_stt_engine_info()
+            if stt_info.get("available"):
+                transcription = media_service.transcribe_audio(temp_audio_path)
+            else:
+                transcription = {
+                    "status": "transcription_unavailable",
+                    "transcript": "",
+                    "confidence": None,
+                    "reason": stt_info.get("detail"),
+                    "engine": None,
+                }
+        else:
+            transcription = {
+                "status": "audio_unavailable" if audio_res.get("status") == "no_audio_track" else audio_res.get("status", "transcription_unavailable"),
+                "transcript": "",
+                "duration_sec": audio_res.get("duration_sec"),
+                "reason": audio_res.get("reason"),
+                "engine": None,
+            }
+    except Exception as e:
+        audio_res = {"status": "failed", "has_audio_track": None, "reason": str(e)}
+        audio_emo["status"] = "failed"
+        audio_emo["error"] = str(e)
+        transcription = (
+            {"status": "manual", "transcript": manual_text, "engine": "manual"}
+            if manual_text
+            else {"status": "failed", "transcript": "", "reason": str(e)}
+        )
+    finally:
+        if os.path.exists(temp_audio_path):
+            try:
+                os.remove(temp_audio_path)
+            except OSError:
+                pass
+        audio_res.pop("audio_path", None)
+
+    transcript = (transcription.get("transcript") or "").strip()
+    tx_stage1 = ml_service.analyze_text_and_emoji(transcript) if transcript else None
+
+    elapsed_s = round(time.perf_counter() - t_start, 3)
+    return {
+        "reject_status": None,
+        "probe_res": probe_res,
+        "frames_res": frames_res,
+        "frame_analyses": frame_analyses,
+        "aggregated_ocr_text": aggregated_ocr_text,
+        "frame_ocr": frame_ocr,
+        "agg_stage1": agg_stage1,
+        "audio_res": audio_res,
+        "audio_emotion": audio_emo,
+        "transcription": transcription,
+        "transcript": transcript,
+        "tx_stage1": tx_stage1,
+        "processing_time": elapsed_s,
     }
 
 
@@ -821,115 +1361,89 @@ async def analyze_video(
     if ext not in ALLOWED_VIDEO:
         raise HTTPException(status_code=400, detail=f"Unsupported video type '{ext}'. Allowed: {', '.join(sorted(ALLOWED_VIDEO))}")
     path, _ = _save_upload(file, "video")
-
-    # 1. Video validation & stream probing
-    probe_res = media_service.probe_video(path)
     frame_sub = uid()
     frame_dir = os.path.join(settings.upload_dir, "frames", frame_sub)
+    manual_text = (manual_transcript or "").strip()
 
-    # 2. Visual pipeline (independent of audio)
     try:
-        frames_res = media_service.extract_video_frames(path, frame_dir)
-    except Exception as e:
-        frames_res = {"status": "failed", "reason": str(e), "frames": []}
+        proc = await asyncio.wait_for(
+            run_in_threadpool(_process_video_upload_sync, path, frame_dir, frame_sub, manual_text),
+            timeout=media_service.VIDEO_PROCESS_TIMEOUT_SEC,
+        )
+    except asyncio.TimeoutError:
+        for clean_p in (path,):
+            if os.path.exists(clean_p):
+                try:
+                    os.remove(clean_p)
+                except OSError:
+                    pass
+        if os.path.exists(frame_dir):
+            shutil.rmtree(frame_dir, ignore_errors=True)
+        raise HTTPException(
+            status_code=504,
+            detail=f"Video processing timed out after {int(media_service.VIDEO_PROCESS_TIMEOUT_SEC)}s.",
+        )
 
-    if probe_res.get("status") == "corrupted_video" and not frames_res.get("frames"):
+    if proc.get("reject_status"):
         if os.path.exists(path):
             try:
                 os.remove(path)
             except OSError:
                 pass
-        raise HTTPException(
-            status_code=400,
-            detail=probe_res.get("reason") or "Corrupted or unreadable video file.",
-        )
+        if os.path.exists(frame_dir):
+            shutil.rmtree(frame_dir, ignore_errors=True)
+        raise HTTPException(status_code=proc["reject_status"], detail=proc["reject_detail"])
 
-    frame_ocr = {"status": "no_frames", "extracted_text": "", "confidence": None}
-    if frames_res.get("frames"):
-        try:
-            frame_ocr = media_service.ocr_video_frames(frames_res["frames"])
-        except Exception as e:
-            frame_ocr = {"status": "failed", "extracted_text": "", "confidence": None, "reason": str(e)}
+    probe_res = proc["probe_res"]
+    frames_res = proc["frames_res"]
+    frame_analyses = proc["frame_analyses"]
+    aggregated_ocr_text = proc["aggregated_ocr_text"]
+    frame_ocr = proc["frame_ocr"]
+    agg_stage1 = proc["agg_stage1"]
+    audio_res = proc["audio_res"]
+    audio_emo = proc["audio_emotion"]
+    transcription = proc["transcription"]
+    transcript = proc["transcript"]
+    tx_stage1 = proc["tx_stage1"]
+    processing_time = proc["processing_time"]
 
-    # 3. Audio pipeline: Track Detection -> Extraction (16 kHz mono WAV) -> Preprocessing -> STT -> Cleanup
-    manual_text = (manual_transcript or "").strip()
-    transcript = manual_text
-    transcription = {
-        "status": "manual" if manual_text else "not_attempted",
-        "transcript": manual_text,
-        "engine": "manual" if manual_text else None,
+    # Build strictly separate frame-OCR and transcript text/emotion records (never combined with audio_emotion)
+    valid_audio_sent = tx_stage1["_raw_sentiment"] if (tx_stage1 and not tx_stage1["_raw_sentiment"].get("error")) else None
+    valid_ocr_sent = agg_stage1["_raw_sentiment"] if (agg_stage1 and not agg_stage1["_raw_sentiment"].get("error")) else None
+
+    agg_frame_fin_sent = (
+        {**agg_stage1["financial_sentiment"], "provenance": "aggregated_unique_frame_ocr"}
+        if agg_stage1 else None
+    )
+    agg_frame_inv_emo = (
+        {**agg_stage1["investor_emotion"], "provenance": "aggregated_unique_frame_ocr"}
+        if agg_stage1 else None
+    )
+
+    transcript_analysis = {
+        "status": transcription.get("status"),
+        "engine": transcription.get("engine"),
+        "transcript": transcript,
+        "financial_sentiment": tx_stage1["financial_sentiment"] if tx_stage1 else None,
+        "investor_emotion": tx_stage1["investor_emotion"] if tx_stage1 else None,
+        "warnings": tx_stage1.get("warnings", []) if tx_stage1 else [],
     }
-    temp_audio_path = os.path.join(frame_dir, f"tmp_audio_{uid()}.wav")
-    try:
-        audio_res = media_service.extract_video_audio(path, temp_audio_path)
-        if not manual_text:
-            if audio_res.get("status") == "completed":
-                transcription = media_service.transcribe_audio(temp_audio_path)
-                transcript = (transcription.get("transcript") or "").strip()
-            else:
-                transcription = {
-                    "status": audio_res.get("status", "failed"),
-                    "transcript": "",
-                    "duration_sec": audio_res.get("duration_sec"),
-                    "reason": audio_res.get("reason"),
-                    "fallback": audio_res.get("fallback"),
-                }
-    except Exception as e:
-        audio_res = {"status": "failed", "has_audio_track": None, "reason": str(e)}
-        if not manual_text:
-            transcription = {"status": "failed", "transcript": "", "reason": str(e)}
-    finally:
-        # Always clean up temporary extracted WAV file after processing
-        if os.path.exists(temp_audio_path):
-            try:
-                os.remove(temp_audio_path)
-            except OSError:
-                pass
-        audio_res.pop("audio_path", None)
 
-    # 4. Independent financial sentiment analysis for audio transcript and visual OCR
+    # Text-derived financial evidence ONLY (audio_emotion NEVER enters modality_results or fusion)
     modality_results = []
-    audio_sentiment_result = None
-    ocr_sentiment_result = None
-
-    if transcript:
-        t_res = ml_service.predict_sentiment(transcript)
-        audio_sentiment_result = t_res
-        if not t_res.get("error"):
-            modality_results.append(
-                {
-                    "modality": "video_transcript",
-                    "sentiment": t_res["sentiment"],
-                    "confidence": t_res["confidence"],
-                }
-            )
-
-    ocr_text = (frame_ocr.get("extracted_text") or "").strip()
-    ocr_alpha_count = len(re.findall(r"[A-Za-z]", ocr_text))
-    if ocr_text and frame_ocr.get("status") == "completed" and ocr_alpha_count >= 3:
-        o_res = ml_service.predict_sentiment(ocr_text)
-        ocr_sentiment_result = o_res
-        if not o_res.get("error"):
-            modality_results.append(
-                {
-                    "modality": "video_ocr",
-                    "sentiment": o_res["sentiment"],
-                    "confidence": o_res["confidence"],
-                }
-            )
-
-    valid_audio_sent = audio_sentiment_result if audio_sentiment_result and not audio_sentiment_result.get("error") else None
-    valid_ocr_sent = ocr_sentiment_result if ocr_sentiment_result and not ocr_sentiment_result.get("error") else None
-    sentiment_result = valid_audio_sent or valid_ocr_sent
-
-    combined_text = (transcript + " " + ocr_text).strip()
-    audio_signals = ml_service.extract_financial_signals(transcript)
-    ocr_signals = ml_service.extract_financial_signals(ocr_text)
-    tickers_set = set()
     if valid_audio_sent:
-        tickers_set.update(valid_audio_sent.get("tickers", []))
+        modality_results.append({"modality": "video_transcript", "sentiment": valid_audio_sent["sentiment"], "confidence": valid_audio_sent["confidence"]})
     if valid_ocr_sent:
-        tickers_set.update(valid_ocr_sent.get("tickers", []))
+        modality_results.append({"modality": "video_ocr", "sentiment": valid_ocr_sent["sentiment"], "confidence": valid_ocr_sent["confidence"]})
+
+    sentiment_result = valid_audio_sent or valid_ocr_sent
+    combined_text = (transcript + " " + aggregated_ocr_text).strip()
+    audio_signals = ml_service.extract_financial_signals(transcript)
+    ocr_signals = ml_service.extract_financial_signals(aggregated_ocr_text)
+    tickers_set = set()
+    for src in (valid_audio_sent, valid_ocr_sent):
+        if src:
+            tickers_set.update(src.get("tickers", []))
     tickers_set.update(audio_signals.get("tickers", []))
     tickers_set.update(ocr_signals.get("tickers", []))
     if ticker and ticker.strip():
@@ -938,7 +1452,6 @@ async def analyze_video(
             tickers_set.add(t_clean)
     tickers = sorted(tickers_set)
 
-    # Merge matched keywords (audio keywords first, then any additional OCR keywords)
     merged_keywords = []
     seen_kw = set()
     for src in (valid_audio_sent, valid_ocr_sent):
@@ -954,28 +1467,78 @@ async def analyze_video(
         or probe_res.get("duration_sec")
         or frames_res.get("duration_sec")
     )
+    duration_display = frames_res.get("duration_sec") if frames_res.get("duration_sec") is not None else audio_duration
+    video_metadata = {
+        "filename": file.filename,
+        "duration_sec": duration_display,
+        "width": frames_res.get("width") or probe_res.get("width"),
+        "height": frames_res.get("height") or probe_res.get("height"),
+        "fps": frames_res.get("fps"),
+        "total_frames": frames_res.get("total_frames"),
+        "frames_extracted": len(frames_res.get("frames", [])),
+        "duplicates_skipped": frames_res.get("duplicates_skipped", 0),
+        "has_video_track": probe_res.get("has_video_track"),
+        "has_audio_track": probe_res.get("has_audio_track"),
+    }
+
     audio_failure_reason = (
         None if valid_audio_sent
         else (
-            audio_sentiment_result.get("error")
-            if audio_sentiment_result and audio_sentiment_result.get("error")
+            tx_stage1["_raw_sentiment"].get("error")
+            if tx_stage1 and tx_stage1["_raw_sentiment"].get("error")
             else (transcription.get("reason") or audio_res.get("reason"))
         )
     )
     ocr_failure_reason = (
         None if valid_ocr_sent
         else (
-            ocr_sentiment_result.get("error")
-            if ocr_sentiment_result and ocr_sentiment_result.get("error")
-            else (frame_ocr.get("reason") or frame_ocr.get("note") or ("No readable financial text detected in frames." if not ocr_text else None))
+            agg_stage1["_raw_sentiment"].get("error")
+            if agg_stage1 and agg_stage1["_raw_sentiment"].get("error")
+            else (frame_ocr.get("reason") or ("No readable text detected in video frames." if not aggregated_ocr_text else None))
         )
     )
+
+    warnings: list[str] = [
+        "No direct trained video sentiment classifier exists; frame OCR text sentiment, investor emotion, and voice emotion remain strictly separate."
+    ]
+    if audio_emo.get("prediction") is not None:
+        warnings.append("Audio emotion reflects general acted speech expression (RAVDESS+CREMA-D), NOT financial sentiment.")
+    elif audio_emo.get("error"):
+        warnings.append(f"Audio emotion: {audio_emo['error']}")
+    if transcription.get("status") == "transcription_unavailable":
+        warnings.append(transcription.get("reason") or "Automatic STT unavailable; supply manual_transcript for spoken text analysis.")
+    if ocr_failure_reason:
+        warnings.append(f"Frame OCR: {ocr_failure_reason}")
+    if agg_stage1 and agg_stage1.get("warnings"):
+        warnings.extend(agg_stage1["warnings"])
+    if tx_stage1 and tx_stage1.get("warnings"):
+        warnings.extend(tx_stage1["warnings"])
+
+    has_any_signal = bool(
+        audio_emo.get("prediction") is not None
+        or valid_ocr_sent
+        or (agg_frame_inv_emo and agg_frame_inv_emo.get("prediction"))
+        or valid_audio_sent
+    )
+    all_tracks_clean = bool(
+        audio_emo.get("prediction") is not None
+        and (not aggregated_ocr_text or valid_ocr_sent)
+        and transcription.get("status") != "transcription_unavailable"
+    )
+    video_processing_status = "success" if all_tracks_clean else ("partial_success" if has_any_signal else "completed_with_warnings")
+    status = "completed" if all_tracks_clean else "completed_with_warnings"
+
+    fusion = ml_service.fuse_modalities(modality_results)
+    if fusion.get("explanation"):
+        fusion["explanation"] += " General audio emotion is excluded (separate non-financial axis)."
+
     audio_analysis = {
         "audio_extraction_status": audio_res.get("status"),
-        "has_audio_track": audio_res.get("has_audio_track"),
+        "has_audio_track": probe_res.get("has_audio_track"),
         "audio_duration_sec": audio_duration,
         "sample_rate": audio_res.get("sample_rate"),
         "channels": audio_res.get("channels"),
+        "audio_emotion": audio_emo,
         "transcription_status": transcription.get("status"),
         "transcription_engine": transcription.get("engine"),
         "language": transcription.get("language"),
@@ -995,8 +1558,9 @@ async def analyze_video(
         "ocr_status": frame_ocr.get("status"),
         "ocr_engine": frame_ocr.get("engine"),
         "frames_scanned": frame_ocr.get("frames_scanned", 0),
-        "ocr_confidence": frame_ocr.get("confidence"),
-        "extracted_text": ocr_text,
+        "unique_text_frames": frame_ocr.get("unique_text_frames", 0),
+        "ocr_confidence": frame_ocr.get("average_confidence"),
+        "extracted_text": aggregated_ocr_text,
         "sentiment": valid_ocr_sent.get("sentiment") if valid_ocr_sent else None,
         "sentiment_label": valid_ocr_sent.get("sentiment_label") if valid_ocr_sent else None,
         "confidence": valid_ocr_sent.get("confidence") if valid_ocr_sent else None,
@@ -1007,40 +1571,28 @@ async def analyze_video(
         "failure_reason": ocr_failure_reason,
     }
 
-    fusion = ml_service.fuse_modalities(modality_results)
-    warnings = []
-    if not ml_service.get_model_status()["loaded"]:
-        warnings.append("Sentiment models are not loaded. Run scripts/train_models.py to generate model artifacts.")
-    if audio_failure_reason:
-        warnings.append(f"Audio: {audio_failure_reason}")
-    if ocr_failure_reason:
-        warnings.append(f"Visual/OCR: {ocr_failure_reason}")
-    if fusion.get("disagreement") and fusion.get("disagreement_note"):
-        warnings.append(fusion["disagreement_note"])
-
-    if valid_audio_sent and valid_ocr_sent and not fusion.get("disagreement"):
-        status = "completed"
-    elif modality_results:
-        status = "completed_with_warnings" if (audio_failure_reason or fusion.get("disagreement")) else "completed"
-    else:
-        status = "completed_with_warnings"
-
-    duration_display = frames_res.get("duration_sec") if frames_res.get("duration_sec") is not None else audio_duration
     explanation = (
-        f"Video: {duration_display}s, {len(frames_res.get('frames', []))} representative frame(s) extracted. "
-        f"Audio extraction: {audio_res.get('status')}. Transcription: {transcription.get('status')}. "
-        f"OCR status: {frame_ocr.get('status')}. "
-        + (
-            f"Overall sentiment: {fusion.get('overall_sentiment')} "
-            f"(confidence {fusion.get('overall_confidence'):.3f}; contributors: {', '.join(fusion.get('contributors', []))})."
-            if fusion.get("overall_sentiment")
-            else f"Unclassified — no meaningful speech or OCR financial evidence detected ({audio_failure_reason or ocr_failure_reason or 'no text'})."
-        )
+        f"Video: {duration_display}s, {len(frames_res.get('frames', []))} representative frame(s) sampled ({frame_ocr.get('unique_text_frames', 0)} unique text frame(s)). "
+        f"Audio emotion: {audio_emo.get('prediction') or audio_emo.get('status')}. "
+        f"Frame OCR financial sentiment: {valid_ocr_sent['sentiment'] if valid_ocr_sent else frame_ocr.get('status')}. "
+        "No unified video-level sentiment score is claimed."
     )
-    frame_urls = [f"/uploads/frames/{frame_sub}/{os.path.basename(fp)}" for fp in frames_res.get("frames", [])]
+
+    frame_urls = [fa["frame_url"] for fa in frame_analyses]
     aid = uid()
     created = now_iso()
+    file_url = f"/uploads/video/{os.path.basename(path)}"
     raw_meta = {
+        "video_processing_status": video_processing_status,
+        "video_metadata": video_metadata,
+        "video_level_sentiment_available": False,
+        "audio_emotion": audio_emo,
+        "frame_analyses": frame_analyses,
+        "aggregated_ocr_text": aggregated_ocr_text,
+        "aggregated_frame_sentiment": agg_frame_fin_sent,
+        "aggregated_frame_emotion": agg_frame_inv_emo,
+        "transcript_analysis": transcript_analysis,
+        "processing_time": processing_time,
         "frames": {**frames_res, "frame_urls": frame_urls},
         "audio_extraction": audio_res,
         "transcription": transcription,
@@ -1051,7 +1603,7 @@ async def analyze_video(
         "warnings": warnings,
         "fusion": fusion,
         "platform": platform,
-        "file_url": f"/uploads/video/{os.path.basename(path)}",
+        "file_url": file_url,
     }
     conn = get_conn()
     try:
@@ -1066,9 +1618,9 @@ async def analyze_video(
                 "video",
                 file.filename,
                 combined_text,
-                fusion.get("overall_sentiment") or (sentiment_result.get("sentiment") if sentiment_result else None),
-                fusion.get("overall_confidence") or (sentiment_result.get("confidence") if sentiment_result else None),
-                None,
+                sentiment_result.get("sentiment") if sentiment_result else None,
+                sentiment_result.get("confidence") if sentiment_result else None,
+                audio_emo.get("prediction") or (agg_frame_inv_emo.get("prediction") if agg_frame_inv_emo else None),
                 None,
                 json.dumps(tickers),
                 json.dumps(modality_results),
@@ -1076,7 +1628,7 @@ async def analyze_video(
                 status,
                 created,
                 platform,
-                sentiment_result.get("model_used") if sentiment_result else None,
+                sentiment_result.get("model_used") if sentiment_result else (audio_emo.get("model_name") if audio_emo.get("prediction") else None),
                 json.dumps(merged_keywords),
                 json.dumps(sentiment_result.get("probabilities", {}) if sentiment_result else {}),
                 json.dumps(raw_meta),
@@ -1095,15 +1647,25 @@ async def analyze_video(
         "input_text": file.filename,
         "platform": platform,
         "file_path": path,
-        "file_url": f"/uploads/video/{os.path.basename(path)}",
-        "frames": {**frames_res, "frame_urls": frame_urls},
+        "file_url": file_url,
+        "video_processing_status": video_processing_status,
+        "video_level_sentiment_available": False,
+        "video_metadata": video_metadata,
+        "audio_emotion": audio_emo,
+        "frame_analyses": frame_analyses,
+        "aggregated_ocr_text": aggregated_ocr_text,
+        "aggregated_frame_sentiment": agg_frame_fin_sent,
+        "aggregated_frame_emotion": agg_frame_inv_emo,
+        "transcript_analysis": transcript_analysis,
+        "warnings": warnings,
+        "processing_time": processing_time,
+        "frames": {**{k: v for k, v in frames_res.items() if k != "frame_records"}, "frame_urls": frame_urls},
         "audio_extraction": audio_res,
         "transcription": transcription,
         "audio_analysis": audio_analysis,
         "ocr_analysis": ocr_analysis,
         "frame_ocr": frame_ocr,
         "ocr_sentiment": valid_ocr_sent,
-        "warnings": warnings,
         "transcript": transcript,
         "tickers": tickers,
         "keywords": merged_keywords,
@@ -1118,20 +1680,32 @@ async def analyze_video(
 
 @app.post("/api/analyze/multimodal")
 def analyze_multimodal(payload: AnalyzeTextIn, user=Depends(get_current_user)):
-    """Text + reactions + emoji fused. For image/audio/video use dedicated endpoints."""
-    text_res = ml_service.predict_sentiment(payload.text, payload.model_name)
-    if text_res.get("error"):
-        raise HTTPException(status_code=400, detail=text_res["error"])
+    """Text + Investor Emotion + reactions reported separately. For image/audio/video use dedicated endpoints."""
+    if not payload.text or not payload.text.strip():
+        raise HTTPException(status_code=400, detail="Enter financial text to analyze.")
+    stage1 = ml_service.analyze_text_and_emoji(payload.text, payload.model_name)
+    if stage1["processing_status"] == "error":
+        err_msg = stage1["financial_sentiment"].get("error") or stage1["investor_emotion"].get("error") or "Analysis failed."
+        raise HTTPException(status_code=400, detail=err_msg)
+    text_res = stage1["_raw_sentiment"]
     eng = ml_service.engagement_score(payload.reactions or {})
     emo = ml_service.emoji_analysis(payload.text)
-    modality_results = [{"modality": "text", "sentiment": text_res["sentiment"], "confidence": text_res["confidence"]}]
+    modality_results = (
+        [{"modality": "text", "sentiment": text_res["sentiment"], "confidence": text_res["confidence"]}]
+        if not text_res.get("error")
+        else []
+    )
     fusion = ml_service.fuse_modalities(modality_results)
     return {
+        "financial_sentiment": stage1["financial_sentiment"],
+        "investor_emotion": stage1["investor_emotion"],
+        "processing_status": stage1["processing_status"],
+        "warnings": stage1["warnings"],
         "text": text_res,
         "engagement": eng,
         "emoji": emo,
         "fusion": fusion,
-        "note": "Engagement/emoji inform the report but do NOT vote on bullish/bearish sentiment.",
+        "note": "Financial sentiment, investor emotion, and engagement remain strictly separate axes.",
     }
 
 
@@ -1394,6 +1968,137 @@ def download_processed(dataset: str = "twitter_financial_news"):
     return FileResponse(path, filename=fname, media_type="text/csv")
 
 
+def _load_central_dataset_registry() -> dict:
+    backend_dir = os.path.dirname(DATA_DIR)
+    reg_path = os.path.join(backend_dir, "datasets", "dataset_registry.json")
+    if not os.path.exists(reg_path):
+        raise HTTPException(500, "Dataset registry file missing.")
+    return _read_json_cached(reg_path)
+
+
+def _compute_registry_summary(datasets: list[dict]) -> dict:
+    return {
+        "total_catalogued": len(datasets),
+        "available_locally": sum(1 for d in datasets if d.get("is_available_locally")),
+        "financial_text_datasets": sum(
+            1 for d in datasets
+            if d.get("category") == "Financial Text" or "Financial Text" in d.get("secondary_categories", [])
+        ),
+        "image_sticker_gif_datasets": sum(
+            1 for d in datasets if d.get("category") in ("Images & Memes", "Stickers & GIFs")
+        ),
+        "audio_datasets": sum(
+            1 for d in datasets
+            if d.get("category") == "Audio" or "Audio" in d.get("secondary_categories", [])
+        ),
+        "video_related_resources": sum(
+            1 for d in datasets
+            if d.get("category") == "Video" or "Video" in d.get("secondary_categories", [])
+        ),
+        "used_for_model_training": sum(1 for d in datasets if d.get("used_for_model_training")),
+        "local_downloadable": sum(
+            1 for d in datasets if d.get("download_type") == "local_download" and d.get("redistribution_allowed")
+        ),
+    }
+
+
+def _sanitize_registry_item(item: dict) -> dict:
+    return {k: v for k, v in item.items() if k != "download_bundle_files"}
+
+
+@app.get("/api/datasets/registry")
+def get_dataset_registry(response: Response):
+    response.headers["Cache-Control"] = "public, max-age=300, stale-while-revalidate=600"
+    reg = _load_central_dataset_registry()
+    datasets = reg.get("datasets", [])
+    return {
+        "schema_version": reg.get("schema_version", "2.0"),
+        "generated_at": reg.get("generated_at"),
+        "categories": reg.get("categories", ["All"]),
+        "summary": _compute_registry_summary(datasets),
+        "datasets": [_sanitize_registry_item(d) for d in datasets],
+    }
+
+
+@app.get("/api/datasets/registry/{dataset_id}")
+def get_dataset_registry_item(dataset_id: str, response: Response):
+    response.headers["Cache-Control"] = "public, max-age=300, stale-while-revalidate=600"
+    reg = _load_central_dataset_registry()
+    for d in reg.get("datasets", []):
+        if d.get("dataset_id") == dataset_id:
+            return _sanitize_registry_item(d)
+    raise HTTPException(status_code=404, detail=f"Dataset '{dataset_id}' not found in registry.")
+
+
+@app.get("/api/datasets/download/{dataset_id}")
+def download_registered_dataset(dataset_id: str):
+    """Serve license-permitted dataset bundles strictly from the audited raw/data allowlist."""
+    reg = _load_central_dataset_registry()
+    entry = next((d for d in reg.get("datasets", []) if d.get("dataset_id") == dataset_id), None)
+    if not entry:
+        raise HTTPException(status_code=404, detail=f"Dataset '{dataset_id}' not found.")
+
+    if not entry.get("redistribution_allowed") or entry.get("download_type") != "local_download":
+        raise HTTPException(
+            status_code=403,
+            detail=(
+                f"Local redistribution is disabled for '{entry.get('dataset_name')}' "
+                f"(status: {entry.get('collection_status')}, license: {entry.get('license_name')}). "
+                f"Use the official source: {entry.get('official_source_url')}"
+            ),
+        )
+
+    bundle_specs = entry.get("download_bundle_files") or []
+    if not bundle_specs:
+        raise HTTPException(status_code=403, detail="No locally redistributable files configured for this dataset.")
+
+    backend_dir = os.path.dirname(DATA_DIR)
+    repo_root = os.path.dirname(backend_dir)
+    raw_root = os.path.abspath(os.path.join(backend_dir, "datasets", "raw"))
+    legacy_data_root = os.path.abspath(DATA_DIR)
+
+    resolved: list[tuple[str, str]] = []
+    for spec in bundle_specs:
+        rel_p = str(spec.get("path", "")).replace("\\", "/").lstrip("/")
+        arcname = os.path.basename(str(spec.get("arcname") or rel_p))
+        candidate = os.path.abspath(os.path.join(repo_root, rel_p))
+
+        # Strict containment check inside backend/datasets/raw or fallback backend/data/ for bundled datasets
+        allowed_roots = [raw_root, legacy_data_root]
+        if not any(os.path.commonpath([candidate, root]) == root for root in allowed_roots):
+            raise HTTPException(status_code=403, detail="Requested dataset path violates safety allowlist.")
+
+        if not os.path.exists(candidate) and dataset_id in ("twitter_financial_news", "financial_phrasebank"):
+            fallback = os.path.abspath(os.path.join(legacy_data_root, arcname))
+            if os.path.commonpath([fallback, legacy_data_root]) == legacy_data_root and os.path.exists(fallback):
+                candidate = fallback
+
+        if os.path.isfile(candidate):
+            resolved.append((candidate, arcname))
+
+    if not resolved:
+        raise HTTPException(
+            status_code=404,
+            detail=f"Local files for '{dataset_id}' are not present on disk in this clone. Fetch from: {entry.get('official_source_url')}",
+        )
+
+    if len(resolved) == 1:
+        fpath, fname = resolved[0]
+        media_type = "application/zip" if fname.lower().endswith(".zip") else "application/octet-stream"
+        return FileResponse(fpath, filename=fname, media_type=media_type)
+
+    import zipfile
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w", compression=zipfile.ZIP_DEFLATED) as zf:
+        for fpath, fname in resolved:
+            zf.write(fpath, arcname=fname)
+    return Response(
+        content=buf.getvalue(),
+        media_type="application/zip",
+        headers={"Content-Disposition": f'attachment; filename="{dataset_id}_dataset.zip"'},
+    )
+
+
 # ---------- Models ----------
 @app.get("/api/models/results")
 def model_results(response: Response):
@@ -1409,7 +2114,27 @@ def model_info(response: Response):
     response.headers["Cache-Control"] = "public, max-age=300, stale-while-revalidate=600"
     path = os.path.join(MODEL_DIR, "model_info.json")
     info_data = dict(_read_json_cached(path))
-    info_data["available_models"] = list(ml_service._all_models.keys()) if ml_service._all_models else [info_data.get("best_model", "Linear SVM")]
+    if not info_data:
+        p3a_meta = os.path.join(os.path.dirname(os.path.dirname(MODEL_DIR)), "training", "models", "model_metadata.json")
+        info_data = dict(_read_json_cached(p3a_meta))
+    st = ml_service.get_model_status()
+    info_data["best_model"] = st.get("best_model") or info_data.get("best_model", ml_service.PHASE3A_PRIMARY_NAME)
+    info_data["available_models"] = st.get("available_models") or [info_data["best_model"]]
+    info_data["phase3b_model"] = st.get("phase3b_model")
+    info_data["phase3c_model"] = st.get("phase3c_model")
+    info_data["limits"] = {
+        "max_upload_mb": settings.max_upload_mb,
+        "max_audio_duration_sec": ml_service.MAX_AUDIO_DURATION_SEC,
+        "audio_timeout_sec": ml_service.AUDIO_PROCESS_TIMEOUT_SEC,
+        "max_image_dimension_px": media_service.MAX_IMAGE_DIMENSION,
+        "max_image_pixels": media_service.MAX_IMAGE_PIXELS,
+        "image_timeout_sec": media_service.IMAGE_PROCESS_TIMEOUT_SEC,
+        "max_video_duration_sec": media_service.MAX_VIDEO_DURATION_SEC,
+        "max_video_resolution": f"{media_service.MAX_VIDEO_RESOLUTION_WIDTH}x{media_service.MAX_VIDEO_RESOLUTION_HEIGHT}",
+        "video_max_frames": media_service.VIDEO_MAX_FRAMES,
+        "video_min_interval_sec": media_service.VIDEO_MIN_INTERVAL_SEC,
+        "video_timeout_sec": media_service.VIDEO_PROCESS_TIMEOUT_SEC,
+    }
     return info_data
 
 

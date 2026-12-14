@@ -1,0 +1,38 @@
+{
+  "schema_version": "1.0",
+  "trained_at": "2026-12-13T15:28:37.174222+00:00",
+  "random_seed": 42,
+  "emotion_labels": [
+    "ambiguous",
+    "amusement",
+    "anger",
+    "anxiety",
+    "belief",
+    "confusion",
+    "depression",
+    "disgust",
+    "excitement",
+    "optimism",
+    "panic",
+    "surprise"
+  ],
+  "selection_criterion": "validation_macro_f1",
+  "test_set_used_during_selection": false,
+  "best_overall_run_id": "exp_c_separate_emoji__logreg_balanced_c1",
+  "best_logreg_run_id": "exp_c_separate_emoji__logreg_balanced_c1",
+  "best_linear_svm_run_id": "exp_a_with_emoji__linsvm_balanced_c05",
+  "best_per_experiment": {
+    "exp_a_with_emoji": "exp_a_with_emoji__logreg_balanced_c2",
+    "exp_b_no_emoji": "exp_b_no_emoji__logreg_balanced_c2",
+    "exp_c_separate_emoji": "exp_c_separate_emoji__logreg_balanced_c1"
+  },
+  "transformer_check": {
+    "available": false,
+    "model_candidates": [
+      "j-hartmann/emotion-english-distilroberta-base",
+      "cardiffnlp/twitter-roberta-base-emotion"
+    ],
+    "status": "skipped_unavailable_in_environment",
+    "reason": "torch: No module named 'torch'; transformers: No module named 'transformers'"
+  }
+}

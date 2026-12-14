@@ -1,0 +1,52 @@
+{
+  "common_6_labels": [
+    "angry",
+    "disgust",
+    "fear",
+    "happy",
+    "neutral",
+    "sad"
+  ],
+  "ravdess_8_labels": [
+    "neutral",
+    "calm",
+    "happy",
+    "sad",
+    "angry",
+    "fearful",
+    "disgust",
+    "surprised"
+  ],
+  "original_to_common_6": {
+    "angry": "angry",
+    "disgust": "disgust",
+    "fearful": "fear",
+    "fear": "fear",
+    "happy": "happy",
+    "neutral": "neutral",
+    "sad": "sad"
+  },
+  "ravdess_excluded_from_common_6": {
+    "labels": [
+      "calm",
+      "surprised"
+    ],
+    "counts": {
+      "surprised": 192,
+      "calm": 192
+    },
+    "policy": "Preserved in ravdess_8class; explicitly excluded from common 6-class models. Calm is NEVER merged into neutral."
+  },
+  "silent_recordings_excluded": [
+    {
+      "record_id": "crema_d_787015cb0917aa90",
+      "dataset_id": "crema_d_audio",
+      "split": "train",
+      "actor_id": "crema_1076",
+      "emotion_label": "sad",
+      "audio_path_16k": "datasets/raw/audio/crema_d_audio/extracted/data/AudioWAV/1076_MTI_SAD_XX.wav",
+      "duration_sec": 2.57,
+      "rms": 0.0
+    }
+  ]
+}

@@ -8,17 +8,40 @@ import {
   Download,
   ExternalLink,
   FileSpreadsheet,
+  Film,
+  Image as ImageIcon,
+  Layers,
+  Mic,
   Search,
-  ShieldCheck,
+  Sparkles,
   Upload,
 } from "lucide-react";
 import { WorkspaceOrPublic } from "@/components/WorkspaceOrPublic";
-import { Badge, EmptyState, ErrorState, ProgressBar, SectionTitle, Skeleton } from "@/components/ui";
+import { DatasetCard, type RegistryDataset } from "@/components/DatasetCard";
+import { DatasetDetailModal } from "@/components/DatasetDetailModal";
+import { Badge, EmptyState, ErrorState, ProgressBar, SectionTitle, Skeleton, Stat } from "@/components/ui";
 import { FadeIn } from "@/components/Motion";
 import { useToast } from "@/components/Toast";
 import { useAuth } from "@/lib/auth";
 import { apiDownload, apiUploadWithProgress, fmtDate, sentimentColor } from "@/lib/api";
 import { invalidateCache, useCachedQuery } from "@/lib/cache";
+
+type RegistryResponse = {
+  schema_version: string;
+  generated_at: string;
+  categories: string[];
+  summary: {
+    total_catalogued: number;
+    available_locally: number;
+    financial_text_datasets: number;
+    image_sticker_gif_datasets: number;
+    audio_datasets: number;
+    video_related_resources: number;
+    used_for_model_training: number;
+    local_downloadable: number;
+  };
+  datasets: RegistryDataset[];
+};
 
 type Builtin = {
   id: string;
@@ -56,24 +79,17 @@ type UserDataset = {
   created_at: string;
 };
 
-const REFERENCED_CORPORA = [
-  {
-    name: "CMU-MOSEI (Multimodal Opinion Sentiment & Emotion Intensity)",
-    source: "https://github.com/A2Zadeh/CMU-MultimodalSDK",
-    usage: "Referenced only (not bundled) — general multimodal emotion resource, not financial sentiment.",
-  },
-  {
-    name: "RAVDESS (Ryerson Audio-Visual Database of Emotional Speech and Song)",
-    source: "https://zenodo.org/records/1188976",
-    usage: "Referenced only (not bundled) — documented as future vocal-emotion extension.",
-  },
-];
-
 const MAX_DS_BYTES = 50 * 1024 * 1024;
 
 export default function DatasetsPage() {
   const { user } = useAuth();
   const { notify } = useToast();
+
+  const [activeCategory, setActiveCategory] = useState("All");
+  const [catalogSearch, setCatalogSearch] = useState("");
+  const [selectedDataset, setSelectedDataset] = useState<RegistryDataset | null>(null);
+  const [downloadingId, setDownloadingId] = useState<string | null>(null);
+
   const [selected, setSelected] = useState("twitter_financial_news");
   const [rowSearch, setRowSearch] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
@@ -90,16 +106,23 @@ export default function DatasetsPage() {
   }, [rowSearch]);
 
   const {
+    data: registryData,
+    loading: regLoading,
+    error: regError,
+    reload: reloadRegistry,
+  } = useCachedQuery<RegistryResponse>("/api/datasets/registry", { userScoped: false, staleMs: 5 * 60 * 1000 });
+
+  const {
     data: builtinData,
     loading: builtinLoading,
     error: builtinError,
     reload: reloadBuiltin,
   } = useCachedQuery<Builtin[]>("/api/datasets/builtin", { userScoped: false, staleMs: 5 * 60 * 1000 });
 
-  const {
-    data: userDsData,
-    reload: reloadUserDs,
-  } = useCachedQuery<UserDataset[]>(user ? "/api/datasets/user" : null, { staleMs: 30_000 });
+  const { data: userDsData, reload: reloadUserDs } = useCachedQuery<UserDataset[]>(
+    user ? "/api/datasets/user" : null,
+    { staleMs: 30_000 }
+  );
 
   const qs = new URLSearchParams({ dataset: selected, limit: "20" });
   if (debouncedSearch) qs.set("search", debouncedSearch);
@@ -115,8 +138,55 @@ export default function DatasetsPage() {
     staleMs: 2 * 60 * 1000,
   });
 
-  const builtin = builtinData || [];
-  const userDs = user ? userDsData || [] : [];
+  const allDatasets = registryData?.datasets || [];
+  const categories = registryData?.categories || [
+    "All",
+    "Financial Text",
+    "Investor Emotion",
+    "Images & Memes",
+    "Stickers & GIFs",
+    "Audio",
+    "Video",
+    "Supporting / Reference Datasets",
+  ];
+  const summary = registryData?.summary;
+
+  const qLower = catalogSearch.trim().toLowerCase();
+  const filteredDatasets = allDatasets.filter((d) => {
+    const matchesCat =
+      activeCategory === "All" ||
+      d.category === activeCategory ||
+      Boolean(d.secondary_categories?.includes(activeCategory));
+    if (!matchesCat) return false;
+    if (!qLower) return true;
+    const hay = [
+      d.dataset_name,
+      d.dataset_id,
+      d.description,
+      d.modality,
+      d.original_source_name,
+      d.license_name,
+      d.collection_status,
+      d.implementation_phase,
+    ]
+      .join(" ")
+      .toLowerCase();
+    return hay.includes(qLower);
+  });
+
+  async function handleRegistryDownload(d: RegistryDataset) {
+    setDownloadingId(d.dataset_id);
+    try {
+      const filename =
+        d.dataset_id === "financial_phrasebank" ? "FinancialPhraseBank-v1.0.zip" : `${d.dataset_id}_dataset.zip`;
+      await apiDownload(`/api/datasets/download/${encodeURIComponent(d.dataset_id)}`, filename);
+      notify(`Downloaded ${d.dataset_name} (${d.license_name}).`, "success");
+    } catch (err: any) {
+      notify(err?.message || "Dataset download failed.", "error");
+    } finally {
+      setDownloadingId(null);
+    }
+  }
 
   async function onUpload(e: React.ChangeEvent<HTMLInputElement>) {
     const f = e.target.files?.[0];
@@ -159,109 +229,202 @@ export default function DatasetsPage() {
     }
   }
 
+  const builtin = builtinData || [];
+  const userDs = user ? userDsData || [] : [];
+
   return (
     <WorkspaceOrPublic
-      title="Dataset Registry"
-      subtitle="Training corpora, cross-domain evaluation datasets, live row search, and custom CSV/JSON upload"
+      title="Dataset Explorer"
+      subtitle="Explore the research datasets powering FinSentinel's multimodal financial sentiment analysis."
     >
-      {builtinLoading ? (
+      {regLoading ? (
         <div className="space-y-6">
-          <div className="grid gap-4 md:grid-cols-2">
-            <Skeleton className="h-44 w-full" />
-            <Skeleton className="h-44 w-full" />
+          <div className="grid grid-cols-2 gap-4 lg:grid-cols-6">
+            {[...Array(6)].map((_, i) => (
+              <Skeleton key={i} className="h-20 w-full" />
+            ))}
           </div>
-          <Skeleton className="h-72 w-full" />
+          <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+            {[...Array(6)].map((_, i) => (
+              <Skeleton key={i} className="h-56 w-full" />
+            ))}
+          </div>
         </div>
-      ) : builtinError ? (
-        <ErrorState message={builtinError} onRetry={reloadBuiltin} />
+      ) : regError ? (
+        <ErrorState message={regError} onRetry={reloadRegistry} />
       ) : (
-        <FadeIn className="space-y-8">
-          {/* Built-in Datasets Selector */}
-          <div className="grid gap-4 md:grid-cols-2">
-            {builtin.map((d) => {
-              const isTraining = d.id === "twitter_financial_news";
-              const active = selected === d.id;
-              return (
-                <button
-                  key={d.id}
-                  type="button"
-                  onClick={() => {
-                    setSelected(d.id);
-                    setRowSearch("");
-                    setDebouncedSearch("");
-                    setRowLabel("all");
-                  }}
-                  className={`rounded-xl border p-5 text-left transition-colors ${
-                    active
-                      ? "border-accent bg-surface-elevated"
-                      : "border-white/[0.08] bg-surface hover:border-white/[0.18]"
-                  }`}
-                >
-                  <div className="flex flex-wrap items-start justify-between gap-2">
-                    <div className="flex items-center gap-2">
-                      <Database size={15} className="text-accent-light" />
-                      <h3 className="text-sm font-semibold text-white">{d.name}</h3>
-                    </div>
-                    <div className="flex flex-wrap gap-1.5">
-                      <Badge tone={isTraining ? "green" : "blue"}>
-                        {isTraining ? "Training + In-domain Eval" : "Cross-domain Eval"}
-                      </Badge>
-                      <Badge tone="slate">
-                        <ShieldCheck size={10} /> {d.license}
-                      </Badge>
-                    </div>
-                  </div>
-                  <p className="mt-2 text-xs leading-relaxed text-slate-400">{d.description}</p>
-                  <div className="mt-3 flex flex-wrap items-center gap-2 text-xs text-slate-400">
-                    <span className="tabular font-mono font-semibold text-white">{d.n.toLocaleString()}</span> records
-                    <span>·</span>
-                    <span className="font-mono text-[11px]">{d.columns.join(", ")}</span>
-                  </div>
-                  <div className="mt-3 flex flex-wrap gap-1.5">
-                    {Object.entries(d.class_distribution).map(([k, v]) => (
-                      <span
-                        key={k}
-                        className="tabular rounded border border-white/[0.08] bg-navy-900 px-2 py-0.5 font-mono text-[11px]"
-                        style={{ color: sentimentColor(k) }}
-                      >
-                        {k}: {v.toLocaleString()}
-                      </span>
-                    ))}
-                  </div>
-                  <a
-                    href={d.source}
-                    target="_blank"
-                    rel="noreferrer"
-                    onClick={(e) => e.stopPropagation()}
-                    className="mt-3 inline-flex items-center gap-1 text-[11px] text-accent-light hover:underline"
-                  >
-                    Original source <ExternalLink size={10} />
-                  </a>
-                </button>
-              );
-            })}
-          </div>
+        <FadeIn className="space-y-10">
+          {/* A. Hero Statistics Strip (computed from registry API) */}
+          {summary && (
+            <section aria-label="Dataset summary statistics" className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
+              <Stat
+                label="Catalogued"
+                value={summary.total_catalogued}
+                hint={`${summary.available_locally} locally stored`}
+                icon={<Layers size={14} />}
+              />
+              <Stat
+                label="Financial Text"
+                value={summary.financial_text_datasets}
+                hint="Core Phase 3A corpora"
+                icon={<Database size={14} />}
+                accent="text-accent-light"
+              />
+              <Stat
+                label="Image / GIF / Sticker"
+                value={summary.image_sticker_gif_datasets}
+                hint="Includes 3 manual/unavail."
+                icon={<ImageIcon size={14} />}
+                accent="text-cyan-light"
+              />
+              <Stat
+                label="Audio-Related"
+                value={summary.audio_datasets}
+                hint="2 trained · 2 ref"
+                icon={<Mic size={14} />}
+              />
+              <Stat
+                label="Video-Related"
+                value={summary.video_related_resources}
+                hint="1 sample · 1 manual · 1 ref"
+                icon={<Film size={14} />}
+              />
+              <Stat
+                label="Model Training"
+                value={summary.used_for_model_training}
+                hint="Phases 3A, 3B & 3C"
+                icon={<Sparkles size={14} />}
+                accent="text-bull"
+              />
+            </section>
+          )}
 
-          {/* Live Dataset Inspector */}
-          <div className="border-t border-white/[0.08] pt-8">
+          {/* B. Category Filters & Search */}
+          <section className="space-y-4 border-t border-white/[0.08] pt-6">
+            <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+              <div role="tablist" aria-label="Dataset categories" className="flex flex-wrap gap-1.5">
+                {categories.map((cat) => {
+                  const active = activeCategory === cat;
+                  const count =
+                    cat === "All"
+                      ? allDatasets.length
+                      : allDatasets.filter((d) => d.category === cat || d.secondary_categories?.includes(cat)).length;
+                  return (
+                    <button
+                      key={cat}
+                      type="button"
+                      role="tab"
+                      aria-selected={active}
+                      onClick={() => setActiveCategory(cat)}
+                        className={`rounded border px-3 py-1.5 text-xs font-medium transition-colors ${
+                          active
+                            ? "border-zinc-100 bg-zinc-100 text-zinc-950"
+                            : "border-white/[0.1] bg-navy-900 text-zinc-300 hover:border-white/[0.22] hover:text-white"
+                        }`}
+                    >
+                      {cat} <span className="ml-1 font-mono text-[10px] opacity-80">{count}</span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div className="relative w-full lg:w-72">
+                <Search size={14} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" />
+                <input
+                  aria-label="Search datasets"
+                  className="input pl-9 text-xs"
+                  placeholder="Search datasets, licenses, sources…"
+                  value={catalogSearch}
+                  onChange={(e) => setCatalogSearch(e.target.value)}
+                />
+              </div>
+            </div>
+
+            {/* C. Dataset Cards Grid */}
+            {filteredDatasets.length === 0 ? (
+              <EmptyState
+                title="No datasets matched this filter"
+                description="Clear your search text or switch category tabs to view all catalogued corpora."
+              />
+            ) : (
+              <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+                {filteredDatasets.map((d) => (
+                  <DatasetCard
+                    key={d.dataset_id}
+                    dataset={d}
+                    onSelect={setSelectedDataset}
+                    onDownload={handleRegistryDownload}
+                    downloading={downloadingId === d.dataset_id}
+                  />
+                ))}
+              </div>
+            )}
+          </section>
+
+          {/* Preserved Live Corpus Row Inspector */}
+          <section className="border-t border-white/[0.08] pt-8">
             <SectionTitle
-              title="Dataset inspection & row search"
-              subtitle="Quality metrics and searchable rows from processed CSV artifacts"
+              title="Processed Corpus Row Inspector"
+              subtitle="Verify class balance, duplicates, missing values, and sample rows from FinSentinel's baseline corpora"
               action={
                 <button
                   type="button"
                   onClick={() => apiDownload(`/api/datasets/download-processed?dataset=${selected}`, `${selected}_processed.csv`)}
                   className="btn-ghost !py-1.5 text-xs"
                 >
-                  <Download size={13} /> Download CSV
+                  <Download size={13} /> Download Processed CSV
                 </button>
               }
             />
 
+            {builtinLoading ? (
+              <Skeleton className="h-44 w-full" />
+            ) : builtinError ? (
+              <ErrorState message={builtinError} onRetry={reloadBuiltin} />
+            ) : (
+              <div className="mb-6 grid gap-4 md:grid-cols-2">
+                {builtin.map((d) => {
+                  const active = selected === d.id;
+                  return (
+                    <button
+                      key={d.id}
+                      type="button"
+                      onClick={() => {
+                        setSelected(d.id);
+                        setRowSearch("");
+                        setDebouncedSearch("");
+                        setRowLabel("all");
+                      }}
+                      className={`rounded-lg border p-4 text-left transition-colors ${
+                        active ? "border-zinc-300 bg-surface-elevated" : "border-white/[0.08] bg-surface hover:border-white/[0.2]"
+                      }`}
+                    >
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="text-sm font-semibold text-white">{d.name}</span>
+                        <Badge tone={d.id === "twitter_financial_news" ? "green" : "blue"}>
+                          {d.n.toLocaleString()} rows · {d.license}
+                        </Badge>
+                      </div>
+                      <p className="mt-1.5 text-xs text-slate-400">{d.description}</p>
+                      <a
+                        href={d.source}
+                        target="_blank"
+                        rel="noreferrer"
+                        onClick={(e) => e.stopPropagation()}
+                        className="mt-2 inline-flex items-center gap-1 text-[11px] text-accent-light hover:underline"
+                      >
+                        Upstream source <ExternalLink size={10} />
+                      </a>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+
             {previewError ? (
               <ErrorState message={previewError} onRetry={reloadPreview} />
             ) : (
-              <div className="space-y-6">
+              <div className="space-y-5">
                 {preview && (
                   <>
                     <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
@@ -374,34 +537,10 @@ export default function DatasetsPage() {
                 )}
               </div>
             )}
-          </div>
+          </section>
 
-          {/* Referenced-only corpora */}
-          <div className="border-t border-white/[0.08] pt-8">
-            <SectionTitle
-              title="Referenced datasets (not bundled)"
-              subtitle="Cited for multimodal emotion design — never substituted for financial sentiment"
-            />
-            <div className="divide-y divide-white/[0.06] border-y border-white/[0.06]">
-              {REFERENCED_CORPORA.map((r) => (
-                <div key={r.name} className="flex flex-col justify-between gap-2 py-3.5 sm:flex-row sm:items-center">
-                  <div>
-                    <p className="text-xs font-semibold text-white">{r.name}</p>
-                    <p className="mt-0.5 text-xs text-slate-400">{r.usage}</p>
-                  </div>
-                  <div className="flex items-center gap-2.5">
-                    <Badge tone="slate">Referenced only</Badge>
-                    <a href={r.source} target="_blank" rel="noreferrer" className="text-xs text-accent-light hover:underline">
-                      Source <ExternalLink size={11} className="inline" />
-                    </a>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* Custom CSV / JSON Upload */}
-          <div className="border-t border-white/[0.08] pt-8">
+          {/* Preserved Custom CSV / JSON Upload */}
+          <section className="border-t border-white/[0.08] pt-8">
             <SectionTitle title="Upload custom dataset" subtitle="CSV or JSON with a text column and optional label column (max 50 MB)" />
             {!user ? (
               <EmptyState
@@ -416,7 +555,7 @@ export default function DatasetsPage() {
             ) : (
               <div className="space-y-5">
                 <label className="flex cursor-pointer flex-col items-center gap-2 rounded-xl border border-dashed border-white/[0.15] bg-white/[0.015] px-4 py-8 text-center transition-colors hover:border-accent/50">
-                  <Upload size={18} className="text-accent-light" />
+                  <Upload size={18} className="text-zinc-300" />
                   <p className="text-sm font-medium text-slate-200">
                     {uploading ? `Uploading & inspecting (${uploadPct}%)…` : "Select a CSV or JSON file"}
                   </p>
@@ -426,7 +565,7 @@ export default function DatasetsPage() {
                   <input type="file" accept=".csv,.json" className="hidden" onChange={onUpload} disabled={uploading} />
                 </label>
 
-                {uploading && <ProgressBar value={uploadPct} color="#3B82F6" />}
+                {uploading && <ProgressBar value={uploadPct} color="#E4E4E7" />}
                 {uploadError && <ErrorState message={uploadError} />}
 
                 {uploadResult && (
@@ -481,9 +620,17 @@ export default function DatasetsPage() {
                 )}
               </div>
             )}
-          </div>
+          </section>
         </FadeIn>
       )}
+
+      {/* D. Dataset Details Modal */}
+      <DatasetDetailModal
+        dataset={selectedDataset}
+        onClose={() => setSelectedDataset(null)}
+        onDownload={handleRegistryDownload}
+        downloading={Boolean(selectedDataset && downloadingId === selectedDataset.dataset_id)}
+      />
     </WorkspaceOrPublic>
   );
 }

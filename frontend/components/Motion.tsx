@@ -1,6 +1,6 @@
 "use client";
-import { ReactNode, useEffect, useRef, useState } from "react";
-import { motion, useInView, animate, MotionConfig } from "framer-motion";
+import { ReactNode } from "react";
+import { motion, MotionConfig } from "framer-motion";
 
 export const EASE_OUT = [0.22, 1, 0.36, 1] as const;
 
@@ -11,7 +11,7 @@ export function MotionRoot({ children }: { children: ReactNode }) {
 export function FadeIn({
   children,
   delay = 0,
-  y = 6,
+  y = 4,
   className = "",
 }: {
   children: ReactNode;
@@ -23,7 +23,7 @@ export function FadeIn({
     <motion.div
       initial={{ opacity: 0, y }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.24, delay, ease: EASE_OUT }}
+      transition={{ duration: 0.18, delay, ease: EASE_OUT }}
       className={className}
     >
       {children}
@@ -42,10 +42,10 @@ export function ScrollReveal({
 }) {
   return (
     <motion.div
-      initial={{ opacity: 0, y: 8 }}
+      initial={{ opacity: 0, y: 4 }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.1 }}
-      transition={{ duration: 0.26, delay, ease: EASE_OUT }}
+      viewport={{ once: true, amount: 0.08 }}
+      transition={{ duration: 0.18, delay, ease: EASE_OUT }}
       className={className}
     >
       {children}
@@ -56,40 +56,16 @@ export function ScrollReveal({
 export function StaggerGroup({
   children,
   className = "",
-  stagger = 0.03,
 }: {
   children: ReactNode;
   className?: string;
   stagger?: number;
 }) {
-  return (
-    <motion.div
-      initial="hidden"
-      whileInView="visible"
-      viewport={{ once: true, amount: 0.1 }}
-      variants={{
-        hidden: {},
-        visible: { transition: { staggerChildren: stagger } },
-      }}
-      className={className}
-    >
-      {children}
-    </motion.div>
-  );
+  return <div className={className}>{children}</div>;
 }
 
 export function StaggerItem({ children, className = "" }: { children: ReactNode; className?: string }) {
-  return (
-    <motion.div
-      variants={{
-        hidden: { opacity: 0, y: 8 },
-        visible: { opacity: 1, y: 0, transition: { duration: 0.24, ease: EASE_OUT } },
-      }}
-      className={className}
-    >
-      {children}
-    </motion.div>
-  );
+  return <div className={className}>{children}</div>;
 }
 
 export function AnimatedCounter({
@@ -103,28 +79,12 @@ export function AnimatedCounter({
   suffix?: string;
   prefix?: string;
 }) {
-  const ref = useRef<HTMLSpanElement>(null);
-  const inView = useInView(ref, { once: true, margin: "-10px" });
-  const [display, setDisplay] = useState(value);
-  const prevRef = useRef(0);
-
-  useEffect(() => {
-    if (!inView) return;
-    const from = prevRef.current;
-    prevRef.current = value;
-    const ctrl = animate(from, value, {
-      duration: 0.5,
-      ease: EASE_OUT,
-      onUpdate: (latest) => setDisplay(latest),
-    });
-    return () => ctrl.stop();
-  }, [value, inView]);
-
   const formatted =
-    decimals > 0 ? display.toFixed(decimals) : Math.round(display).toLocaleString();
-
+    decimals > 0
+      ? value.toFixed(decimals)
+      : Math.round(value).toLocaleString();
   return (
-    <span ref={ref} className="tabular">
+    <span className="tabular">
       {prefix}
       {formatted}
       {suffix}

@@ -13,6 +13,7 @@ import {
   Layers,
   Mic,
   ScanSearch,
+  Smile,
   Trash2,
   Type,
   Upload,
@@ -27,18 +28,26 @@ import { RequireAuth } from "@/lib/auth";
 import { apiPost, apiUploadWithProgress, fmtFullDate, sentimentColor } from "@/lib/api";
 import { invalidateCache, useCachedQuery } from "@/lib/cache";
 
-type Tab = "text" | "image" | "audio" | "video";
+type Tab = "text" | "emoji" | "image" | "audio" | "video";
 
 const TABS: { id: Tab; label: string; icon: any }[] = [
-  { id: "text", label: "Text & Reactions", icon: Type },
+  { id: "text", label: "Text / Reactions", icon: Type },
+  { id: "emoji", label: "Emoji / Affect", icon: Smile },
   { id: "image", label: "Image / OCR", icon: ImageIcon },
   { id: "audio", label: "Audio / Voice", icon: Mic },
   { id: "video", label: "Video / Reel", icon: Video },
 ];
 
+const QUICK_EMOJIS = ["🚀", "🔥", "💎", "📈", "📉", "😰", "🤑", "💀"];
+const EMOJI_SAMPLES = [
+  { label: "Bullish hype", text: "$NVDA breaks out after earnings beat 🚀🚀🤑🔥", ticker: "NVDA" },
+  { label: "Panic selloff", text: "$TSLA margins sliding again 📉😰💀", ticker: "TSLA" },
+  { label: "Emoji-only", text: "🚀🚀🤑💎🔥", ticker: "" },
+];
+
 const REACTIONS = ["like", "love", "angry", "sad", "laugh", "surprise", "fire", "thumbs_up", "thumbs_down"];
 const MAX_UPLOAD_BYTES = 50 * 1024 * 1024;
-const ALLOWED_EXT: Record<Exclude<Tab, "text">, string[]> = {
+const ALLOWED_EXT: Record<Exclude<Tab, "text" | "emoji">, string[]> = {
   image: [".jpg", ".jpeg", ".png", ".gif", ".bmp", ".webp"],
   audio: [".wav", ".mp3", ".m4a", ".ogg", ".flac"],
   video: [".mp4", ".mov", ".avi", ".mkv", ".webm", ".m4v", ".wmv", ".flv"],
@@ -54,7 +63,7 @@ function AnalyzeInner() {
   const params = useSearchParams();
   const { notify } = useToast();
   const initialTab = (params.get("tab") as Tab) || "text";
-  const [tab, setTab] = useState<Tab>(["text", "image", "audio", "video"].includes(initialTab) ? initialTab : "text");
+  const [tab, setTab] = useState<Tab>(["text", "emoji", "image", "audio", "video"].includes(initialTab) ? initialTab : "text");
 
   const [text, setText] = useState("");
   const [ticker, setTicker] = useState("");
@@ -81,6 +90,8 @@ function AnalyzeInner() {
 
   const { data: health } = useCachedQuery<{
     ocr_available?: boolean;
+    audio_emotion_available?: boolean;
+    audio_emotion_model?: string | null;
     whisper_available?: boolean;
     stt_engine?: string | null;
     ffmpeg_available?: boolean;
@@ -128,7 +139,7 @@ function AnalyzeInner() {
 
   function onSelectFile(selected: File | null) {
     setError(null);
-    if (!selected || tab === "text") return;
+    if (!selected || tab === "text" || tab === "emoji") return;
     const ext = "." + (selected.name.split(".").pop() || "").toLowerCase();
     if (!ALLOWED_EXT[tab].includes(ext)) {
       setError(`Unsupported ${tab} file extension '${ext}'. Allowed: ${ALLOWED_EXT[tab].join(", ")}`);
@@ -154,11 +165,15 @@ function AnalyzeInner() {
     setBusy(true);
     setUploadPct(0);
     try {
-      if (tab === "text") {
-        if (text.trim().length < 3) {
-          throw new Error("Please enter at least 3 characters of financial text.");
+      if (tab === "text" || tab === "emoji") {
+        if (!text.trim()) {
+          throw new Error(
+            tab === "emoji"
+              ? "Please enter emoji-containing financial text or select emoji symbols."
+              : "Please enter financial text or emojis to analyze."
+          );
         }
-        setStage("Preprocessing text, extracting tickers, scoring with TF-IDF classifier…");
+        setStage("Running financial sentiment and investor emotion classifiers…");
         const cleanedReactions = Object.fromEntries(Object.entries(reactions).filter(([, v]) => v > 0));
         const r = await apiPost("/api/analyze/text", {
           text,
@@ -167,9 +182,9 @@ function AnalyzeInner() {
           reactions: cleanedReactions,
           model_name: modelName || null,
         });
-        setResult({ kind: "text", data: r });
+        setResult({ kind: tab, data: r });
         invalidateCache(["/api/dashboard/stats", "/api/analyses", "/api/stocks"]);
-        notify("Text analysis saved to history.", "success");
+        notify(`${tab === "emoji" ? "Emoji & emotion" : "Text"} analysis saved to history.`, "success");
       } else {
         if (!file) throw new Error(`Please select a ${tab} file to analyze.`);
         const form = new FormData();
@@ -180,7 +195,11 @@ function AnalyzeInner() {
           setStage("Uploading image, running RapidOCR text extraction, classifying…");
         } else {
           if (manualTranscript.trim()) form.append("manual_transcript", manualTranscript.trim());
-          setStage(tab === "audio" ? "Uploading audio and classifying transcript…" : "Uploading video, sampling frames, extracting audio & OCR…");
+          setStage(
+            tab === "audio"
+              ? "Uploading audio, converting to 16 kHz mono WAV, running Phase 3C emotion…"
+              : "Uploading video, sampling keyframes (≤8), extracting audio, RapidOCR & Phase 3C emotion…"
+          );
         }
         const r = await apiUploadWithProgress(`/api/analyze/${tab}`, form, (pct) => setUploadPct(pct));
         setResult({ kind: tab, data: r });
@@ -196,7 +215,11 @@ function AnalyzeInner() {
   }
 
   const fusion = result?.data?.fusion ?? null;
-  const overallSentiment = fusion?.overall_sentiment ?? result?.data?.sentiment?.sentiment ?? null;
+  const finSent = result?.data?.financial_sentiment ?? null;
+  const invEmo = result?.data?.investor_emotion ?? null;
+  const audioEmo = result?.data?.audio_emotion ?? null;
+  const legacySent = typeof result?.data?.sentiment === "string" ? result.data.sentiment : result?.data?.sentiment?.sentiment;
+  const overallSentiment = finSent?.prediction ?? fusion?.overall_sentiment ?? legacySent ?? null;
   const perModality: { modality: string; sentiment: string; confidence: number | null }[] =
     result?.data?.modality_results ?? [];
   const activeReactionCount = Object.values(reactions).reduce((acc, v) => acc + (v || 0), 0);
@@ -209,7 +232,7 @@ function AnalyzeInner() {
       <FadeIn className="grid gap-8 lg:grid-cols-[1.02fr_1fr]">
         {/* Input Composer */}
         <div className="space-y-4">
-          <div role="tablist" aria-label="Content modality" className="grid grid-cols-2 gap-1 rounded-xl border border-white/[0.1] bg-navy-900 p-1 sm:grid-cols-4">
+          <div role="tablist" aria-label="Content modality" className="grid grid-cols-2 gap-1 rounded-lg border border-white/[0.1] bg-navy-900 p-1 sm:grid-cols-5">
             {TABS.map(({ id, label, icon: Icon }) => {
               const active = tab === id;
               return (
@@ -222,8 +245,8 @@ function AnalyzeInner() {
                     setTab(id);
                     resetAll();
                   }}
-                  className={`relative z-10 flex items-center justify-center gap-1.5 rounded-lg px-2 py-2 text-xs font-medium transition-colors ${
-                    active ? "bg-accent text-white" : "text-slate-400 hover:text-white"
+                  className={`flex items-center justify-center gap-1.5 rounded px-2 py-2 text-xs font-medium transition-colors ${
+                    active ? "bg-zinc-100 text-zinc-950 font-semibold" : "text-zinc-400 hover:text-white"
                   }`}
                 >
                   <Icon size={14} />
@@ -236,11 +259,17 @@ function AnalyzeInner() {
           <Card>
             <SectionTitle
               title={TABS.find((t) => t.id === tab)?.label || "Input"}
-              subtitle={tab === "text" ? "Enter financial post, headline, or social commentary" : `Upload ${tab} file (max 50 MB)`}
+              subtitle={
+                tab === "text"
+                  ? "Enter financial post, headline, or social commentary"
+                  : tab === "emoji"
+                  ? "Analyze financial social posts preserving Unicode emojis separately from text"
+                  : `Upload ${tab} file (max 50 MB)`
+              }
               action={
-                tab === "text" && (
+                (tab === "text" || tab === "emoji") && (
                   <div className="flex flex-wrap gap-1.5">
-                    {SAMPLES.map((s) => (
+                    {(tab === "emoji" ? EMOJI_SAMPLES : SAMPLES).map((s) => (
                       <button
                         key={s.label}
                         type="button"
@@ -259,20 +288,39 @@ function AnalyzeInner() {
               }
             />
 
-            {tab === "text" ? (
+            {tab === "text" || tab === "emoji" ? (
               <div className="space-y-4">
                 <div>
                   <label className="label" htmlFor="post-input">
-                    Financial text
+                    {tab === "emoji" ? "Financial text / emoji sequence" : "Financial text"}
                   </label>
                   <textarea
                     id="post-input"
                     rows={5}
                     className="input resize-y"
-                    placeholder="Apple reported stronger-than-expected earnings and increased its revenue guidance."
+                    placeholder={
+                      tab === "emoji"
+                        ? "$NVDA breaks out after earnings beat 🚀🚀🤑🔥"
+                        : "Apple reported stronger-than-expected earnings and increased its revenue guidance."
+                    }
                     value={text}
                     onChange={(e) => setText(e.target.value)}
                   />
+                  {tab === "emoji" && (
+                    <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                      <span className="text-[11px] text-slate-500">Insert emoji:</span>
+                      {QUICK_EMOJIS.map((em) => (
+                        <button
+                          key={em}
+                          type="button"
+                          onClick={() => setText((prev) => `${prev}${prev && !prev.endsWith(" ") ? " " : ""}${em}`)}
+                          className="rounded border border-white/[0.1] bg-navy-900 px-2 py-0.5 text-sm hover:border-cyan-400/50"
+                        >
+                          {em}
+                        </button>
+                      ))}
+                    </div>
+                  )}
                   <div className="mt-1.5 flex items-center justify-between text-[11px] text-slate-500">
                     <span className="tabular font-mono">{text.length} chars</span>
                     <span>Cashtags like $AAPL are extracted automatically</span>
@@ -288,14 +336,15 @@ function AnalyzeInner() {
                   }}
                   role="button"
                   tabIndex={0}
-                  className="flex cursor-pointer flex-col items-center gap-2 rounded-xl border border-dashed border-white/[0.15] bg-navy-900/60 px-4 py-8 text-center transition-colors hover:border-accent/50 hover:bg-white/[0.02]"
+                  className="flex cursor-pointer flex-col items-center gap-2 rounded-lg border border-dashed border-white/[0.15] bg-navy-900/60 px-4 py-8 text-center transition-colors hover:border-white/[0.3] hover:bg-white/[0.02]"
                 >
-                  <Upload size={19} className="text-accent-light" />
-                  <p className="text-sm font-medium text-slate-200">
+                  <Upload size={19} className="text-zinc-300" />
+                  <p className="text-sm font-medium text-zinc-200">
                     {file ? file.name : `Select a ${tab} file`}
                   </p>
                   <p className="text-[11px] text-slate-500">
                     Allowed: {ALLOWED_EXT[tab].join(", ")} · Max 50 MB
+                    {tab === "audio" ? " · Max 180s" : tab === "image" ? " · Max 6000px" : tab === "video" ? " · Max 180s · Max 4K" : ""}
                   </p>
                 </div>
                 <input
@@ -384,7 +433,7 @@ function AnalyzeInner() {
               </div>
             </div>
 
-            {tab === "text" && (
+            {(tab === "text" || tab === "emoji") && (
               <div className="mt-4 border-t border-white/[0.07] pt-3">
                 <button
                   type="button"
@@ -455,8 +504,8 @@ function AnalyzeInner() {
               <button type="button" onClick={run} disabled={busy} className="btn-primary flex-1 py-2.5">
                 {busy ? (
                   <>
-                    <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/35 border-t-white" />
-                    <span>{tab !== "text" && uploadPct > 0 && uploadPct < 100 ? `Uploading (${uploadPct}%)…` : "Analyzing…"}</span>
+                    <span className="h-4 w-4 animate-spin rounded-full border-2 border-zinc-950/25 border-t-zinc-950" />
+                    <span>{tab !== "text" && tab !== "emoji" && uploadPct > 0 && uploadPct < 100 ? `Uploading (${uploadPct}%)…` : "Analyzing…"}</span>
                   </>
                 ) : (
                   <>
@@ -482,16 +531,17 @@ function AnalyzeInner() {
               )}
             </div>
 
-            {busy && tab !== "text" && uploadPct > 0 && (
+            {busy && tab !== "text" && tab !== "emoji" && uploadPct > 0 && (
               <div className="mt-3">
-                <ProgressBar value={uploadPct} color="#3B82F6" />
+                <ProgressBar value={uploadPct} color="#E4E4E7" />
               </div>
             )}
             {busy && stage && <p className="mt-2 text-center text-[11px] text-slate-400">{stage}</p>}
           </Card>
 
           <p className="text-[11px] text-slate-500">
-            Processors: OCR {health?.ocr_available ? "active" : "unavailable"} · ffmpeg{" "}
+            Processors: OCR {health?.ocr_available ? "active" : "unavailable"} · Audio Emotion{" "}
+            {health?.audio_emotion_available ? "active (Phase 3C)" : "unavailable"} · ffmpeg{" "}
             {health?.ffmpeg_available ? `active (${health.ffmpeg_source || "ready"})` : "unavailable"} · STT{" "}
             {health?.whisper_available ? (health.stt_engine || "active") : "manual transcript fallback"}
           </p>
@@ -502,14 +552,14 @@ function AnalyzeInner() {
           {error && <ErrorState message={error} onRetry={run} />}
 
           {!result && !error && (
-            <div className="flex min-h-[420px] flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-white/[0.1] bg-white/[0.01] p-8 text-center">
-              <div className="flex h-10 w-10 items-center justify-center rounded-lg border border-white/[0.1] bg-surface text-slate-400">
+            <div className="flex min-h-[420px] flex-col items-center justify-center gap-3 rounded-lg border border-dashed border-white/[0.1] bg-white/[0.01] p-8 text-center">
+              <div className="flex h-10 w-10 items-center justify-center rounded border border-white/[0.12] bg-surface text-zinc-400">
                 <Layers size={18} />
               </div>
-              <p className="text-sm font-semibold text-white">Analysis output appears here</p>
-              <p className="max-w-sm text-xs leading-relaxed text-slate-400">
-                Submit text or media to view predicted sentiment, confidence, class probabilities, matched TF-IDF terms,
-                and fusion breakdown.
+              <p className="text-sm font-semibold text-white">Analysis results appear here</p>
+              <p className="max-w-sm text-xs leading-relaxed text-zinc-400">
+                Submit financial text, an image, an audio clip, or a short video to inspect separate market sentiment,
+                investor emotion, and vocal emotion outputs.
               </p>
             </div>
           )}
@@ -527,8 +577,14 @@ function AnalyzeInner() {
                 <Card>
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div>
-                      <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-                        Combined Financial Sentiment
+                      <p className="text-[11px] font-medium uppercase tracking-[0.06em] text-zinc-400">
+                        {result.kind === "text" || result.kind === "emoji"
+                          ? "Financial Sentiment · Text Axis"
+                          : result.kind === "audio"
+                          ? "Transcript Financial Sentiment"
+                          : result.kind === "image"
+                          ? "OCR-Derived Financial Sentiment"
+                          : "Video Frame-Text Sentiment (No Native Video Model)"}
                       </p>
                       <p className="mt-1 text-3xl font-semibold capitalize" style={{ color: sentimentColor(overallSentiment) }}>
                         {overallSentiment ?? "Unclassified"}
@@ -543,7 +599,7 @@ function AnalyzeInner() {
                         {result.data.status}
                       </Badge>
                       {result.data.id && (
-                        <Link href={`/history/${result.data.id}`} className="inline-flex items-center gap-1 text-[11px] text-accent-light hover:underline">
+                        <Link href={`/history/${result.data.id}`} className="inline-flex items-center gap-1 text-[11px] text-zinc-300 hover:text-white hover:underline">
                           Open full record <ArrowUpRight size={12} />
                         </Link>
                       )}
@@ -555,10 +611,33 @@ function AnalyzeInner() {
                       <div className="flex items-center justify-between text-xs text-slate-300">
                         <span>Overall confidence</span>
                         <span className="tabular font-mono font-semibold text-white">
-                          {fusion.overall_confidence != null ? `${(fusion.overall_confidence * 100).toFixed(1)}%` : "—"}
+                          {fusion.overall_confidence != null
+                            ? `${(fusion.overall_confidence * 100).toFixed(1)}%`
+                            : "Uncalibrated margin (no probability fabricated)"}
                         </span>
                       </div>
-                      <ProgressBar value={(fusion.overall_confidence ?? 0) * 100} color={sentimentColor(overallSentiment)} />
+                      {fusion.overall_confidence != null && (
+                        <ProgressBar value={fusion.overall_confidence * 100} color={sentimentColor(overallSentiment)} />
+                      )}
+                      {finSent?.decision_margins && Object.keys(finSent.decision_margins).length > 0 && (
+                        <div className="grid grid-cols-3 gap-3 pt-1">
+                          {Object.entries(finSent.decision_margins).map(([k, v]: any) => (
+                            <div key={k} className="border-l border-white/[0.1] pl-2.5">
+                              <p className="text-[10px] uppercase text-slate-500">{k} margin</p>
+                              <p className="tabular font-mono text-xs font-semibold" style={{ color: sentimentColor(k) }}>
+                                {Number(v) >= 0 ? `+${Number(v).toFixed(3)}` : Number(v).toFixed(3)}
+                              </p>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                      {finSent?.probabilistic_reference && (
+                        <p className="text-[11px] text-slate-400">
+                          Audited LogReg probabilistic reference ({finSent.probabilistic_reference.model_name}):{" "}
+                          <span className="font-medium capitalize text-slate-200">{finSent.probabilistic_reference.prediction}</span>{" "}
+                          ({(finSent.probabilistic_reference.confidence * 100).toFixed(1)}%)
+                        </p>
+                      )}
                       {fusion.contributors?.length > 0 && (
                         <div className="flex flex-wrap items-center gap-1.5 pt-1 text-[11px]">
                           <span className="text-slate-400">Contributing modalities:</span>
@@ -604,6 +683,151 @@ function AnalyzeInner() {
                   <p className="mt-3 text-xs leading-relaxed text-slate-400">{result.data.explanation || fusion?.explanation}</p>
                 </Card>
 
+                {/* General Voice Emotion Axis (Phase 3C — strictly non-financial) */}
+                {(result.kind === "audio" || result.kind === "video") && audioEmo && (
+                  <Card>
+                    <SectionTitle
+                      title="General Voice Emotion (Phase 3C)"
+                      subtitle="6-class human vocal emotion (RAVDESS + CREMA-D) — NOT financial sentiment"
+                      action={
+                        <Badge tone={audioEmo.prediction ? "blue" : "amber"}>
+                          {audioEmo.prediction ? "completed" : "unavailable"}
+                        </Badge>
+                      }
+                    />
+                    {audioEmo.prediction ? (
+                      <div className="space-y-4">
+                        <div className="flex flex-wrap items-baseline justify-between gap-3">
+                          <div>
+                            <p className="text-[11px] uppercase tracking-wider text-slate-400">Predicted Voice Emotion</p>
+                            <p className="mt-0.5 text-2xl font-semibold capitalize text-sky-300">{audioEmo.prediction}</p>
+                          </div>
+                          <div className="text-right">
+                            <p className="text-[11px] uppercase tracking-wider text-slate-400">Calibrated Probability</p>
+                            <p className="mt-0.5 tabular font-mono text-lg font-semibold text-white">
+                              {audioEmo.confidence != null ? `${(audioEmo.confidence * 100).toFixed(1)}%` : "—"}
+                            </p>
+                          </div>
+                        </div>
+
+                        {audioEmo.probabilities && Object.keys(audioEmo.probabilities).length > 0 && (
+                          <div>
+                            <p className="label">Voice emotion probabilities (6 classes)</p>
+                            <div className="space-y-1.5">
+                              {Object.entries(audioEmo.probabilities).map(([emoName, p]: any) => (
+                                <div key={emoName} className="flex items-center gap-2.5">
+                                  <span className="w-20 truncate text-xs capitalize text-slate-300">{emoName}</span>
+                                  <div className="flex-1">
+                                    <ProgressBar value={Number(p) * 100} color="#38BDF8" />
+                                  </div>
+                                  <span className="tabular w-12 text-right font-mono text-xs text-slate-300">
+                                    {(Number(p) * 100).toFixed(1)}%
+                                  </span>
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+                        )}
+
+                        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.07] pt-3 text-[11px] text-slate-400">
+                          <span className="font-mono">
+                            {audioEmo.sample_rate ?? 16000} Hz mono · {audioEmo.duration_sec != null ? `${audioEmo.duration_sec}s` : "—"}
+                          </span>
+                          <span className="font-mono text-slate-500">{audioEmo.model_name}</span>
+                        </div>
+                        <div className="rounded border border-sky-400/20 bg-sky-400/[0.04] px-3 py-2 text-[11px] text-sky-200/90">
+                          General acted human voice emotion only — never mapped to bullish or bearish market sentiment.
+                        </div>
+                      </div>
+                    ) : (
+                      <div className="rounded-lg border border-amber-400/25 bg-amber-400/5 px-3.5 py-2.5 text-xs text-amber-200/90">
+                        Voice emotion unavailable: {audioEmo.error || "Audio track could not be scored."}
+                      </div>
+                    )}
+                  </Card>
+                )}
+
+                {/* Investor Emotion Axis (Phase 3B — strictly separate from Financial Sentiment) */}
+                {(result.kind === "text" || result.kind === "emoji" || ((result.kind === "audio" || result.kind === "image") && invEmo)) && invEmo && (
+                  <Card>
+                    <SectionTitle
+                      title="Investor Emotion (Phase 3B)"
+                      subtitle={
+                        result.kind === "image"
+                          ? "12-class StockEmotions affect from OCR-extracted image text — separate from visual sentiment"
+                          : "12-class StockEmotions affect axis — kept separate from bullish/bearish sentiment"
+                      }
+                      action={
+                        <Badge tone={invEmo.prediction ? "cyan" : "amber"}>
+                          {invEmo.prediction ? "completed" : "unavailable"}
+                        </Badge>
+                      }
+                    />
+                    {invEmo.prediction ? (
+                      <div className="space-y-4">
+                        <div className="flex flex-wrap items-baseline justify-between gap-3">
+                          <div>
+                            <p className="text-[11px] uppercase tracking-wider text-slate-400">Predicted Investor Emotion</p>
+                            <p className="mt-0.5 text-2xl font-semibold capitalize text-cyan-300">{invEmo.prediction}</p>
+                          </div>
+                          <div className="text-right">
+                            <p className="text-[11px] uppercase tracking-wider text-slate-400">Calibrated Probability</p>
+                            <p className="mt-0.5 tabular font-mono text-lg font-semibold text-white">
+                              {invEmo.confidence != null ? `${(invEmo.confidence * 100).toFixed(1)}%` : "—"}
+                            </p>
+                          </div>
+                        </div>
+
+                        {invEmo.probabilities && Object.keys(invEmo.probabilities).length > 0 && (
+                          <div>
+                            <p className="label">Top 5 emotion probabilities</p>
+                            <div className="space-y-1.5">
+                              {Object.entries(invEmo.probabilities)
+                                .slice(0, 5)
+                                .map(([emoName, p]: any) => (
+                                  <div key={emoName} className="flex items-center gap-2.5">
+                                    <span className="w-24 truncate text-xs capitalize text-slate-300">{emoName}</span>
+                                    <div className="flex-1">
+                                      <ProgressBar value={Number(p) * 100} color="#22D3EE" />
+                                    </div>
+                                    <span className="tabular w-12 text-right font-mono text-xs text-slate-300">
+                                      {(Number(p) * 100).toFixed(1)}%
+                                    </span>
+                                  </div>
+                                ))}
+                            </div>
+                          </div>
+                        )}
+
+                        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.07] pt-3 text-[11px] text-slate-400">
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            <span>Emojis preserved ({invEmo.emoji_count ?? 0}):</span>
+                            {invEmo.emojis_detected?.length > 0 ? (
+                              invEmo.emojis_detected.slice(0, 12).map((em: string, idx: number) => (
+                                <Badge key={idx} tone="cyan">
+                                  {em}
+                                </Badge>
+                              ))
+                            ) : (
+                              <span className="text-slate-500">None in text</span>
+                            )}
+                          </div>
+                          <span className="font-mono text-slate-500">{invEmo.model_name}</span>
+                        </div>
+                        {invEmo.limitation && (
+                          <p className="flex items-start gap-1.5 text-[11px] text-slate-400">
+                            <Info size={13} className="mt-0.5 shrink-0" /> {invEmo.limitation}
+                          </p>
+                        )}
+                      </div>
+                    ) : (
+                      <div className="rounded-lg border border-amber-400/25 bg-amber-400/5 px-3.5 py-2.5 text-xs text-amber-200/90">
+                        Investor emotion unavailable: {invEmo.error || "No recognizable tokens matched Phase 3B vocabulary."}
+                      </div>
+                    )}
+                  </Card>
+                )}
+
                 {/* Modality Contributions */}
                 <div>
                   <SectionTitle
@@ -627,12 +851,18 @@ function AnalyzeInner() {
                               {m.sentiment}
                             </span>
                           </div>
-                          <div className="mt-2 flex items-center gap-2.5">
-                            <ProgressBar value={(m.confidence ?? 0) * 100} color={sentimentColor(m.sentiment)} />
-                            <span className="tabular w-12 text-right font-mono text-[11px] text-slate-300">
-                              {m.confidence != null ? `${(m.confidence * 100).toFixed(1)}%` : "—"}
-                            </span>
-                          </div>
+                          {m.confidence != null ? (
+                            <div className="mt-2 flex items-center gap-2.5">
+                              <ProgressBar value={m.confidence * 100} color={sentimentColor(m.sentiment)} />
+                              <span className="tabular w-12 text-right font-mono text-[11px] text-slate-300">
+                                {(m.confidence * 100).toFixed(1)}%
+                              </span>
+                            </div>
+                          ) : (
+                            <p className="mt-1.5 text-[11px] text-slate-400">
+                              Uncalibrated LinearSVC margin (no probability percentage fabricated)
+                            </p>
+                          )}
                         </div>
                       ))}
                     </div>
@@ -643,7 +873,7 @@ function AnalyzeInner() {
                 <Card>
                   <SectionTitle title="Extracted Content & Signals" subtitle="Actual inputs, tokens, and model metadata" />
                   <div className="space-y-4">
-                    {result.kind === "text" && (
+                    {(result.kind === "text" || result.kind === "emoji") && (
                       <>
                         <div>
                           <p className="label">Input text</p>
@@ -660,71 +890,170 @@ function AnalyzeInner() {
                       </>
                     )}
 
-                    {result.kind === "image" && (
-                      <div className="space-y-3">
-                        {result.data.file_url && (
-                          <img src={`/be${result.data.file_url}`} alt="Uploaded media" className="max-h-52 w-full rounded bg-navy-900 object-contain" />
-                        )}
-                        <div>
-                          <p className="label">OCR output ({result.data.ocr?.engine || result.data.ocr?.status})</p>
-                          {result.data.ocr?.extracted_text ? (
-                            <p className="rounded-lg bg-navy-900 p-3 text-xs text-slate-200">
-                              {result.data.ocr.extracted_text}
-                            </p>
-                          ) : (
-                            <p className="rounded-lg border border-amber-400/25 bg-amber-400/5 p-3 text-xs text-amber-200/90">
-                              No readable text detected. {result.data.ocr?.reason || result.data.ocr?.note || ""}
-                            </p>
+                    {result.kind === "image" && (() => {
+                      const imgAna = result.data.image_analysis || {};
+                      const ocrObj = imgAna.ocr || result.data.ocr || {};
+                      const ocrConf = ocrObj.average_confidence ?? ocrObj.confidence;
+                      const ocrRegions = ocrObj.text_regions ?? 0;
+                      return (
+                        <div className="space-y-3">
+                          {result.data.file_url && (
+                            <img src={`/be${result.data.file_url}`} alt="Uploaded media" className="max-h-52 w-full rounded bg-navy-900 object-contain" />
                           )}
+                          <div className="grid grid-cols-3 gap-2 text-xs">
+                            <div className="rounded bg-navy-900 p-2">
+                              <p className="text-[10px] text-slate-500">Dimensions</p>
+                              <p className="font-mono text-slate-200">
+                                {result.data.image_info?.width ? `${result.data.image_info.width}×${result.data.image_info.height}` : "—"}
+                              </p>
+                            </div>
+                            <div className="rounded bg-navy-900 p-2">
+                              <p className="text-[10px] text-slate-500">OCR Readability Conf</p>
+                              <p className="font-mono text-slate-200">
+                                {ocrConf != null ? `${Number(ocrConf).toFixed(1)}%` : "—"}
+                              </p>
+                            </div>
+                            <div className="rounded bg-navy-900 p-2">
+                              <p className="text-[10px] text-slate-500">Text Regions</p>
+                              <p className="font-mono text-slate-200">{ocrRegions}</p>
+                            </div>
+                          </div>
+                          <div>
+                            <p className="label">OCR output ({ocrObj.engine || ocrObj.status || "rapidocr-onnx"})</p>
+                            {ocrObj.extracted_text ? (
+                              <p className="rounded-lg bg-navy-900 p-3 text-xs text-slate-200">
+                                {ocrObj.extracted_text}
+                              </p>
+                            ) : (
+                              <p className="rounded-lg border border-amber-400/25 bg-amber-400/5 p-3 text-xs text-amber-200/90">
+                                No readable text detected ({ocrObj.status}). {result.data.ocr?.reason || result.data.ocr?.note || ""}
+                              </p>
+                            )}
+                          </div>
+                          <div className="rounded border border-white/[0.08] bg-navy-900/60 px-3 py-2 text-[11px] text-zinc-300">
+                            <span className="font-semibold text-amber-300">Visual sentiment classifier not trained:</span>{" "}
+                            predictions above score extracted OCR text only, rather than direct meme or chart imagery.
+                          </div>
                         </div>
-                      </div>
-                    )}
+                      );
+                    })()}
 
                     {(result.kind === "audio" || result.kind === "video") && (
                       <div className="space-y-4">
-                        {/* Video Information Section */}
-                        {result.kind === "video" && result.data.frames && (
-                          <div className="space-y-2 rounded-xl border border-white/[0.08] bg-navy-900/50 p-3.5">
-                            <p className="text-xs font-semibold uppercase tracking-wider text-slate-200">Video Information</p>
+                        {/* Video Preview & Metadata Section */}
+                        {result.kind === "video" && result.data.video_metadata && (
+                          <div className="space-y-3 rounded-lg border border-white/[0.08] bg-navy-900/50 p-3.5">
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                              <p className="text-xs font-semibold uppercase tracking-wider text-slate-200">Video Metadata &amp; Preview</p>
+                              {result.data.processing_time != null && (
+                                <span className="font-mono text-[11px] text-slate-400">{result.data.processing_time}s total</span>
+                              )}
+                            </div>
+                            {result.data.file_url && (
+                              <video controls src={`/be${result.data.file_url}`} className="max-h-52 w-full rounded bg-canvas" />
+                            )}
                             <div className="grid grid-cols-2 gap-2 text-xs sm:grid-cols-4">
                               <div className="rounded bg-navy-900 p-2">
-                                <p className="text-[10px] text-slate-500">Video duration</p>
+                                <p className="text-[10px] text-slate-500">Duration</p>
                                 <p className="font-mono text-slate-200">
-                                  {result.data.frames.duration_sec != null ? `${result.data.frames.duration_sec}s` : "—"}
+                                  {result.data.video_metadata.duration_sec != null ? `${result.data.video_metadata.duration_sec}s` : "—"}
                                 </p>
                               </div>
                               <div className="rounded bg-navy-900 p-2">
-                                <p className="text-[10px] text-slate-500">Frames extracted</p>
-                                <p className="font-mono text-slate-200">{result.data.frames.frames?.length ?? 0}</p>
-                              </div>
-                              <div className="rounded bg-navy-900 p-2">
-                                <p className="text-[10px] text-slate-500">Audio extraction</p>
+                                <p className="text-[10px] text-slate-500">Resolution</p>
                                 <p className="font-mono text-slate-200">
-                                  {result.data.audio_analysis?.audio_extraction_status || result.data.audio_extraction?.status || "—"}
+                                  {result.data.video_metadata.width
+                                    ? `${result.data.video_metadata.width}×${result.data.video_metadata.height}`
+                                    : "—"}
                                 </p>
                               </div>
                               <div className="rounded bg-navy-900 p-2">
-                                <p className="text-[10px] text-slate-500">Transcription status</p>
+                                <p className="text-[10px] text-slate-500">Frames sampled</p>
                                 <p className="font-mono text-slate-200">
-                                  {result.data.audio_analysis?.transcription_status || result.data.transcription?.status || "—"}
+                                  {result.data.video_metadata.frames_extracted ?? 0}
+                                  {result.data.video_metadata.duplicates_skipped
+                                    ? ` (${result.data.video_metadata.duplicates_skipped} dup skip)`
+                                    : ""}
+                                </p>
+                              </div>
+                              <div className="rounded bg-navy-900 p-2">
+                                <p className="text-[10px] text-slate-500">Audio / STT</p>
+                                <p className="font-mono text-slate-200">
+                                  {result.data.audio_emotion?.status || "—"} / {result.data.transcript_analysis?.status || "—"}
                                 </p>
                               </div>
                             </div>
                           </div>
                         )}
 
-                        {/* Visual / OCR Analysis Section */}
+                        {/* Selected Frames with Timestamps & Per-Frame OCR */}
+                        {result.kind === "video" && Array.isArray(result.data.frame_analyses) && result.data.frame_analyses.length > 0 && (
+                          <div className="space-y-3 rounded-lg border border-white/[0.08] bg-navy-900/50 p-3.5">
+                            <p className="text-xs font-semibold uppercase tracking-wider text-slate-200">
+                              Sampled Frames &amp; Per-Frame OCR ({result.data.frame_analyses.length})
+                            </p>
+                            <div className="grid gap-3 sm:grid-cols-2">
+                              {result.data.frame_analyses.map((fa: any) => (
+                                <div key={fa.frame_index} className="space-y-2 rounded-lg border border-white/[0.07] bg-navy-900 p-2.5 text-xs">
+                                  <div className="flex items-center justify-between gap-2">
+                                    <span className="font-mono text-[11px] text-slate-300">
+                                      Frame #{fa.frame_index} · t={Number(fa.timestamp_sec).toFixed(2)}s
+                                    </span>
+                                    <Badge tone={fa.ocr?.status === "completed" ? "blue" : "slate"}>
+                                      {fa.ocr?.status || "—"}
+                                    </Badge>
+                                  </div>
+                                  {fa.frame_url && (
+                                    <img
+                                      src={`/be${fa.frame_url}`}
+                                      alt={`Frame ${fa.frame_index} at ${fa.timestamp_sec}s`}
+                                      className="max-h-28 w-full rounded bg-canvas object-contain"
+                                    />
+                                  )}
+                                  {fa.ocr?.extracted_text ? (
+                                    <div className="space-y-1">
+                                      <p className="line-clamp-3 text-[11px] text-slate-200">{fa.ocr.extracted_text}</p>
+                                      <div className="flex flex-wrap items-center gap-1.5 text-[10px]">
+                                        <span className="font-mono text-slate-400">
+                                          OCR {fa.ocr.average_confidence != null ? `${Number(fa.ocr.average_confidence).toFixed(1)}%` : "—"} ·{" "}
+                                          {fa.ocr.text_regions ?? 0} regions
+                                        </span>
+                                        {fa.duplicate_of_timestamp_sec != null && (
+                                          <Badge tone="slate">dup of {fa.duplicate_of_timestamp_sec}s</Badge>
+                                        )}
+                                        {fa.financial_sentiment?.prediction && (
+                                          <Badge tone="blue">3A: {fa.financial_sentiment.prediction}</Badge>
+                                        )}
+                                        {fa.investor_emotion?.prediction && (
+                                          <Badge tone="cyan">3B: {fa.investor_emotion.prediction}</Badge>
+                                        )}
+                                      </div>
+                                    </div>
+                                  ) : (
+                                    <p className="text-[11px] text-slate-500">No readable text detected on this frame.</p>
+                                  )}
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+                        )}
+
+                        {/* Aggregated Frame OCR Visual Analysis + Investor Emotion */}
                         {result.kind === "video" && (() => {
                           const oa = result.data.ocr_analysis || {};
-                          const ocrText = oa.extracted_text ?? result.data.frame_ocr?.extracted_text ?? "";
-                          const ocrSent = oa.sentiment ?? result.data.ocr_sentiment?.sentiment ?? null;
-                          const ocrConf = oa.confidence ?? result.data.ocr_sentiment?.confidence ?? null;
+                          const ocrText = result.data.aggregated_ocr_text ?? oa.extracted_text ?? "";
+                          const aggSent = result.data.aggregated_frame_sentiment;
+                          const aggEmo = result.data.aggregated_frame_emotion;
+                          const ocrSent = aggSent?.prediction ?? oa.sentiment ?? null;
+                          const ocrConf = aggSent?.confidence ?? oa.confidence ?? null;
                           const ocrKws: { term: string; weight: number }[] = oa.keywords ?? result.data.ocr_sentiment?.keywords ?? [];
                           const ocrFail = oa.failure_reason || result.data.frame_ocr?.reason || result.data.frame_ocr?.note;
                           return (
-                            <div className="space-y-3 rounded-xl border border-white/[0.08] bg-navy-900/50 p-3.5">
+                            <div className="space-y-3 rounded-lg border border-white/[0.08] bg-navy-900/50 p-3.5">
                               <div className="flex flex-wrap items-center justify-between gap-2">
-                                <p className="text-xs font-semibold uppercase tracking-wider text-slate-200">Visual / OCR Analysis</p>
+                                <p className="text-xs font-semibold uppercase tracking-wider text-slate-200">
+                                  Aggregated Frame OCR Analysis
+                                </p>
                                 <div className="flex items-center gap-1.5">
                                   {oa.ocr_engine && <Badge tone="blue">{oa.ocr_engine}</Badge>}
                                   <Badge tone={ocrSent ? "green" : "slate"}>{oa.ocr_status || result.data.frame_ocr?.status || "—"}</Badge>
@@ -732,7 +1061,7 @@ function AnalyzeInner() {
                               </div>
 
                               <div>
-                                <p className="label">Extracted OCR text</p>
+                                <p className="label">Unique aggregated OCR text</p>
                                 {ocrText ? (
                                   <p className="rounded-lg bg-navy-900 p-3 text-xs leading-relaxed text-slate-200">{ocrText}</p>
                                 ) : (
@@ -742,34 +1071,46 @@ function AnalyzeInner() {
                                 )}
                               </div>
 
-                              <div className="grid gap-3 border-t border-white/[0.07] pt-3 sm:grid-cols-2">
+                              <div className="grid gap-3 border-t border-white/[0.07] pt-3 sm:grid-cols-3">
                                 <div>
-                                  <p className="label">OCR-derived sentiment</p>
+                                  <p className="label">Frame-OCR sentiment (3A)</p>
                                   {ocrSent ? (
                                     <p className="text-sm font-semibold capitalize" style={{ color: sentimentColor(ocrSent) }}>
-                                      {oa.sentiment_label || ocrSent}
+                                      {aggSent?.label || ocrSent}
                                     </p>
                                   ) : (
-                                    <p className="text-xs text-slate-400">Unavailable (not classified as Neutral)</p>
+                                    <p className="text-xs text-slate-400">Unavailable</p>
                                   )}
                                 </div>
                                 <div>
-                                  <p className="label">OCR sentiment confidence</p>
+                                  <p className="label">Sentiment confidence</p>
                                   {ocrConf != null ? (
-                                    <div className="space-y-1">
-                                      <p className="tabular font-mono text-xs font-semibold text-white">
-                                        {(ocrConf * 100).toFixed(1)}%
-                                      </p>
-                                      <ProgressBar value={ocrConf * 100} color={sentimentColor(ocrSent)} />
-                                    </div>
+                                    <p className="tabular font-mono text-xs font-semibold text-white">
+                                      {(ocrConf * 100).toFixed(1)}%
+                                    </p>
                                   ) : (
-                                    <p className="font-mono text-xs text-slate-500">—</p>
+                                    <p className="text-xs text-slate-400">
+                                      {ocrSent ? "Margin only" : "—"}
+                                    </p>
+                                  )}
+                                </div>
+                                <div>
+                                  <p className="label">Frame-OCR emotion (3B)</p>
+                                  {aggEmo?.prediction ? (
+                                    <p className="text-sm font-semibold capitalize text-cyan-300">
+                                      {aggEmo.prediction}{" "}
+                                      <span className="font-mono text-xs text-slate-400">
+                                        {aggEmo.confidence != null ? `(${(aggEmo.confidence * 100).toFixed(1)}%)` : ""}
+                                      </span>
+                                    </p>
+                                  ) : (
+                                    <p className="text-xs text-slate-400">—</p>
                                   )}
                                 </div>
                               </div>
 
                               <div>
-                                <p className="label">Financial keywords (OCR)</p>
+                                <p className="label">Financial keywords (frame OCR)</p>
                                 {ocrKws.length > 0 ? (
                                   <div className="flex flex-wrap gap-1.5">
                                     {ocrKws.map((kw) => (
@@ -801,7 +1142,7 @@ function AnalyzeInner() {
                           const audioKws: { term: string; weight: number }[] = aa.keywords ?? (result.kind === "audio" ? result.data.keywords : []) ?? [];
                           const failReason = aa.failure_reason || result.data.transcription?.reason || result.data.audio_extraction?.reason;
                           return (
-                            <div className="space-y-3 rounded-xl border border-white/[0.08] bg-navy-900/50 p-3.5">
+                            <div className="space-y-3 rounded-lg border border-white/[0.08] bg-navy-900/50 p-3.5">
                               <div className="flex flex-wrap items-center justify-between gap-2">
                                 <p className="text-xs font-semibold uppercase tracking-wider text-slate-200">Audio Analysis</p>
                                 <Badge tone={aa.transcription_engine ? "blue" : "slate"}>
@@ -890,8 +1231,23 @@ function AnalyzeInner() {
                           );
                         })()}
 
+                        {result.kind === "video" && result.data.transcript_analysis?.investor_emotion?.prediction && (
+                          <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-cyan-400/20 bg-cyan-400/5 px-3 py-2 text-xs">
+                            <span className="text-slate-300">Manual transcript Investor Emotion (Phase 3B):</span>
+                            <span className="font-semibold capitalize text-cyan-300">
+                              {result.data.transcript_analysis.investor_emotion.prediction}{" "}
+                              <span className="font-mono text-[11px] text-slate-400">
+                                ({(result.data.transcript_analysis.investor_emotion.confidence * 100).toFixed(1)}%)
+                              </span>
+                            </span>
+                          </div>
+                        )}
+
                         <p className="flex items-start gap-1.5 text-[11px] text-slate-400">
-                          <Info size={13} className="mt-0.5 shrink-0" /> Vocal emotion is not inferred here; spoken opinion is derived strictly from transcript text.
+                          <Info size={13} className="mt-0.5 shrink-0" />{" "}
+                          {result.kind === "audio"
+                            ? "General voice emotion (Phase 3C) is scored acoustically and kept separate from any optional manual-transcript sentiment."
+                            : "Video subtracks (audio emotion, frame-OCR sentiment/emotion, and optional manual transcript) are analysed independently with no unified video-level sentiment claim."}
                         </p>
                       </div>
                     )}

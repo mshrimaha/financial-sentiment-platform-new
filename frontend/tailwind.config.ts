@@ -5,23 +5,23 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        canvas: "#0B0E14",
+        canvas: "#090B0E",
         surface: {
-          DEFAULT: "#111620",
-          elevated: "#161D2B",
-          muted: "#0D1119",
+          DEFAULT: "#101318",
+          elevated: "#161A22",
+          muted: "#0C0F14",
         },
         navy: {
-          950: "#0B0E14",
-          900: "#0E131D",
-          850: "#111620",
-          800: "#161D2B",
-          700: "#1E2738",
-          600: "#2A364D",
+          950: "#090B0E",
+          900: "#0D1015",
+          850: "#101318",
+          800: "#161A22",
+          700: "#202631",
+          600: "#2E3646",
         },
         accent: {
-          DEFAULT: "#3B82F6",
-          light: "#60A5FA",
+          DEFAULT: "#2563EB",
+          light: "#93C5FD",
           dim: "#1D4ED8",
         },
         cyan: {
@@ -29,16 +29,16 @@ const config: Config = {
           light: "#7DD3FC",
         },
         violet: {
-          DEFAULT: "#8B5CF6",
-          light: "#A78BFA",
+          DEFAULT: "#94A3B8",
+          light: "#CBD5E1",
         },
         bull: "#10B981",
         bear: "#EF4444",
         neutral: "#94A3B8",
       },
       fontFamily: {
-        sans: ["var(--font-sans)", "system-ui", "-apple-system", "sans-serif"],
-        mono: ["var(--font-mono)", "ui-monospace", "SFMono-Regular", "monospace"],
+        sans: ["var(--font-sans)", "Inter", "Segoe UI", "system-ui", "-apple-system", "sans-serif"],
+        mono: ["var(--font-mono)", "JetBrains Mono", "Cascadia Mono", "ui-monospace", "SFMono-Regular", "monospace"],
       },
     },
   },

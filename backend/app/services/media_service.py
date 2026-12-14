@@ -43,6 +43,76 @@ def _get_rapid_ocr():
     return _rapid_ocr
 
 
+MAX_IMAGE_DIMENSION = 6000
+MAX_IMAGE_PIXELS = 25_000_000
+IMAGE_PROCESS_TIMEOUT_SEC = 30.0
+
+
+def validate_image_file(image_path: str) -> dict:
+    """Inspect image header and pixel decode safely, preventing empty, corrupt, or bomb images."""
+    if not image_path or not os.path.exists(image_path) or os.path.getsize(image_path) == 0:
+        return {
+            "valid": False,
+            "status": "empty_image",
+            "width": None,
+            "height": None,
+            "reason": "Uploaded image file is empty (0 bytes).",
+        }
+    try:
+        from PIL import Image
+        orig_max = Image.MAX_IMAGE_PIXELS
+        Image.MAX_IMAGE_PIXELS = MAX_IMAGE_PIXELS
+        try:
+            with Image.open(image_path) as im_hdr:
+                w, h = im_hdr.size
+                fmt = im_hdr.format
+                mode = im_hdr.mode
+            if w <= 0 or h <= 0:
+                return {
+                    "valid": False,
+                    "status": "corrupted_image",
+                    "width": w,
+                    "height": h,
+                    "reason": "Image reports non-positive dimensions.",
+                }
+            if w > MAX_IMAGE_DIMENSION or h > MAX_IMAGE_DIMENSION or (w * h) > MAX_IMAGE_PIXELS:
+                return {
+                    "valid": False,
+                    "status": "dimensions_exceeded",
+                    "width": int(w),
+                    "height": int(h),
+                    "pixels": int(w * h),
+                    "reason": (
+                        f"Image dimensions ({w}x{h}, {w*h:,} px) exceed maximum allowed limit "
+                        f"({MAX_IMAGE_DIMENSION}px max side / {MAX_IMAGE_PIXELS:,} pixels)."
+                    ),
+                }
+            with Image.open(image_path) as im_ver:
+                im_ver.verify()
+            with Image.open(image_path) as im_dec:
+                im_dec.load()
+            return {
+                "valid": True,
+                "status": "valid",
+                "width": int(w),
+                "height": int(h),
+                "pixels": int(w * h),
+                "format": fmt,
+                "mode": mode,
+                "reason": None,
+            }
+        finally:
+            Image.MAX_IMAGE_PIXELS = orig_max
+    except Exception as e:
+        return {
+            "valid": False,
+            "status": "corrupted_image",
+            "width": None,
+            "height": None,
+            "reason": f"Corrupted or unreadable image ({type(e).__name__}: {e})",
+        }
+
+
 def ocr_image(image_path: str) -> dict:
     available, reason = check_ocr_available()
     if not available:
@@ -50,6 +120,8 @@ def ocr_image(image_path: str) -> dict:
             "status": "ocr_unavailable",
             "extracted_text": "",
             "confidence": None,
+            "average_confidence": None,
+            "text_regions": 0,
             "reason": reason,
             "fallback": "Install an OCR engine (pip install rapidocr-onnxruntime) or provide the text manually. "
                         "Image metadata analysis is still performed.",
@@ -60,37 +132,81 @@ def ocr_image(image_path: str) -> dict:
             result, _ = engine(image_path)
             if not result:
                 return {
-                    "status": "completed",
+                    "status": "no_text_detected",
                     "extracted_text": "",
                     "confidence": None,
+                    "average_confidence": None,
+                    "text_regions": 0,
                     "engine": "rapidocr-onnx",
-                    "note": "No text detected in this image. Visual category cannot be inferred reliably.",
+                    "note": "No text detected in this image. Visual sentiment classification is not currently available.",
                 }
-            texts = [r[1] for r in result]
+            texts = [str(r[1]).strip() for r in result if len(r) > 1 and str(r[1]).strip()]
             confs = [float(r[2]) for r in result if len(r) > 2]
+            combined = " ".join(texts).strip()
+            avg_conf = round(sum(confs) / len(confs) * 100, 2) if confs else None
+            alpha_count = len(re.findall(r"[A-Za-z]", combined))
+            if not combined or alpha_count < 3:
+                return {
+                    "status": "no_text_detected",
+                    "extracted_text": combined,
+                    "confidence": avg_conf,
+                    "average_confidence": avg_conf,
+                    "text_regions": len(result),
+                    "engine": "rapidocr-onnx",
+                    "note": "No meaningful readable alphabetic text detected. Visual sentiment classification is not available.",
+                }
             return {
                 "status": "completed",
-                "extracted_text": " ".join(texts).strip(),
-                "confidence": round(sum(confs) / len(confs) * 100, 2) if confs else None,
+                "extracted_text": combined,
+                "confidence": avg_conf,
+                "average_confidence": avg_conf,
+                "text_regions": len(result),
                 "engine": "rapidocr-onnx",
             }
         except Exception as e:
-            return {"status": "failed", "extracted_text": "", "confidence": None, "reason": f"RapidOCR failed: {e}"}
+            return {
+                "status": "failed",
+                "extracted_text": "",
+                "confidence": None,
+                "average_confidence": None,
+                "text_regions": 0,
+                "reason": f"RapidOCR failed: {e}",
+            }
     try:
         import pytesseract
         from PIL import Image
-        text = pytesseract.image_to_string(Image.open(image_path))
+        text = pytesseract.image_to_string(Image.open(image_path)).strip()
         data = pytesseract.image_to_data(Image.open(image_path), output_type=pytesseract.Output.DICT)
         confs = [int(c) for c in data.get("conf", []) if int(c) >= 0]
-        avg_conf = sum(confs) / len(confs) if confs else None
+        avg_conf = round(float(sum(confs) / len(confs)), 2) if confs else None
+        alpha_count = len(re.findall(r"[A-Za-z]", text))
+        if not text or alpha_count < 3:
+            return {
+                "status": "no_text_detected",
+                "extracted_text": text,
+                "confidence": avg_conf,
+                "average_confidence": avg_conf,
+                "text_regions": len(confs),
+                "engine": "tesseract",
+                "note": "No meaningful readable alphabetic text detected.",
+            }
         return {
             "status": "completed",
-            "extracted_text": text.strip(),
-            "confidence": round(float(avg_conf), 2) if avg_conf is not None else None,
+            "extracted_text": text,
+            "confidence": avg_conf,
+            "average_confidence": avg_conf,
+            "text_regions": len(confs),
             "engine": "tesseract",
         }
     except Exception as e:
-        return {"status": "failed", "extracted_text": "", "confidence": None, "reason": str(e)}
+        return {
+            "status": "failed",
+            "extracted_text": "",
+            "confidence": None,
+            "average_confidence": None,
+            "text_regions": 0,
+            "reason": str(e),
+        }
 
 
 def ocr_video_frames(frames: list[str], max_scan: int | None = None) -> dict:
@@ -224,6 +340,24 @@ def _parse_ffmpeg_duration(stderr_text: str) -> float | None:
     return round(h * 3600 + mins * 60 + secs, 2)
 
 
+MAX_VIDEO_DURATION_SEC = 180.0
+MAX_VIDEO_RESOLUTION_WIDTH = 3840
+MAX_VIDEO_RESOLUTION_HEIGHT = 2160
+VIDEO_MAX_FRAMES = 8
+VIDEO_MIN_INTERVAL_SEC = 1.0
+VIDEO_MAX_FRAME_DIM = 1280
+VIDEO_PROCESS_TIMEOUT_SEC = 60.0
+
+
+def _parse_ffmpeg_resolution(stderr_text: str) -> tuple[int | None, int | None]:
+    for line in (stderr_text or "").splitlines():
+        if "Video:" in line:
+            m = re.search(r",\s*(\d{2,5})x(\d{2,5})(?:\s|,|\[|$)", line)
+            if m:
+                return int(m.group(1)), int(m.group(2))
+    return None, None
+
+
 def probe_video(video_path: str) -> dict:
     """Validate video container and detect video/audio tracks + duration."""
     if not video_path or not os.path.exists(video_path):
@@ -258,6 +392,7 @@ def probe_video(video_path: str) -> dict:
             has_video = bool(re.search(r"Stream #\d+:\d+.*:\s*Video:", err))
             has_audio = bool(re.search(r"Stream #\d+:\d+.*:\s*Audio:", err))
             duration = _parse_ffmpeg_duration(err)
+            width, height = _parse_ffmpeg_resolution(err)
 
             corruption_markers = (
                 "Invalid data found",
@@ -279,6 +414,8 @@ def probe_video(video_path: str) -> dict:
                     "has_video_track": False,
                     "has_audio_track": False,
                     "duration_sec": duration,
+                    "width": width,
+                    "height": height,
                     "reason": reason,
                 }
             return {
@@ -287,6 +424,8 @@ def probe_video(video_path: str) -> dict:
                 "has_video_track": has_video,
                 "has_audio_track": has_audio,
                 "duration_sec": duration,
+                "width": width,
+                "height": height,
                 "reason": None,
             }
         except subprocess.TimeoutExpired:
@@ -903,26 +1042,62 @@ def transcribe_audio(
 
 # ---------- Video Frames ----------
 
-def extract_video_frames(video_path: str, output_dir: str, interval_sec: float = 1.0, max_frames: int = 12) -> dict:
-    """Sample representative frames across the video while skipping near-duplicate frames."""
+def extract_video_frames(
+    video_path: str,
+    output_dir: str,
+    interval_sec: float = VIDEO_MIN_INTERVAL_SEC,
+    max_frames: int = VIDEO_MAX_FRAMES,
+    max_frame_dim: int = VIDEO_MAX_FRAME_DIM,
+) -> dict:
+    """Sample representative frames cleanly within interval, count, and dimension limits."""
     try:
         import cv2
         os.makedirs(output_dir, exist_ok=True)
         cap = cv2.VideoCapture(video_path)
         if not cap.isOpened():
-            return {"status": "corrupted_video", "reason": "OpenCV could not open video.", "frames": []}
-        fps = cap.get(cv2.CAP_PROP_FPS) or 30.0
-        total = int(cap.get(cv2.CAP_PROP_FRAME_COUNT) or 0)
-        duration = total / fps if fps else 0.0
+            return {"status": "corrupted_video", "reason": "OpenCV could not open video.", "frames": [], "frame_records": []}
 
-        # Adaptive sampling: sample ~1 frame/sec for short clips, or spread across up to 48 checkpoints for longer clips
-        base_step = max(1, int(round(fps * interval_sec)))
-        if total > 0 and (total / base_step) > 48:
-            step = max(base_step, total // 48)
+        fps = cap.get(cv2.CAP_PROP_FPS) or 30.0
+        if fps <= 0:
+            fps = 30.0
+        total = int(cap.get(cv2.CAP_PROP_FRAME_COUNT) or 0)
+        cap_w = int(cap.get(cv2.CAP_PROP_FRAME_WIDTH) or 0)
+        cap_h = int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT) or 0)
+        duration = total / fps if fps and total > 0 else 0.0
+
+        if cap_w > MAX_VIDEO_RESOLUTION_WIDTH or cap_h > MAX_VIDEO_RESOLUTION_HEIGHT:
+            cap.release()
+            return {
+                "status": "resolution_exceeded",
+                "reason": (
+                    f"Video resolution ({cap_w}x{cap_h}) exceeds maximum allowed limit "
+                    f"({MAX_VIDEO_RESOLUTION_WIDTH}x{MAX_VIDEO_RESOLUTION_HEIGHT})."
+                ),
+                "width": cap_w,
+                "height": cap_h,
+                "frames": [],
+                "frame_records": [],
+            }
+        if duration > MAX_VIDEO_DURATION_SEC:
+            cap.release()
+            return {
+                "status": "duration_exceeded",
+                "reason": f"Video duration ({duration:.2f}s) exceeds maximum allowed limit of {MAX_VIDEO_DURATION_SEC:.0f}s.",
+                "duration_sec": round(float(duration), 2),
+                "frames": [],
+                "frame_records": [],
+            }
+
+        eff_interval = max(VIDEO_MIN_INTERVAL_SEC, float(interval_sec))
+        eff_max_frames = min(VIDEO_MAX_FRAMES, max(1, int(max_frames)))
+        base_step = max(1, int(round(fps * eff_interval)))
+        if total > 0 and (total / base_step) > eff_max_frames:
+            step = max(base_step, total // eff_max_frames)
         else:
             step = base_step
 
         frames: list[str] = []
+        frame_records: list[dict] = []
         prev_thumb = None
         candidates_checked = 0
         duplicates_skipped = 0
@@ -932,30 +1107,51 @@ def extract_video_frames(video_path: str, output_dir: str, interval_sec: float =
             ret, frame = cap.read()
             if not ret:
                 break
-            if idx % step == 0 and len(frames) < max_frames:
+            if idx % step == 0 and len(frames) < eff_max_frames:
                 candidates_checked += 1
                 gray = cv2.cvtColor(cv2.resize(frame, (48, 48)), cv2.COLOR_BGR2GRAY).astype(np.float32)
                 is_duplicate = prev_thumb is not None and float(np.mean(np.abs(gray - prev_thumb))) < 2.5
                 if is_duplicate:
                     duplicates_skipped += 1
                 else:
+                    fh, fw = frame.shape[:2]
+                    if max(fh, fw) > max_frame_dim:
+                        scale = max_frame_dim / float(max(fh, fw))
+                        nw, nh = max(1, int(round(fw * scale))), max(1, int(round(fh * scale)))
+                        frame_out = cv2.resize(frame, (nw, nh), interpolation=cv2.INTER_AREA)
+                    else:
+                        frame_out = frame
+                        nw, nh = fw, fh
                     fp = os.path.join(output_dir, f"frame_{len(frames):02d}.jpg")
-                    cv2.imwrite(fp, frame)
+                    cv2.imwrite(fp, frame_out)
+                    ts_sec = round(float(idx / fps), 2)
                     frames.append(fp)
+                    frame_records.append({
+                        "frame_index": len(frames) - 1,
+                        "source_frame_idx": idx,
+                        "timestamp_sec": ts_sec,
+                        "width": int(nw),
+                        "height": int(nh),
+                        "path": fp,
+                    })
                     prev_thumb = gray
             idx += 1
         cap.release()
 
+        actual_dur = round(float(duration if duration > 0 else (idx / fps)), 2)
         if idx == 0 and not frames:
-            return {"status": "corrupted_video", "reason": "No video frames could be decoded.", "frames": []}
+            return {"status": "corrupted_video", "reason": "No video frames could be decoded.", "frames": [], "frame_records": []}
         return {
             "status": "completed",
             "frames": frames,
-            "duration_sec": round(float(duration), 2),
+            "frame_records": frame_records,
+            "duration_sec": actual_dur,
             "fps": round(float(fps), 2),
-            "total_frames": total,
+            "width": int(cap_w),
+            "height": int(cap_h),
+            "total_frames": total or idx,
             "candidates_checked": candidates_checked,
             "duplicates_skipped": duplicates_skipped,
         }
     except Exception as e:
-        return {"status": "failed", "reason": str(e), "frames": []}
+        return {"status": "failed", "reason": str(e), "frames": [], "frame_records": []}

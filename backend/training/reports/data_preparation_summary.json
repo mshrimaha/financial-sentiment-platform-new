@@ -1,0 +1,120 @@
+{
+  "combined_before_conflict_removal": 34751,
+  "excluded_conflicting_rows": 12,
+  "excluded_conflicting_text_clean_groups": 6,
+  "excluded_nonconflicting_near_duplicates": 185,
+  "final_total_rows": 34554,
+  "split_counts": {
+    "train": 26538,
+    "validation": 3319,
+    "test": 4697
+  },
+  "label_counts": {
+    "neutral": 12476,
+    "positive": 12447,
+    "negative": 9631
+  },
+  "per_source": {
+    "twitter_financial_news": {
+      "raw_processed_rows": 11928,
+      "excluded_mixed_or_null_label": 0,
+      "excluded_empty_text_clean": 7,
+      "remaining_before_dedup": 11921,
+      "excluded_conflicting_label_rows": 12,
+      "excluded_nonconflicting_near_duplicates": 176,
+      "final_rows": 11733,
+      "final_split_counts": {
+        "train": 8309,
+        "test": 2375,
+        "validation": 1049
+      },
+      "final_label_counts": {
+        "neutral": 7598,
+        "positive": 2374,
+        "negative": 1761
+      }
+    },
+    "financial_phrasebank_all_agree": {
+      "raw_processed_rows": 2259,
+      "excluded_mixed_or_null_label": 0,
+      "excluded_empty_text_clean": 0,
+      "remaining_before_dedup": 2259,
+      "excluded_conflicting_label_rows": 0,
+      "excluded_nonconflicting_near_duplicates": 0,
+      "final_rows": 2259,
+      "final_split_counts": {
+        "train": 1807,
+        "test": 226,
+        "validation": 226
+      },
+      "final_label_counts": {
+        "neutral": 1386,
+        "positive": 570,
+        "negative": 303
+      }
+    },
+    "fiqa_2018": {
+      "raw_processed_rows": 1111,
+      "excluded_mixed_or_null_label": 0,
+      "excluded_empty_text_clean": 0,
+      "remaining_before_dedup": 1111,
+      "excluded_conflicting_label_rows": 0,
+      "excluded_nonconflicting_near_duplicates": 6,
+      "final_rows": 1105,
+      "final_split_counts": {
+        "train": 858,
+        "test": 150,
+        "validation": 97
+      },
+      "final_label_counts": {
+        "positive": 680,
+        "negative": 341,
+        "neutral": 84
+      }
+    },
+    "stockemotions": {
+      "raw_processed_rows": 10000,
+      "excluded_mixed_or_null_label": 0,
+      "excluded_empty_text_clean": 0,
+      "remaining_before_dedup": 10000,
+      "excluded_conflicting_label_rows": 0,
+      "excluded_nonconflicting_near_duplicates": 2,
+      "final_rows": 9998,
+      "final_split_counts": {
+        "train": 7998,
+        "test": 1000,
+        "validation": 1000
+      },
+      "final_label_counts": {
+        "positive": 5472,
+        "negative": 4526
+      }
+    },
+    "sentfin_1_0": {
+      "raw_processed_rows": 10686,
+      "excluded_mixed_or_null_label": 1226,
+      "excluded_empty_text_clean": 0,
+      "remaining_before_dedup": 9460,
+      "excluded_conflicting_label_rows": 0,
+      "excluded_nonconflicting_near_duplicates": 1,
+      "final_rows": 9459,
+      "final_split_counts": {
+        "train": 7566,
+        "validation": 947,
+        "test": 946
+      },
+      "final_label_counts": {
+        "neutral": 3408,
+        "positive": 3351,
+        "negative": 2700
+      }
+    }
+  },
+  "leakage_checks": {
+    "cross_split_record_id_overlap": 0,
+    "cross_split_text_original_overlap": 0,
+    "cross_split_text_clean_overlap": 0,
+    "cross_split_text_url_norm_overlap": 0,
+    "stockemotions_fabricated_neutral_count": 0
+  }
+}

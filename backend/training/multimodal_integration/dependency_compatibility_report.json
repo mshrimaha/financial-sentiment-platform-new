@@ -1,0 +1,70 @@
+{
+  "schema_version": "1.0",
+  "generated_at": "2026-12-13T16:02:00+00:00",
+  "audit_mode": "read_only_no_installs",
+  "hardware": {
+    "os": "Windows",
+    "architecture": "AMD64",
+    "cpu_cores_logical": 12,
+    "system_ram_gb": 15.70,
+    "cuda_gpu_available": false,
+    "estimated_combined_model_memory_mb": "~18 MB RAM for Phase 3A+3B+3C combined_6class (.joblib footprint ~16.6 MB); ~47 MB if ravdess_8class bundle loaded + ~100-200 MB ONNXRuntime for RapidOCR"
+  },
+  "runtime_packages": {
+    "installed": {
+      "fastapi": "0.115.0",
+      "uvicorn": "0.30.6",
+      "pydantic": "2.9.2",
+      "scikit-learn": "1.5.2",
+      "numpy": "1.26.4",
+      "pandas": "2.2.3",
+      "scipy": "1.14.1",
+      "joblib": "1.6.0",
+      "Pillow": "10.4.0",
+      "opencv-python (cv2)": "4.10.0",
+      "imageio": "2.38.0",
+      "imageio-ffmpeg": "0.6.0 (provides working bundled ffmpeg-win-x86_64-v7.1.exe)",
+      "rapidocr_onnxruntime": "installed",
+      "onnxruntime": "1.32.0"
+    },
+    "missing_optional_or_declared": {
+      "faster-whisper": "MISSING in runtime despite requirements.txt pin (faster-whisper==1.2.1); blocks automatic local Audio/Video STT",
+      "openai-whisper": "MISSING",
+      "torch / torchvision": "MISSING (blocks FinBERT, emotion transformers, CLIP/SigLIP, timm)",
+      "transformers": "MISSING (blocks ProsusAI/finbert and Twitter/DistilRoBERTa emotion)",
+      "open_clip / clip / timm": "MISSING (blocks CLIP visual embeddings & CNN/ViT classifiers)",
+      "pytesseract / tesseract binary": "MISSING (mitigated by RapidOCR ONNX)",
+      "av (PyAV)": "MISSING (mitigated for video audio extraction by imageio-ffmpeg and frame extraction by OpenCV)",
+      "librosa / soundfile": "MISSING (mitigated by Phase 3C pure NumPy/SciPy DSP + wave/media_service)",
+      "system ffmpeg on PATH": "MISSING (mitigated by imageio-ffmpeg bundled binary)"
+    }
+  },
+  "requirements_txt_discrepancies": [
+    "backend/requirements.txt lists faster-whisper==1.2.1, but import faster_whisper fails in current Python 3.11 environment.",
+    "backend/requirements.txt pins imageio-ffmpeg==0.8.2, whereas installed version is 0.6.0.",
+    "backend/requirements.txt does not explicitly list joblib (installed 1.6.0) or scipy/scikit-learn transitive version locks across pickle/joblib serialization.",
+    "Frontend package.json runs Next.js 14.2.15 / React 18.3.1 / TypeScript 5.6.2 with 25s JSON fetch timeout (apiPost), 90s upload timeout (apiUpload), and 180s XHR upload timeout (apiUploadWithProgress)."
+  ],
+  "processing_bottlenecks": [
+    {
+      "component": "RapidOCR CPU single-image",
+      "observed_latency": "3.96s cold (ONNX init + inference), ~0.94s warm",
+      "impact": "Low risk for single images under 90s timeout; moderate-to-high risk for video frame scanning (e.g., 12 frames = ~12-15s+) overlapping FastAPI event loop if run synchronously without async worker/threadpool."
+    },
+    {
+      "component": "Process/Startup Artifact Loading",
+      "observed_latency": "2.83s cold first joblib load (sklearn/numpy import + unpickle); ~0.01-0.20s warm",
+      "impact": "Must load and cache singleton models once at FastAPI lifespan/lazy module level (similar to ml_service._loaded_models), NOT per HTTP request."
+    },
+    {
+      "component": "FastAPI Event Loop Blocking",
+      "verified_code_pattern": "backend/app/main.py defines async def analyze_image/audio/video calling synchronous CPU-bound OCR/OpenCV/DSP functions directly inside async routes (plus blocking file.file.read).",
+      "impact": "Heavy CPU inference inside async def handlers blocks Uvicorn workers under concurrent requests unless offloaded via anyio.to_thread / run_in_threadpool."
+    },
+    {
+      "component": "FFmpeg Audio Extraction + OpenCV Video Decoding",
+      "observed_latency": "1.12s total on a 3.3s RAVDESS MP4 (probe + 16k WAV + 4 frames)",
+      "impact": "Scales cleanly for short <=60s clips within 180s upload timeout, assuming temp WAV/frames clean up reliably."
+    }
+  ]
+}

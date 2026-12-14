@@ -120,9 +120,9 @@ function StocksInner() {
                     setSelected(qt);
                   }}
                   className={`rounded border px-2 py-0.5 font-mono text-[11px] transition-colors ${
-                    selected === qt
-                      ? "border-accent bg-accent/15 text-white"
-                      : "border-white/[0.1] bg-navy-900 text-slate-400 hover:text-white"
+                      selected === qt
+                        ? "border-zinc-200 bg-white/[0.12] text-white"
+                        : "border-white/[0.1] bg-navy-900 text-zinc-400 hover:text-white"
                   }`}
                 >
                   ${qt}

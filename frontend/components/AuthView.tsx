@@ -201,16 +201,16 @@ function AuthInner({ initialMode }: { initialMode: "login" | "register" }) {
           <div className="relative mt-6 grid grid-cols-2 rounded-lg border border-white/[0.1] bg-navy-900 p-1">
             <Link
               href={next !== "/dashboard" ? `/login?next=${encodeURIComponent(next)}` : "/login"}
-              className={`relative z-10 rounded-md py-2 text-center text-xs font-medium transition-colors ${
-                mode === "login" ? "bg-accent text-white" : "text-slate-400 hover:text-white"
+              className={`relative z-10 rounded-sm py-2 text-center text-xs font-medium transition-colors ${
+                mode === "login" ? "bg-zinc-100 text-zinc-950 font-semibold" : "text-zinc-400 hover:text-white"
               }`}
             >
               Sign in
             </Link>
             <Link
               href={next !== "/dashboard" ? `/register?next=${encodeURIComponent(next)}` : "/register"}
-              className={`relative z-10 rounded-md py-2 text-center text-xs font-medium transition-colors ${
-                mode === "register" ? "bg-accent text-white" : "text-slate-400 hover:text-white"
+              className={`relative z-10 rounded-sm py-2 text-center text-xs font-medium transition-colors ${
+                mode === "register" ? "bg-zinc-100 text-zinc-950 font-semibold" : "text-zinc-400 hover:text-white"
               }`}
             >
               Create account

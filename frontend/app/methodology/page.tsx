@@ -89,7 +89,7 @@ export default function MethodologyPage() {
                     Positive (bullish), negative (bearish), or neutral directional stance inferred strictly from verbal or OCR text.
                   </p>
                 </div>
-                <div className="border-l-2 border-accent/60 pl-3.5">
+                <div className="border-l-2 border-cyan/60 pl-3.5">
                   <p className="text-xs font-semibold text-white">Axis 2 · Emotional Expression</p>
                   <p className="mt-1 text-xs leading-relaxed text-slate-400">
                     Emoji lexicon hints and reaction emotion groups (amusement, anger, surprise), reported independently.
@@ -127,7 +127,7 @@ export default function MethodologyPage() {
                   <div className="flex justify-center font-mono text-slate-500">───▶</div>
                   <div className="space-y-2">
                     <p className="font-mono text-[10px] uppercase text-slate-500">2. Extractors</p>
-                    <div className="rounded-md border border-accent/30 bg-accent/10 px-3 py-2 text-slate-100">clean_text + TF-IDF</div>
+                    <div className="rounded border border-white/[0.18] bg-white/[0.06] px-3 py-2 text-zinc-100">clean_text + TF-IDF</div>
                     <div className="rounded-md border border-white/[0.12] bg-navy-900 px-3 py-2 text-slate-100">RapidOCR (ONNX)</div>
                     <div className="rounded-md border border-white/[0.12] bg-navy-900 px-3 py-2 text-slate-200">Whisper / Transcript</div>
                     <div className="rounded-md border border-white/[0.12] bg-navy-900 px-3 py-2 text-slate-200">OpenCV + ffmpeg</div>

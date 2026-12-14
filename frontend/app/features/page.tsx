@@ -186,8 +186,8 @@ export default function FeaturesPage() {
                   key={tab}
                   type="button"
                   onClick={() => setFilter(tab)}
-                  className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${
-                    active ? "bg-accent text-white" : "text-slate-400 hover:text-white"
+                  className={`rounded-sm px-3 py-1.5 text-xs font-medium transition-colors ${
+                    active ? "bg-zinc-100 text-zinc-950 font-semibold" : "text-zinc-400 hover:text-white"
                   }`}
                 >
                   {tab}

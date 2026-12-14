@@ -1,0 +1,36 @@
+{
+  "schema_version": "1.0",
+  "generated_at": "2026-12-13T15:10:04.632747+00:00",
+  "random_seed": 42,
+  "text_cleaning": {
+    "function": "backend.app.services.ml_service.clean_text",
+    "steps": [
+      "lowercase",
+      "remove URLs (http/https/www)",
+      "remove @mentions",
+      "convert $TICKER -> ticker_<sym>",
+      "strip # from hashtags while keeping keyword",
+      "strip non-alphanumeric punctuation and collapse whitespace"
+    ],
+    "original_text_preserved_in": "text_original (retains Unicode emojis and cashtags)"
+  },
+  "emoji_extraction": {
+    "function": "backend.preprocessing.common.extract_emoji_details",
+    "preserves_surrounding_text": true,
+    "dictionary_sentiment_override": false
+  },
+  "audio_standardization": {
+    "target_sample_rate_hz": 16000,
+    "target_channels": 1,
+    "target_sample_width_bytes": 2,
+    "target_codec": "PCM signed 16-bit little-endian WAV",
+    "resampler": "scipy.signal.resample_poly",
+    "validator": "backend.app.services.media_service.inspect_wav_audio",
+    "split_strategy": "speaker-disjoint"
+  },
+  "skipped_modalities": {
+    "stickers": "Skipped (ReactionGIF has only 1 GIF on disk; Telegram Stickers has only 3 sample PNGs; CSMSA requires manual approval).",
+    "images": "Skipped (Coin-Meme has 0 sentiment/emotion labels; SentiBank/Memotion require manual access; SM-MSD returned 404).",
+    "video": "Skipped (RAVDESS Video has only Actor 01; FMSA-SC requires manual Baidu Cloud download)."
+  }
+}

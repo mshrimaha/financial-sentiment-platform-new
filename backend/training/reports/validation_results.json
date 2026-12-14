@@ -1,0 +1,442 @@
+{
+  "generated_at": "2026-12-13T15:18:32.815834+00:00",
+  "selection_criterion": "validation_macro_f1",
+  "test_set_touched": false,
+  "transformer_check": {
+    "available": false,
+    "model_candidate": "ProsusAI/finbert",
+    "status": "skipped_unavailable_in_environment",
+    "reason": "torch: No module named 'torch'; transformers: No module named 'transformers'"
+  },
+  "best_logreg_id": "logreg_balanced_c2",
+  "best_linear_svm_id": "linsvm_balanced_c1",
+  "best_overall_id": "linsvm_balanced_c1",
+  "candidates": [
+    {
+      "id": "logreg_unweighted_c1",
+      "family": "Logistic Regression",
+      "class_weight": null,
+      "C": 1.0,
+      "max_iter": 1000,
+      "train_time_s": 2.604,
+      "val_inference_time_s": 0.0069,
+      "n_train": 26538,
+      "n_validation": 3319,
+      "accuracy": 0.7716,
+      "precision_macro": 0.7716,
+      "recall_macro": 0.7623,
+      "f1_macro": 0.7636,
+      "f1_weighted": 0.7683,
+      "confusion_matrix": [
+        [
+          591,
+          116,
+          245
+        ],
+        [
+          48,
+          1019,
+          94
+        ],
+        [
+          129,
+          126,
+          951
+        ]
+      ],
+      "labels_order": [
+        "negative",
+        "neutral",
+        "positive"
+      ],
+      "per_class": {
+        "negative": {
+          "precision": 0.76953125,
+          "recall": 0.6207983193277311,
+          "f1-score": 0.6872093023255814,
+          "support": 952.0
+        },
+        "neutral": {
+          "precision": 0.8080888183980968,
+          "recall": 0.8776916451335056,
+          "f1-score": 0.8414533443435177,
+          "support": 1161.0
+        },
+        "positive": {
+          "precision": 0.7372093023255814,
+          "recall": 0.7885572139303483,
+          "f1-score": 0.7620192307692307,
+          "support": 1206.0
+        },
+        "accuracy": 0.7716179572160289,
+        "macro avg": {
+          "precision": 0.771609790241226,
+          "recall": 0.7623490594638618,
+          "f1-score": 0.7635606258127766,
+          "support": 3319.0
+        },
+        "weighted avg": {
+          "precision": 0.7712742653705458,
+          "recall": 0.7716179572160289,
+          "f1-score": 0.7683476290763694,
+          "support": 3319.0
+        }
+      }
+    },
+    {
+      "id": "logreg_balanced_c1",
+      "family": "Logistic Regression",
+      "class_weight": "balanced",
+      "C": 1.0,
+      "max_iter": 1000,
+      "train_time_s": 2.493,
+      "val_inference_time_s": 0.0,
+      "n_train": 26538,
+      "n_validation": 3319,
+      "accuracy": 0.7764,
+      "precision_macro": 0.7724,
+      "recall_macro": 0.7714,
+      "f1_macro": 0.7713,
+      "f1_weighted": 0.775,
+      "confusion_matrix": [
+        [
+          654,
+          98,
+          200
+        ],
+        [
+          61,
+          1016,
+          84
+        ],
+        [
+          175,
+          124,
+          907
+        ]
+      ],
+      "labels_order": [
+        "negative",
+        "neutral",
+        "positive"
+      ],
+      "per_class": {
+        "negative": {
+          "precision": 0.7348314606741573,
+          "recall": 0.6869747899159664,
+          "f1-score": 0.7100977198697068,
+          "support": 952.0
+        },
+        "neutral": {
+          "precision": 0.8206785137318255,
+          "recall": 0.8751076658053403,
+          "f1-score": 0.8470195914964569,
+          "support": 1161.0
+        },
+        "positive": {
+          "precision": 0.7615449202350966,
+          "recall": 0.7520729684908789,
+          "f1-score": 0.756779307467668,
+          "support": 1206.0
+        },
+        "accuracy": 0.7764386863513106,
+        "macro avg": {
+          "precision": 0.7723516315470264,
+          "recall": 0.7713851414040619,
+          "f1-score": 0.7712988729446106,
+          "support": 3319.0
+        },
+        "weighted avg": {
+          "precision": 0.7745677851184012,
+          "recall": 0.7764386863513106,
+          "f1-score": 0.774955896308935,
+          "support": 3319.0
+        }
+      }
+    },
+    {
+      "id": "logreg_balanced_c2",
+      "family": "Logistic Regression",
+      "class_weight": "balanced",
+      "C": 2.0,
+      "max_iter": 1000,
+      "train_time_s": 3.147,
+      "val_inference_time_s": 0.0065,
+      "n_train": 26538,
+      "n_validation": 3319,
+      "accuracy": 0.7767,
+      "precision_macro": 0.7722,
+      "recall_macro": 0.7714,
+      "f1_macro": 0.7714,
+      "f1_weighted": 0.7754,
+      "confusion_matrix": [
+        [
+          651,
+          95,
+          206
+        ],
+        [
+          62,
+          1016,
+          83
+        ],
+        [
+          183,
+          112,
+          911
+        ]
+      ],
+      "labels_order": [
+        "negative",
+        "neutral",
+        "positive"
+      ],
+      "per_class": {
+        "negative": {
+          "precision": 0.7265625,
+          "recall": 0.6838235294117647,
+          "f1-score": 0.7045454545454546,
+          "support": 952.0
+        },
+        "neutral": {
+          "precision": 0.830744071954211,
+          "recall": 0.8751076658053403,
+          "f1-score": 0.8523489932885906,
+          "support": 1161.0
+        },
+        "positive": {
+          "precision": 0.7591666666666667,
+          "recall": 0.7553897180762852,
+          "f1-score": 0.7572734829592684,
+          "support": 1206.0
+        },
+        "accuracy": 0.7767399819222658,
+        "macro avg": {
+          "precision": 0.7721577462069592,
+          "recall": 0.7714403044311301,
+          "f1-score": 0.7713893102644379,
+          "support": 3319.0
+        },
+        "weighted avg": {
+          "precision": 0.7748527772036272,
+          "recall": 0.7767399819222658,
+          "f1-score": 0.7754071329871058,
+          "support": 3319.0
+        }
+      }
+    },
+    {
+      "id": "linsvm_unweighted_c1",
+      "family": "Linear SVM",
+      "class_weight": null,
+      "C": 1.0,
+      "max_iter": 3000,
+      "train_time_s": 0.646,
+      "val_inference_time_s": 0.0063,
+      "n_train": 26538,
+      "n_validation": 3319,
+      "accuracy": 0.7773,
+      "precision_macro": 0.7751,
+      "recall_macro": 0.7709,
+      "f1_macro": 0.7721,
+      "f1_weighted": 0.7761,
+      "confusion_matrix": [
+        [
+          638,
+          87,
+          227
+        ],
+        [
+          58,
+          1001,
+          102
+        ],
+        [
+          161,
+          104,
+          941
+        ]
+      ],
+      "labels_order": [
+        "negative",
+        "neutral",
+        "positive"
+      ],
+      "per_class": {
+        "negative": {
+          "precision": 0.7444574095682613,
+          "recall": 0.6701680672268907,
+          "f1-score": 0.7053620784964069,
+          "support": 952.0
+        },
+        "neutral": {
+          "precision": 0.839765100671141,
+          "recall": 0.8621877691645133,
+          "f1-score": 0.850828729281768,
+          "support": 1161.0
+        },
+        "positive": {
+          "precision": 0.7409448818897638,
+          "recall": 0.7802653399668324,
+          "f1-score": 0.7600969305331179,
+          "support": 1206.0
+        },
+        "accuracy": 0.777342573064176,
+        "macro avg": {
+          "precision": 0.7750557973763886,
+          "recall": 0.7708737254527455,
+          "f1-score": 0.772095912770431,
+          "support": 3319.0
+        },
+        "weighted avg": {
+          "precision": 0.7765201155008239,
+          "recall": 0.777342573064176,
+          "f1-score": 0.7761355081794673,
+          "support": 3319.0
+        }
+      }
+    },
+    {
+      "id": "linsvm_balanced_c05",
+      "family": "Linear SVM",
+      "class_weight": "balanced",
+      "C": 0.5,
+      "max_iter": 3000,
+      "train_time_s": 0.39,
+      "val_inference_time_s": 0.0,
+      "n_train": 26538,
+      "n_validation": 3319,
+      "accuracy": 0.7795,
+      "precision_macro": 0.7761,
+      "recall_macro": 0.7731,
+      "f1_macro": 0.7738,
+      "f1_weighted": 0.7779,
+      "confusion_matrix": [
+        [
+          640,
+          95,
+          217
+        ],
+        [
+          57,
+          1014,
+          90
+        ],
+        [
+          164,
+          109,
+          933
+        ]
+      ],
+      "labels_order": [
+        "negative",
+        "neutral",
+        "positive"
+      ],
+      "per_class": {
+        "negative": {
+          "precision": 0.743321718931475,
+          "recall": 0.6722689075630253,
+          "f1-score": 0.7060121345835632,
+          "support": 952.0
+        },
+        "neutral": {
+          "precision": 0.8325123152709359,
+          "recall": 0.8733850129198967,
+          "f1-score": 0.8524590163934426,
+          "support": 1161.0
+        },
+        "positive": {
+          "precision": 0.7524193548387097,
+          "recall": 0.7736318407960199,
+          "f1-score": 0.7628781684382666,
+          "support": 1206.0
+        },
+        "accuracy": 0.7794516420608617,
+        "macro avg": {
+          "precision": 0.7760844630137069,
+          "recall": 0.7730952537596473,
+          "f1-score": 0.7737831064717575,
+          "support": 3319.0
+        },
+        "weighted avg": {
+          "precision": 0.7778266997251595,
+          "recall": 0.7794516420608617,
+          "f1-score": 0.7779028446197314,
+          "support": 3319.0
+        }
+      }
+    },
+    {
+      "id": "linsvm_balanced_c1",
+      "family": "Linear SVM",
+      "class_weight": "balanced",
+      "C": 1.0,
+      "max_iter": 3000,
+      "train_time_s": 0.604,
+      "val_inference_time_s": 0.0067,
+      "n_train": 26538,
+      "n_validation": 3319,
+      "accuracy": 0.7792,
+      "precision_macro": 0.776,
+      "recall_macro": 0.7736,
+      "f1_macro": 0.7744,
+      "f1_weighted": 0.7782,
+      "confusion_matrix": [
+        [
+          653,
+          86,
+          213
+        ],
+        [
+          63,
+          1002,
+          96
+        ],
+        [
+          169,
+          106,
+          931
+        ]
+      ],
+      "labels_order": [
+        "negative",
+        "neutral",
+        "positive"
+      ],
+      "per_class": {
+        "negative": {
+          "precision": 0.7378531073446327,
+          "recall": 0.6859243697478992,
+          "f1-score": 0.7109417528579205,
+          "support": 952.0
+        },
+        "neutral": {
+          "precision": 0.8391959798994975,
+          "recall": 0.8630490956072352,
+          "f1-score": 0.8509554140127389,
+          "support": 1161.0
+        },
+        "positive": {
+          "precision": 0.7508064516129033,
+          "recall": 0.7719734660033167,
+          "f1-score": 0.7612428454619787,
+          "support": 1206.0
+        },
+        "accuracy": 0.7791503464899066,
+        "macro avg": {
+          "precision": 0.7759518462856779,
+          "recall": 0.7736489771194837,
+          "f1-score": 0.7743800041108794,
+          "support": 3319.0
+        },
+        "weighted avg": {
+          "precision": 0.7780100245557604,
+          "recall": 0.7791503464899066,
+          "f1-score": 0.7781966423671818,
+          "support": 3319.0
+        }
+      }
+    }
+  ]
+}

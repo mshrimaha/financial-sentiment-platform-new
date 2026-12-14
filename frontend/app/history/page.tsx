@@ -94,7 +94,7 @@ export default function HistoryPage() {
 
   return (
     <RequireAuth>
-      <AppShell title="Analysis History" subtitle="Search, filter, inspect, and manage your persisted sentiment archive">
+      <AppShell title="Analysis History" subtitle="Filter, inspect, and manage your saved analysis ledger">
         <FadeIn className="space-y-6">
           {/* Compact Filter Bar */}
           <div className="space-y-3 border-b border-white/[0.08] pb-5">
@@ -163,7 +163,7 @@ export default function HistoryPage() {
                     setDateFrom("");
                     setDateTo("");
                   }}
-                  className="text-xs text-accent-light hover:underline"
+                  className="text-xs text-zinc-300 hover:text-white hover:underline"
                 >
                   Reset filters
                 </button>
@@ -238,10 +238,10 @@ export default function HistoryPage() {
                       {paged.map((row) => (
                         <tr key={row.id} className="transition-colors hover:bg-white/[0.025]">
                           <td className="td">
-                            <Badge tone="blue">{row.modality}</Badge>
+                            <Badge tone="slate">{row.modality}</Badge>
                           </td>
                           <td className="td max-w-[300px]">
-                            <Link href={`/history/${row.id}`} className="block truncate font-medium text-slate-200 hover:text-accent-light">
+                            <Link href={`/history/${row.id}`} className="block truncate font-medium text-zinc-200 hover:text-white hover:underline">
                               {row.input_text || row.extracted_text || "(untitled)"}
                             </Link>
                           </td>

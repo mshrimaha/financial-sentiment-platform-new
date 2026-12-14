@@ -1,0 +1,597 @@
+{
+  "generated_at": "2026-12-13T15:40:22.659785+00:00",
+  "selection_criterion": "validation_macro_f1",
+  "test_set_touched": false,
+  "track_selections": {
+    "combined_6class": {
+      "best_overall": "svm_rbf_balanced_c2",
+      "best_overall_val_macro_f1": 0.5752,
+      "best_svm": "svm_rbf_balanced_c2",
+      "best_svm_val_macro_f1": 0.5752,
+      "best_rf": "rf_balanced_300",
+      "best_rf_val_macro_f1": 0.4984,
+      "best_logreg": "logreg_balanced_c1",
+      "best_logreg_val_macro_f1": 0.5198
+    },
+    "ravdess_8class": {
+      "best_overall": "svm_linear_balanced_c05",
+      "best_overall_val_macro_f1": 0.5156,
+      "best_svm": "svm_linear_balanced_c05",
+      "best_svm_val_macro_f1": 0.5156,
+      "best_rf": "rf_balanced_depth20",
+      "best_rf_val_macro_f1": 0.3808,
+      "best_logreg": "logreg_balanced_c01",
+      "best_logreg_val_macro_f1": 0.4515
+    },
+    "ravdess_6class": {
+      "best_overall": "svm_linear_balanced_c05",
+      "best_overall_val_macro_f1": 0.6033,
+      "best_svm": "svm_linear_balanced_c05",
+      "best_svm_val_macro_f1": 0.6033,
+      "best_rf": "rf_balanced_300",
+      "best_rf_val_macro_f1": 0.4561,
+      "best_logreg": "logreg_balanced_c01",
+      "best_logreg_val_macro_f1": 0.537
+    },
+    "crema_d_6class": {
+      "best_overall": "svm_rbf_balanced_c2",
+      "best_overall_val_macro_f1": 0.6081,
+      "best_svm": "svm_rbf_balanced_c2",
+      "best_svm_val_macro_f1": 0.6081,
+      "best_rf": "rf_balanced_300",
+      "best_rf_val_macro_f1": 0.5111,
+      "best_logreg": "logreg_balanced_c01",
+      "best_logreg_val_macro_f1": 0.5682
+    }
+  },
+  "runs_by_track": {
+    "combined_6class": [
+      {
+        "track_id": "combined_6class",
+        "candidate_id": "svm_rbf_balanced_c2",
+        "family": "SVM (RBF)",
+        "params": {
+          "C": 2.0,
+          "gamma": "scale",
+          "class_weight": "balanced",
+          "probability": true
+        },
+        "train_time_s": 30.277,
+        "accuracy": 0.5828,
+        "precision_macro": 0.5972,
+        "recall_macro": 0.5906,
+        "f1_macro": 0.5752,
+        "f1_weighted": 0.5728
+      },
+      {
+        "track_id": "combined_6class",
+        "candidate_id": "svm_rbf_balanced_c5",
+        "family": "SVM (RBF)",
+        "params": {
+          "C": 5.0,
+          "gamma": "scale",
+          "class_weight": "balanced",
+          "probability": true
+        },
+        "train_time_s": 30.528,
+        "accuracy": 0.577,
+        "precision_macro": 0.5913,
+        "recall_macro": 0.5822,
+        "f1_macro": 0.5715,
+        "f1_weighted": 0.5694
+      },
+      {
+        "track_id": "combined_6class",
+        "candidate_id": "svm_linear_balanced_c05",
+        "family": "SVM (Linear)",
+        "params": {
+          "C": 0.5,
+          "class_weight": "balanced",
+          "max_iter": 5000,
+          "dual": "auto"
+        },
+        "train_time_s": 13.125,
+        "accuracy": 0.5264,
+        "precision_macro": 0.5339,
+        "recall_macro": 0.5336,
+        "f1_macro": 0.5146,
+        "f1_weighted": 0.5126
+      },
+      {
+        "track_id": "combined_6class",
+        "candidate_id": "rf_balanced_300",
+        "family": "Random Forest",
+        "params": {
+          "n_estimators": 300,
+          "max_depth": null,
+          "min_samples_leaf": 2,
+          "class_weight": "balanced_subsample",
+          "n_jobs": -1
+        },
+        "train_time_s": 5.834,
+        "accuracy": 0.5184,
+        "precision_macro": 0.5543,
+        "recall_macro": 0.5281,
+        "f1_macro": 0.4984,
+        "f1_weighted": 0.4958
+      },
+      {
+        "track_id": "combined_6class",
+        "candidate_id": "rf_balanced_depth20",
+        "family": "Random Forest",
+        "params": {
+          "n_estimators": 300,
+          "max_depth": 20,
+          "min_samples_leaf": 3,
+          "class_weight": "balanced_subsample",
+          "n_jobs": -1
+        },
+        "train_time_s": 4.885,
+        "accuracy": 0.5126,
+        "precision_macro": 0.5373,
+        "recall_macro": 0.5222,
+        "f1_macro": 0.4909,
+        "f1_weighted": 0.4883
+      },
+      {
+        "track_id": "combined_6class",
+        "candidate_id": "logreg_unweighted_c1",
+        "family": "Logistic Regression",
+        "params": {
+          "C": 1.0,
+          "class_weight": null,
+          "max_iter": 2000
+        },
+        "train_time_s": 3.695,
+        "accuracy": 0.5253,
+        "precision_macro": 0.5302,
+        "recall_macro": 0.5292,
+        "f1_macro": 0.5191,
+        "f1_weighted": 0.5176
+      },
+      {
+        "track_id": "combined_6class",
+        "candidate_id": "logreg_balanced_c1",
+        "family": "Logistic Regression",
+        "params": {
+          "C": 1.0,
+          "class_weight": "balanced",
+          "max_iter": 2000
+        },
+        "train_time_s": 2.861,
+        "accuracy": 0.5264,
+        "precision_macro": 0.5325,
+        "recall_macro": 0.5322,
+        "f1_macro": 0.5198,
+        "f1_weighted": 0.5181
+      },
+      {
+        "track_id": "combined_6class",
+        "candidate_id": "logreg_balanced_c01",
+        "family": "Logistic Regression",
+        "params": {
+          "C": 0.1,
+          "class_weight": "balanced",
+          "max_iter": 2000
+        },
+        "train_time_s": 1.66,
+        "accuracy": 0.5092,
+        "precision_macro": 0.5137,
+        "recall_macro": 0.5156,
+        "f1_macro": 0.4996,
+        "f1_weighted": 0.498
+      }
+    ],
+    "ravdess_8class": [
+      {
+        "track_id": "ravdess_8class",
+        "candidate_id": "svm_rbf_balanced_c2",
+        "family": "SVM (RBF)",
+        "params": {
+          "C": 2.0,
+          "gamma": "scale",
+          "class_weight": "balanced",
+          "probability": true
+        },
+        "train_time_s": 0.653,
+        "accuracy": 0.3944,
+        "precision_macro": 0.4411,
+        "recall_macro": 0.4062,
+        "f1_macro": 0.3957,
+        "f1_weighted": 0.3862
+      },
+      {
+        "track_id": "ravdess_8class",
+        "candidate_id": "svm_rbf_balanced_c5",
+        "family": "SVM (RBF)",
+        "params": {
+          "C": 5.0,
+          "gamma": "scale",
+          "class_weight": "balanced",
+          "probability": true
+        },
+        "train_time_s": 0.812,
+        "accuracy": 0.4056,
+        "precision_macro": 0.4694,
+        "recall_macro": 0.4062,
+        "f1_macro": 0.4039,
+        "f1_weighted": 0.4005
+      },
+      {
+        "track_id": "ravdess_8class",
+        "candidate_id": "svm_linear_balanced_c05",
+        "family": "SVM (Linear)",
+        "params": {
+          "C": 0.5,
+          "class_weight": "balanced",
+          "max_iter": 5000,
+          "dual": "auto"
+        },
+        "train_time_s": 0.486,
+        "accuracy": 0.5167,
+        "precision_macro": 0.5717,
+        "recall_macro": 0.5312,
+        "f1_macro": 0.5156,
+        "f1_weighted": 0.5
+      },
+      {
+        "track_id": "ravdess_8class",
+        "candidate_id": "rf_balanced_300",
+        "family": "Random Forest",
+        "params": {
+          "n_estimators": 300,
+          "max_depth": null,
+          "min_samples_leaf": 2,
+          "class_weight": "balanced_subsample",
+          "n_jobs": -1
+        },
+        "train_time_s": 0.957,
+        "accuracy": 0.3944,
+        "precision_macro": 0.4359,
+        "recall_macro": 0.3958,
+        "f1_macro": 0.3761,
+        "f1_weighted": 0.3678
+      },
+      {
+        "track_id": "ravdess_8class",
+        "candidate_id": "rf_balanced_depth20",
+        "family": "Random Forest",
+        "params": {
+          "n_estimators": 300,
+          "max_depth": 20,
+          "min_samples_leaf": 3,
+          "class_weight": "balanced_subsample",
+          "n_jobs": -1
+        },
+        "train_time_s": 0.883,
+        "accuracy": 0.4,
+        "precision_macro": 0.444,
+        "recall_macro": 0.401,
+        "f1_macro": 0.3808,
+        "f1_weighted": 0.3692
+      },
+      {
+        "track_id": "ravdess_8class",
+        "candidate_id": "logreg_unweighted_c1",
+        "family": "Logistic Regression",
+        "params": {
+          "C": 1.0,
+          "class_weight": null,
+          "max_iter": 2000
+        },
+        "train_time_s": 0.522,
+        "accuracy": 0.4444,
+        "precision_macro": 0.5249,
+        "recall_macro": 0.4375,
+        "f1_macro": 0.4291,
+        "f1_weighted": 0.428
+      },
+      {
+        "track_id": "ravdess_8class",
+        "candidate_id": "logreg_balanced_c1",
+        "family": "Logistic Regression",
+        "params": {
+          "C": 1.0,
+          "class_weight": "balanced",
+          "max_iter": 2000
+        },
+        "train_time_s": 0.615,
+        "accuracy": 0.4444,
+        "precision_macro": 0.5043,
+        "recall_macro": 0.4375,
+        "f1_macro": 0.425,
+        "f1_weighted": 0.4267
+      },
+      {
+        "track_id": "ravdess_8class",
+        "candidate_id": "logreg_balanced_c01",
+        "family": "Logistic Regression",
+        "params": {
+          "C": 0.1,
+          "class_weight": "balanced",
+          "max_iter": 2000
+        },
+        "train_time_s": 0.354,
+        "accuracy": 0.4611,
+        "precision_macro": 0.5121,
+        "recall_macro": 0.4688,
+        "f1_macro": 0.4515,
+        "f1_weighted": 0.4392
+      }
+    ],
+    "ravdess_6class": [
+      {
+        "track_id": "ravdess_6class",
+        "candidate_id": "svm_rbf_balanced_c2",
+        "family": "SVM (RBF)",
+        "params": {
+          "C": 2.0,
+          "gamma": "scale",
+          "class_weight": "balanced",
+          "probability": true
+        },
+        "train_time_s": 0.348,
+        "accuracy": 0.4924,
+        "precision_macro": 0.5611,
+        "recall_macro": 0.5069,
+        "f1_macro": 0.4964,
+        "f1_weighted": 0.4809
+      },
+      {
+        "track_id": "ravdess_6class",
+        "candidate_id": "svm_rbf_balanced_c5",
+        "family": "SVM (RBF)",
+        "params": {
+          "C": 5.0,
+          "gamma": "scale",
+          "class_weight": "balanced",
+          "probability": true
+        },
+        "train_time_s": 0.382,
+        "accuracy": 0.4924,
+        "precision_macro": 0.55,
+        "recall_macro": 0.4861,
+        "f1_macro": 0.4846,
+        "f1_weighted": 0.4832
+      },
+      {
+        "track_id": "ravdess_6class",
+        "candidate_id": "svm_linear_balanced_c05",
+        "family": "SVM (Linear)",
+        "params": {
+          "C": 0.5,
+          "class_weight": "balanced",
+          "max_iter": 5000,
+          "dual": "auto"
+        },
+        "train_time_s": 0.271,
+        "accuracy": 0.5909,
+        "precision_macro": 0.6587,
+        "recall_macro": 0.6111,
+        "f1_macro": 0.6033,
+        "f1_weighted": 0.5824
+      },
+      {
+        "track_id": "ravdess_6class",
+        "candidate_id": "rf_balanced_300",
+        "family": "Random Forest",
+        "params": {
+          "n_estimators": 300,
+          "max_depth": null,
+          "min_samples_leaf": 2,
+          "class_weight": "balanced_subsample",
+          "n_jobs": -1
+        },
+        "train_time_s": 0.837,
+        "accuracy": 0.4545,
+        "precision_macro": 0.4909,
+        "recall_macro": 0.4653,
+        "f1_macro": 0.4561,
+        "f1_weighted": 0.437
+      },
+      {
+        "track_id": "ravdess_6class",
+        "candidate_id": "rf_balanced_depth20",
+        "family": "Random Forest",
+        "params": {
+          "n_estimators": 300,
+          "max_depth": 20,
+          "min_samples_leaf": 3,
+          "class_weight": "balanced_subsample",
+          "n_jobs": -1
+        },
+        "train_time_s": 0.77,
+        "accuracy": 0.4545,
+        "precision_macro": 0.4705,
+        "recall_macro": 0.4792,
+        "f1_macro": 0.454,
+        "f1_weighted": 0.4323
+      },
+      {
+        "track_id": "ravdess_6class",
+        "candidate_id": "logreg_unweighted_c1",
+        "family": "Logistic Regression",
+        "params": {
+          "C": 1.0,
+          "class_weight": null,
+          "max_iter": 2000
+        },
+        "train_time_s": 0.286,
+        "accuracy": 0.4621,
+        "precision_macro": 0.5457,
+        "recall_macro": 0.4444,
+        "f1_macro": 0.4358,
+        "f1_weighted": 0.4413
+      },
+      {
+        "track_id": "ravdess_6class",
+        "candidate_id": "logreg_balanced_c1",
+        "family": "Logistic Regression",
+        "params": {
+          "C": 1.0,
+          "class_weight": "balanced",
+          "max_iter": 2000
+        },
+        "train_time_s": 0.41,
+        "accuracy": 0.4773,
+        "precision_macro": 0.5622,
+        "recall_macro": 0.4653,
+        "f1_macro": 0.459,
+        "f1_weighted": 0.4579
+      },
+      {
+        "track_id": "ravdess_6class",
+        "candidate_id": "logreg_balanced_c01",
+        "family": "Logistic Regression",
+        "params": {
+          "C": 0.1,
+          "class_weight": "balanced",
+          "max_iter": 2000
+        },
+        "train_time_s": 0.229,
+        "accuracy": 0.5379,
+        "precision_macro": 0.6326,
+        "recall_macro": 0.5347,
+        "f1_macro": 0.537,
+        "f1_weighted": 0.5285
+      }
+    ],
+    "crema_d_6class": [
+      {
+        "track_id": "crema_d_6class",
+        "candidate_id": "svm_rbf_balanced_c2",
+        "family": "SVM (RBF)",
+        "params": {
+          "C": 2.0,
+          "gamma": "scale",
+          "class_weight": "balanced",
+          "probability": true
+        },
+        "train_time_s": 25.817,
+        "accuracy": 0.6152,
+        "precision_macro": 0.6314,
+        "recall_macro": 0.6213,
+        "f1_macro": 0.6081,
+        "f1_weighted": 0.6062
+      },
+      {
+        "track_id": "crema_d_6class",
+        "candidate_id": "svm_rbf_balanced_c5",
+        "family": "SVM (RBF)",
+        "params": {
+          "C": 5.0,
+          "gamma": "scale",
+          "class_weight": "balanced",
+          "probability": true
+        },
+        "train_time_s": 27.655,
+        "accuracy": 0.5989,
+        "precision_macro": 0.6071,
+        "recall_macro": 0.6032,
+        "f1_macro": 0.5918,
+        "f1_weighted": 0.5903
+      },
+      {
+        "track_id": "crema_d_6class",
+        "candidate_id": "svm_linear_balanced_c05",
+        "family": "SVM (Linear)",
+        "params": {
+          "C": 0.5,
+          "class_weight": "balanced",
+          "max_iter": 5000,
+          "dual": "auto"
+        },
+        "train_time_s": 9.695,
+        "accuracy": 0.5542,
+        "precision_macro": 0.5641,
+        "recall_macro": 0.5567,
+        "f1_macro": 0.5465,
+        "f1_weighted": 0.546
+      },
+      {
+        "track_id": "crema_d_6class",
+        "candidate_id": "rf_balanced_300",
+        "family": "Random Forest",
+        "params": {
+          "n_estimators": 300,
+          "max_depth": null,
+          "min_samples_leaf": 2,
+          "class_weight": "balanced_subsample",
+          "n_jobs": -1
+        },
+        "train_time_s": 4.183,
+        "accuracy": 0.5339,
+        "precision_macro": 0.5798,
+        "recall_macro": 0.5419,
+        "f1_macro": 0.5111,
+        "f1_weighted": 0.5091
+      },
+      {
+        "track_id": "crema_d_6class",
+        "candidate_id": "rf_balanced_depth20",
+        "family": "Random Forest",
+        "params": {
+          "n_estimators": 300,
+          "max_depth": 20,
+          "min_samples_leaf": 3,
+          "class_weight": "balanced_subsample",
+          "n_jobs": -1
+        },
+        "train_time_s": 4.599,
+        "accuracy": 0.5217,
+        "precision_macro": 0.5588,
+        "recall_macro": 0.5304,
+        "f1_macro": 0.4936,
+        "f1_weighted": 0.4912
+      },
+      {
+        "track_id": "crema_d_6class",
+        "candidate_id": "logreg_unweighted_c1",
+        "family": "Logistic Regression",
+        "params": {
+          "C": 1.0,
+          "class_weight": null,
+          "max_iter": 2000
+        },
+        "train_time_s": 2.486,
+        "accuracy": 0.5637,
+        "precision_macro": 0.5731,
+        "recall_macro": 0.5655,
+        "f1_macro": 0.5607,
+        "f1_weighted": 0.5596
+      },
+      {
+        "track_id": "crema_d_6class",
+        "candidate_id": "logreg_balanced_c1",
+        "family": "Logistic Regression",
+        "params": {
+          "C": 1.0,
+          "class_weight": "balanced",
+          "max_iter": 2000
+        },
+        "train_time_s": 3.259,
+        "accuracy": 0.5596,
+        "precision_macro": 0.5694,
+        "recall_macro": 0.5617,
+        "f1_macro": 0.5556,
+        "f1_weighted": 0.555
+      },
+      {
+        "track_id": "crema_d_6class",
+        "candidate_id": "logreg_balanced_c01",
+        "family": "Logistic Regression",
+        "params": {
+          "C": 0.1,
+          "class_weight": "balanced",
+          "max_iter": 2000
+        },
+        "train_time_s": 1.716,
+        "accuracy": 0.5732,
+        "precision_macro": 0.5867,
+        "recall_macro": 0.5756,
+        "f1_macro": 0.5682,
+        "f1_weighted": 0.5676
+      }
+    ]
+  }
+}

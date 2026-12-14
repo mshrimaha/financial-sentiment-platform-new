@@ -1,0 +1,755 @@
+{
+  "schema_version": "1.0",
+  "generated_at": "2026-12-13T15:10:04.584064+00:00",
+  "text": {
+    "twitter_financial_news": {
+      "dataset_id": "twitter_financial_news",
+      "raw_samples": 11931,
+      "processed_samples": 11928,
+      "removed_duplicates": 3,
+      "cross_split_overlap_raw": 0,
+      "missing_values_raw": {
+        "text": 0,
+        "label": 0,
+        "original_split": 0
+      },
+      "missing_values_processed": {
+        "record_id": 0,
+        "dataset_id": 0,
+        "split": 0,
+        "original_split": 0,
+        "domain": 0,
+        "text_original": 0,
+        "text_clean": 0,
+        "original_label": 0,
+        "original_label_name": 0,
+        "sentiment_label": 0,
+        "sentiment_mapped": 0,
+        "emojis": 0,
+        "emoji_sequence": 0,
+        "emoji_count": 0,
+        "tickers_extracted": 0,
+        "percentages_extracted": 0,
+        "monetary_figures_extracted": 0,
+        "general_emotion_only": 0,
+        "financial_sentiment_ground_truth": 0
+      },
+      "empty_text_clean_count": 7,
+      "split_counts": {
+        "train": 8480,
+        "test": 2388,
+        "validation": 1060
+      },
+      "label_distribution_mapped": {
+        "0": 7742,
+        "1": 2397,
+        "-1": 1789
+      },
+      "label_distribution_str": {
+        "neutral": 7742,
+        "positive": 2397,
+        "negative": 1789
+      },
+      "outputs": {
+        "csv": "datasets/processed/text/twitter_financial_news/data.csv",
+        "jsonl": "datasets/processed/text/twitter_financial_news/data.jsonl"
+      },
+      "transformations": [
+        "Preserved original text with emojis/cashtags in text_original; computed ml_service.clean_text in text_clean.",
+        "Mapped 0->Bearish (-1), 1->Bullish (1), 2->Neutral (0).",
+        "Kept original validation split as leak-free 'test'; split original train 88.9/11.1 stratified into 'train'/'validation'."
+      ],
+      "unresolved_issues": [
+        "7 records become empty in text_clean after URL/mention/punctuation stripping (retained with text_original).",
+        "Class imbalance: ~64.9% neutral."
+      ]
+    },
+    "financial_phrasebank": {
+      "dataset_id": "financial_phrasebank",
+      "raw_samples": 2264,
+      "raw_all_tiers": {
+        "50Agree": 4846,
+        "66Agree": 4217,
+        "75Agree": 3453,
+        "AllAgree": 2264
+      },
+      "processed_samples": 2259,
+      "processed_samples_50agree": 4838,
+      "removed_duplicates": 5,
+      "removed_duplicates_50agree": 8,
+      "missing_values_raw": {
+        "text": 0,
+        "original_label": 0
+      },
+      "missing_values_processed": {
+        "text_original": 0,
+        "sentiment_mapped": 0
+      },
+      "split_counts": {
+        "train": 1807,
+        "validation": 226,
+        "test": 226
+      },
+      "label_distribution_mapped": {
+        "0": 1386,
+        "1": 570,
+        "-1": 303
+      },
+      "label_distribution_str": {
+        "neutral": 1386,
+        "positive": 570,
+        "negative": 303
+      },
+      "variants": {
+        "all_agree": {
+          "raw_samples": 2264,
+          "processed_samples": 2259,
+          "removed_duplicates": 5,
+          "split_counts": {
+            "train": 1807,
+            "validation": 226,
+            "test": 226
+          },
+          "label_distribution_mapped": {
+            "0": 1386,
+            "1": 570,
+            "-1": 303
+          },
+          "label_distribution_str": {
+            "neutral": 1386,
+            "positive": 570,
+            "negative": 303
+          },
+          "outputs": {
+            "csv": "datasets/processed/text/financial_phrasebank/all_agree.csv",
+            "jsonl": "datasets/processed/text/financial_phrasebank/all_agree.jsonl"
+          }
+        },
+        "50_agree": {
+          "raw_samples": 4846,
+          "processed_samples": 4838,
+          "removed_duplicates": 8,
+          "split_counts": {
+            "train": 3870,
+            "test": 484,
+            "validation": 484
+          },
+          "label_distribution_mapped": {
+            "0": 2872,
+            "1": 1362,
+            "-1": 604
+          },
+          "label_distribution_str": {
+            "neutral": 2872,
+            "positive": 1362,
+            "negative": 604
+          },
+          "outputs": {
+            "csv": "datasets/processed/text/financial_phrasebank/50_agree.csv",
+            "jsonl": "datasets/processed/text/financial_phrasebank/50_agree.jsonl"
+          }
+        }
+      },
+      "outputs": {
+        "csv": "datasets/processed/text/financial_phrasebank/all_agree.csv",
+        "jsonl": "datasets/processed/text/financial_phrasebank/all_agree.jsonl"
+      },
+      "transformations": [
+        "Parsed sentence@label across AllAgree (2,264) and 50Agree (4,846), tagging highest agreement tier.",
+        "Removed exact duplicate sentences prior to stratified 80/10/10 splitting (random_state=42).",
+        "Mapped positive->1, neutral->0, negative->-1."
+      ],
+      "unresolved_issues": [
+        "Formal financial news wire sentences (not social media); non-commercial CC BY-NC-SA 3.0 license."
+      ]
+    },
+    "fiqa_2018": {
+      "dataset_id": "fiqa_2018",
+      "raw_samples": 1213,
+      "raw_splits": {
+        "train": 961,
+        "validation": 102,
+        "test": 150,
+        "total": 1213
+      },
+      "processed_samples": 1111,
+      "removed_duplicates": 102,
+      "leakage_investigation": {
+        "raw_validation_rows": 102,
+        "raw_validation_rows_in_train": 102,
+        "raw_validation_internal_duplicates": 15,
+        "raw_validation_rows_retained_after_leak_removal": 0,
+        "train_test_sentence_overlap": 0,
+        "resolution": "Removed all 102 leaked raw validation.csv rows; regenerated sentence-grouped 90/10 train/validation split from raw train.csv while preserving held-out test.csv (150 rows)."
+      },
+      "label_polarity_verification": {
+        "0": "positive (mapped=1, verified sentiment_score min > +0.10 across all splits)",
+        "1": "neutral (mapped=0, verified sentiment_score in [-0.10, +0.10] across all splits)",
+        "2": "negative (mapped=-1, verified sentiment_score max < -0.10 across all splits)"
+      },
+      "missing_values_raw": {
+        "sentence": 0,
+        "snippets": 0,
+        "target": 0,
+        "sentiment_score": 0,
+        "aspects": 0,
+        "format": 0,
+        "label": 0
+      },
+      "missing_values_processed": {
+        "record_id": 0,
+        "dataset_id": 0,
+        "split": 0,
+        "original_split": 0,
+        "domain": 0,
+        "format": 0,
+        "target": 0,
+        "snippets": 0,
+        "aspects": 0,
+        "sentiment_score": 0,
+        "text_original": 0,
+        "text_clean": 0,
+        "original_label": 0,
+        "sentiment_label": 0,
+        "sentiment_mapped": 0,
+        "emojis": 0,
+        "emoji_sequence": 0,
+        "emoji_count": 0,
+        "tickers_extracted": 0,
+        "percentages_extracted": 0,
+        "monetary_figures_extracted": 0,
+        "general_emotion_only": 0,
+        "financial_sentiment_ground_truth": 0
+      },
+      "split_counts": {
+        "train": 864,
+        "test": 150,
+        "validation": 97
+      },
+      "label_distribution_mapped": {
+        "1": 682,
+        "-1": 345,
+        "0": 84
+      },
+      "label_distribution_str": {
+        "positive": 682,
+        "negative": 345,
+        "neutral": 84
+      },
+      "outputs": {
+        "csv": "datasets/processed/text/fiqa_2018/data.csv",
+        "jsonl": "datasets/processed/text/fiqa_2018/data.jsonl"
+      },
+      "transformations": [
+        "Verified label polarity via continuous sentiment_score (0=positive, 1=neutral, 2=negative).",
+        "Removed 102 leaked rows from raw validation.csv (100% present in raw train.csv) and created sentence-grouped validation split from train.csv.",
+        "Preserved aspects, target entity, snippets, sentiment_score, and format ('post'|'headline')."
+      ],
+      "unresolved_issues": [
+        "Small sample size (1,111 unique (sentence, target) records after removing leaked validation.csv); neutral class is rare in train (34 rows)."
+      ]
+    },
+    "stockemotions": {
+      "dataset_id": "stockemotions",
+      "raw_samples": 10000,
+      "processed_samples": 10000,
+      "removed_duplicates": 0,
+      "raw_samples_50k": 50281,
+      "processed_samples_50k": 50279,
+      "removed_duplicates_50k": 2,
+      "missing_values_raw": {
+        "id": 0,
+        "date": 0,
+        "ticker": 0,
+        "emo_label": 0,
+        "senti_label": 0,
+        "original": 0,
+        "processed": 0,
+        "split": 0
+      },
+      "missing_values_processed": {
+        "record_id": 0,
+        "original_id": 0,
+        "dataset_id": 0,
+        "split": 0,
+        "date": 0,
+        "ticker": 0,
+        "domain": 0,
+        "text_original": 0,
+        "text_clean": 0,
+        "stockemo_processed_text": 0,
+        "original_label": 0,
+        "sentiment_label": 0,
+        "sentiment_mapped": 0,
+        "emotion_label": 0,
+        "emojis": 0,
+        "emoji_sequence": 0,
+        "emoji_count": 0,
+        "tickers_extracted": 0,
+        "percentages_extracted": 0,
+        "monetary_figures_extracted": 0,
+        "general_emotion_only": 0,
+        "financial_sentiment_ground_truth": 0
+      },
+      "split_counts": {
+        "train": 8000,
+        "validation": 1000,
+        "test": 1000
+      },
+      "label_distribution_mapped": {
+        "1": 5474,
+        "-1": 4526
+      },
+      "label_distribution_str": {
+        "positive": 5474,
+        "negative": 4526
+      },
+      "emotion_distribution": {
+        "optimism": 1624,
+        "excitement": 1386,
+        "anxiety": 1366,
+        "disgust": 1279,
+        "belief": 908,
+        "ambiguous": 871,
+        "amusement": 818,
+        "confusion": 609,
+        "anger": 386,
+        "panic": 304,
+        "surprise": 244,
+        "depression": 205
+      },
+      "rows_with_emojis": 9983,
+      "outputs": {
+        "csv": "datasets/processed/text/stockemotions/data.csv",
+        "jsonl": "datasets/processed/text/stockemotions/data.jsonl",
+        "processed_50k_csv": "datasets/processed/text/stockemotions/processed_50k.csv",
+        "processed_50k_jsonl": "datasets/processed/text/stockemotions/processed_50k.jsonl"
+      },
+      "transformations": [
+        "Preserved original StockTwits text and Unicode emojis in text_original; extracted emoji sequences separately.",
+        "Kept all 12 investor emotion classes strictly in emotion_label, separate from bullish(1)/bearish(-1) sentiment.",
+        "Preserved original train/validation/test splits; normalized 50k topic corpus separately in processed_50k."
+      ],
+      "unresolved_issues": [
+        "No neutral class in StockEmotions (binary bullish/bearish sentiment only).",
+        "No SPDX LICENSE file in upstream repository (StockTwits & Yahoo ToS academic use)."
+      ]
+    },
+    "sentfin_1_0": {
+      "dataset_id": "sentfin_1_0",
+      "raw_samples": 10753,
+      "processed_samples": 14321,
+      "processed_headline_samples": 10686,
+      "removed_duplicates": 67,
+      "removed_entity_duplicates": 0,
+      "regex_repaired_decision_rows": 13,
+      "missing_values_raw": {
+        "S No.": 0,
+        "Title": 0,
+        "Decisions": 0,
+        "Words": 0
+      },
+      "missing_values_processed": {
+        "record_id": 0,
+        "original_id": 0,
+        "dataset_id": 0,
+        "split": 0,
+        "domain": 0,
+        "entity": 0,
+        "entity_count_in_headline": 0,
+        "text_original": 0,
+        "text_clean": 0,
+        "original_label": 0,
+        "sentiment_label": 0,
+        "sentiment_mapped": 0,
+        "original_decisions_raw": 0,
+        "emojis": 0,
+        "emoji_sequence": 0,
+        "emoji_count": 0,
+        "general_emotion_only": 0,
+        "financial_sentiment_ground_truth": 0
+      },
+      "split_counts": {
+        "train": 11468,
+        "test": 1446,
+        "validation": 1407
+      },
+      "label_distribution_mapped": {
+        "0": 5469,
+        "1": 5054,
+        "-1": 3798
+      },
+      "label_distribution_str": {
+        "neutral": 5469,
+        "positive": 5054,
+        "negative": 3798
+      },
+      "headline_mixed_sentiment_count": 1226,
+      "outputs": {
+        "csv": "datasets/processed/text/sentfin_1_0/data.csv",
+        "jsonl": "datasets/processed/text/sentfin_1_0/data.jsonl",
+        "headline_csv": "datasets/processed/text/sentfin_1_0/headline_level.csv",
+        "headline_jsonl": "datasets/processed/text/sentfin_1_0/headline_level.jsonl"
+      },
+      "transformations": [
+        "Safely parsed all 10753 rows including 13 rows with unescaped apostrophes in entity names.",
+        "Removed 67 duplicate headlines and assigned headline-grouped 80/10/10 splits.",
+        "Exported entity-level records (data.csv/jsonl, Positive=1/Neutral=0/Negative=-1) and headline-level records (conflicting multi-entity headlines marked 'mixed')."
+      ],
+      "unresolved_issues": [
+        "1,233 headlines contain multiple entities with conflicting sentiments (preserved as entity-level rows and labeled 'mixed' at headline level)."
+      ]
+    },
+    "_unified_financial_text": {
+      "total_samples": 34758,
+      "by_dataset": {
+        "twitter_financial_news": 11928,
+        "stockemotions": 10000,
+        "sentfin_1_0": 9460,
+        "financial_phrasebank_all_agree": 2259,
+        "fiqa_2018": 1111
+      },
+      "split_counts": {
+        "train": 26718,
+        "test": 4710,
+        "validation": 3330
+      },
+      "label_distribution_mapped": {
+        "0": 12621,
+        "1": 12474,
+        "-1": 9663
+      },
+      "outputs": {
+        "csv": "datasets/processed/text/unified_financial_text.csv",
+        "jsonl": "datasets/processed/text/unified_financial_text.jsonl"
+      },
+      "note": "Excludes 1,233 mixed multi-entity SEntFiN headlines from headline-level single-label merge (preserved in sentfin_1_0/data.csv)."
+    }
+  },
+  "emoji": {
+    "stockemotions_emoji": {
+      "dataset_id": "stockemotions_emoji",
+      "raw_samples_annotated": 10000,
+      "processed_samples_with_emoji": 9983,
+      "records_without_emoji": 17,
+      "unique_emojis_found": 804,
+      "top_15_emojis": [
+        {
+          "emoji": "😂",
+          "count": 2939
+        },
+        {
+          "emoji": "🚀",
+          "count": 2568
+        },
+        {
+          "emoji": "🤣",
+          "count": 1589
+        },
+        {
+          "emoji": "💰",
+          "count": 867
+        },
+        {
+          "emoji": "🤑",
+          "count": 796
+        },
+        {
+          "emoji": "🔥",
+          "count": 591
+        },
+        {
+          "emoji": "🐻",
+          "count": 445
+        },
+        {
+          "emoji": "🤔",
+          "count": 370
+        },
+        {
+          "emoji": "😎",
+          "count": 294
+        },
+        {
+          "emoji": "🤡",
+          "count": 283
+        },
+        {
+          "emoji": "📈",
+          "count": 271
+        },
+        {
+          "emoji": "👍",
+          "count": 213
+        },
+        {
+          "emoji": "👀",
+          "count": 210
+        },
+        {
+          "emoji": "😁",
+          "count": 208
+        },
+        {
+          "emoji": "💸",
+          "count": 198
+        }
+      ],
+      "split_counts": {
+        "train": 7987,
+        "validation": 998,
+        "test": 998
+      },
+      "label_distribution_mapped": {
+        "1": 5464,
+        "-1": 4519
+      },
+      "emotion_distribution": {
+        "optimism": 1622,
+        "excitement": 1386,
+        "anxiety": 1356,
+        "disgust": 1279,
+        "belief": 906,
+        "ambiguous": 870,
+        "amusement": 818,
+        "confusion": 608,
+        "anger": 386,
+        "panic": 303,
+        "surprise": 244,
+        "depression": 205
+      },
+      "missing_values_processed": {
+        "record_id": 0,
+        "original_id": 0,
+        "dataset_id": 0,
+        "split": 0,
+        "date": 0,
+        "ticker": 0,
+        "domain": 0,
+        "text_original": 0,
+        "text_clean": 0,
+        "emojis": 0,
+        "emoji_sequence": 0,
+        "emoji_names": 0,
+        "emoji_count": 0,
+        "original_label": 0,
+        "sentiment_label": 0,
+        "sentiment_mapped": 0,
+        "emotion_label": 0,
+        "general_emotion_only": 0,
+        "financial_sentiment_ground_truth": 0
+      },
+      "outputs": {
+        "csv": "datasets/processed/emoji/stockemotions_emoji/data.csv",
+        "jsonl": "datasets/processed/emoji/stockemotions_emoji/data.jsonl"
+      },
+      "transformations": [
+        "Extracted Unicode emoji sequences, counts, and Unicode names while preserving full original StockTwits text.",
+        "Kept financial bullish(1)/bearish(-1) sentiment and 12 behavioral emotion labels separately without dictionary-based sentiment overrides."
+      ]
+    },
+    "tweet_eval_semeval": {
+      "emoji": {
+        "raw_samples": 100000,
+        "processed_samples": 99462,
+        "removed_duplicates": 538,
+        "split_counts": {
+          "test": 49977,
+          "train": 44663,
+          "validation": 4822
+        },
+        "label_distribution": {
+          "_red_heart_": 20968,
+          "_smiling_face_with_hearteyes_": 10198,
+          "_face_with_tears_of_joy_": 9708,
+          "_fire_": 6070,
+          "_sparkles_": 5251,
+          "_two_hearts_": 4926,
+          "_smiling_face_with_sunglasses_": 4239,
+          "_camera_with_flash_": 4035,
+          "_smiling_face_with_smiling_eyes_": 3960,
+          "_camera_": 3543,
+          "_Christmas_tree_": 3042,
+          "_United_States_": 3022,
+          "_blue_heart_": 3002,
+          "_face_blowing_a_kiss_": 2719,
+          "_winking_face_": 2648,
+          "_sun_": 2629,
+          "_beaming_face_with_smiling_eyes_": 2626,
+          "_winking_face_with_tongue_": 2326,
+          "_hundred_points_": 2310,
+          "_purple_heart_": 2240
+        },
+        "missing_values_processed": {
+          "record_id": 0,
+          "dataset_id": 0,
+          "split": 0,
+          "domain": 0,
+          "text_original": 0,
+          "text_clean": 0,
+          "original_label": 0,
+          "target_symbol": 0,
+          "target_label_name": 0,
+          "emojis_in_text": 0,
+          "emoji_count_in_text": 0,
+          "general_emotion_only": 0,
+          "financial_sentiment_ground_truth": 0
+        },
+        "general_emotion_only": true,
+        "financial_sentiment_ground_truth": false,
+        "outputs": {
+          "csv": "datasets/processed/emoji/tweet_eval_semeval/emoji/data.csv",
+          "jsonl": "datasets/processed/emoji/tweet_eval_semeval/emoji/data.jsonl"
+        }
+      },
+      "emotion": {
+        "raw_samples": 5052,
+        "processed_samples": 5027,
+        "removed_duplicates": 25,
+        "split_counts": {
+          "train": 3232,
+          "test": 1421,
+          "validation": 374
+        },
+        "label_distribution": {
+          "anger": 2118,
+          "sadness": 1326,
+          "joy": 1138,
+          "optimism": 445
+        },
+        "missing_values_processed": {
+          "record_id": 0,
+          "dataset_id": 0,
+          "split": 0,
+          "domain": 0,
+          "text_original": 0,
+          "text_clean": 0,
+          "original_label": 0,
+          "target_symbol": 0,
+          "target_label_name": 0,
+          "emojis_in_text": 0,
+          "emoji_count_in_text": 0,
+          "general_emotion_only": 0,
+          "financial_sentiment_ground_truth": 0
+        },
+        "general_emotion_only": true,
+        "financial_sentiment_ground_truth": false,
+        "outputs": {
+          "csv": "datasets/processed/emoji/tweet_eval_semeval/emotion/data.csv",
+          "jsonl": "datasets/processed/emoji/tweet_eval_semeval/emotion/data.jsonl"
+        }
+      },
+      "sentiment": {
+        "raw_samples": 59899,
+        "processed_samples": 59873,
+        "removed_duplicates": 26,
+        "split_counts": {
+          "train": 45589,
+          "test": 12284,
+          "validation": 2000
+        },
+        "label_distribution": {
+          "neutral": 27462,
+          "positive": 21035,
+          "negative": 11376
+        },
+        "missing_values_processed": {
+          "record_id": 0,
+          "dataset_id": 0,
+          "split": 0,
+          "domain": 0,
+          "text_original": 0,
+          "text_clean": 0,
+          "original_label": 0,
+          "target_symbol": 0,
+          "target_label_name": 0,
+          "emojis_in_text": 0,
+          "emoji_count_in_text": 0,
+          "general_emotion_only": 0,
+          "financial_sentiment_ground_truth": 0
+        },
+        "general_emotion_only": true,
+        "financial_sentiment_ground_truth": false,
+        "outputs": {
+          "csv": "datasets/processed/emoji/tweet_eval_semeval/sentiment/data.csv",
+          "jsonl": "datasets/processed/emoji/tweet_eval_semeval/sentiment/data.jsonl"
+        }
+      }
+    }
+  },
+  "audio": {
+    "ravdess_audio_speech": {
+      "dataset_id": "ravdess_audio_speech",
+      "raw_samples": 1440,
+      "processed_samples": 1440,
+      "unreadable_files": 0,
+      "silent_files": 0,
+      "resampled_48k_to_16k": 1440,
+      "stereo_to_mono_converted": 5,
+      "actors": 24,
+      "split_strategy": "speaker-disjoint (Actors 01-18 train, 19-21 validation, 22-24 test)",
+      "split_counts": {
+        "train": 1080,
+        "validation": 180,
+        "test": 180
+      },
+      "emotion_distribution": {
+        "calm": 192,
+        "happy": 192,
+        "sad": 192,
+        "angry": 192,
+        "fearful": 192,
+        "disgust": 192,
+        "surprised": 192,
+        "neutral": 96
+      },
+      "general_emotion_only": true,
+      "financial_sentiment_ground_truth": false,
+      "outputs": {
+        "csv": "datasets/processed/audio/ravdess_audio_speech/data.csv",
+        "jsonl": "datasets/processed/audio/ravdess_audio_speech/data.jsonl"
+      },
+      "transformations": [
+        "Verified readability and resampled 1440 WAVs (48 kHz -> 16 kHz) and downmixed 5 stereo files to mono PCM16.",
+        "Assigned speaker-disjoint train/validation/test splits across 24 actors.",
+        "Tagged general_emotion_only=True, financial_sentiment_ground_truth=False, sentiment_mapped=None."
+      ]
+    },
+    "crema_d_audio": {
+      "dataset_id": "crema_d_audio",
+      "raw_samples": 7442,
+      "processed_samples": 7442,
+      "unreadable_files": 0,
+      "silent_files": 1,
+      "non_16k_resampled": 0,
+      "filename_intensity_typo_normalized": 1,
+      "actors": 91,
+      "split_strategy": "speaker-disjoint stratified by actor sex (72 train / 9 val / 10 test actors)",
+      "split_counts": {
+        "train": 5890,
+        "test": 814,
+        "validation": 738
+      },
+      "emotion_distribution": {
+        "angry": 1271,
+        "disgust": 1271,
+        "fearful": 1271,
+        "happy": 1271,
+        "sad": 1271,
+        "neutral": 1087
+      },
+      "general_emotion_only": true,
+      "financial_sentiment_ground_truth": false,
+      "outputs": {
+        "csv": "datasets/processed/audio/crema_d_audio/data.csv",
+        "jsonl": "datasets/processed/audio/crema_d_audio/data.jsonl"
+      },
+      "transformations": [
+        "Verified all 7,442 WAVs via media_service.inspect_wav_audio (all 16 kHz mono 16-bit PCM).",
+        "Joined VideoDemographics.csv speaker metadata (91 actors) and assigned speaker-disjoint train/val/test splits.",
+        "Normalized 1 filename intensity typo ('X' -> 'unspecified_filename_typo').",
+        "Tagged general_emotion_only=True, financial_sentiment_ground_truth=False, sentiment_mapped=None."
+      ]
+    }
+  }
+}

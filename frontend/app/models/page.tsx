@@ -74,8 +74,8 @@ export default function ModelsPage() {
 
   return (
     <WorkspaceOrPublic
-      title="Model Results & Benchmarks"
-      subtitle="Measured evaluation metrics from scikit-learn training runs on genuine financial corpora"
+      title="Models & Benchmarks"
+      subtitle="Active multimodal inference models, held-out evaluation metrics, and documented limits"
     >
       {loading ? (
         <div className="space-y-6">
@@ -87,9 +87,45 @@ export default function ModelsPage() {
         <ErrorState message={resError} onRetry={reloadRes} />
       ) : !data ? null : (
         <FadeIn className="space-y-8">
+          {/* Active Multimodal Models Overview */}
+          <section className="grid gap-4 border-b border-white/[0.08] pb-7 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="panel p-4">
+              <p className="text-[10px] font-medium uppercase tracking-[0.06em] text-zinc-400">Text Sentiment (Phase 3A)</p>
+              <p className="mt-1 text-sm font-semibold text-white">LinearSVC (Balanced, C=1.0)</p>
+              <p className="mt-1 font-mono text-xs text-emerald-300">78.62% Acc · 77.15% Macro-F1</p>
+              <p className="mt-2 text-[11px] leading-relaxed text-zinc-400">
+                Trained on 34,554 clean records across 5 financial corpora. Outputs uncalibrated decision margins (`confidence: null`).
+              </p>
+            </div>
+            <div className="panel p-4">
+              <p className="text-[10px] font-medium uppercase tracking-[0.06em] text-zinc-400">Investor Emotion (Phase 3B)</p>
+              <p className="mt-1 text-sm font-semibold text-white">Logistic Regression (12-Class)</p>
+              <p className="mt-1 font-mono text-xs text-cyan-light">39.10% Acc · 38.26% Macro-F1</p>
+              <p className="mt-2 text-[11px] leading-relaxed text-zinc-400">
+                StockEmotions (10,000 posts) preserving Unicode emojis separately (+16.83 pts over no-emoji ablation).
+              </p>
+            </div>
+            <div className="panel p-4">
+              <p className="text-[10px] font-medium uppercase tracking-[0.06em] text-zinc-400">Voice Emotion (Phase 3C)</p>
+              <p className="mt-1 text-sm font-semibold text-white">SVM-RBF (242 DSP Features)</p>
+              <p className="mt-1 font-mono text-xs text-sky-300">57.72% Acc · 57.68% Macro-F1</p>
+              <p className="mt-2 text-[11px] leading-relaxed text-zinc-400">
+                Speaker-disjoint RAVDESS + CREMA-D (8,497 clips). General human voice emotion only — never market polarity.
+              </p>
+            </div>
+            <div className="panel p-4">
+              <p className="text-[10px] font-medium uppercase tracking-[0.06em] text-zinc-400">Visual &amp; Video OCR (Phase 3D)</p>
+              <p className="mt-1 text-sm font-semibold text-white">RapidOCR (ONNX) + Phase 3A/3B</p>
+              <p className="mt-1 font-mono text-xs text-amber-300">Exploratory · No Visual Model</p>
+              <p className="mt-2 text-[11px] leading-relaxed text-zinc-400">
+                Classifies extracted image/keyframe text only; textless memes and video containers without text return honest no-text states.
+              </p>
+            </div>
+          </section>
+
           {/* Dataset Switcher */}
           <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/[0.08] pb-4">
-            <div className="inline-flex rounded-lg border border-white/[0.1] bg-navy-900 p-1">
+            <div className="inline-flex rounded border border-white/[0.1] bg-navy-900 p-0.5">
               {(["twitter_financial_news", "financial_phrasebank"] as const).map((d) => {
                 const active = dataset === d;
                 return (
@@ -100,8 +136,8 @@ export default function ModelsPage() {
                       setDataset(d);
                       setSelectedModel(null);
                     }}
-                    className={`rounded-md px-3.5 py-1.5 text-xs font-medium transition-colors ${
-                      active ? "bg-accent text-white" : "text-slate-400 hover:text-slate-200"
+                    className={`rounded-sm px-3.5 py-1.5 text-xs font-medium transition-colors ${
+                      active ? "bg-zinc-100 text-zinc-950" : "text-zinc-400 hover:text-zinc-200"
                     }`}
                   >
                     {d === "twitter_financial_news"
@@ -112,8 +148,8 @@ export default function ModelsPage() {
               })}
             </div>
             {info?.best_model && (
-              <span className="flex items-center gap-1.5 text-xs text-slate-400">
-                <Cpu size={14} className="text-accent-light" /> Active default classifier:{" "}
+              <span className="flex items-center gap-1.5 text-xs text-zinc-400">
+                <Cpu size={14} className="text-zinc-300" /> Active text model:{" "}
                 <strong className="text-white">{info.best_model}</strong>
               </span>
             )}
@@ -186,8 +222,8 @@ export default function ModelsPage() {
                           <tr
                             key={r.model}
                             onClick={() => setSelectedModel(r.model)}
-                            className={`cursor-pointer transition-colors hover:bg-white/[0.025] ${
-                              selected ? "bg-accent/[0.08]" : ""
+                            className={`cursor-pointer transition-colors hover:bg-white/[0.03] ${
+                              selected ? "bg-white/[0.06]" : ""
                             }`}
                           >
                             <td className="td font-medium text-white">
@@ -209,7 +245,7 @@ export default function ModelsPage() {
                               {(r.inference_time_s * 1000).toFixed(2)}ms
                             </td>
                             <td className="td text-right">
-                              <span className="text-xs font-medium text-accent-light">
+                              <span className="text-xs font-medium text-zinc-200">
                                 {selected ? "Active" : "Inspect"}
                               </span>
                             </td>
@@ -231,12 +267,12 @@ export default function ModelsPage() {
                       : "Fit time per classifier on identical TF-IDF matrices"
                   }
                   action={
-                    <div className="inline-flex rounded-lg border border-white/[0.08] bg-navy-900 p-0.5 text-[11px]">
+                    <div className="inline-flex rounded border border-white/[0.1] bg-navy-900 p-0.5 text-[11px]">
                       <button
                         type="button"
                         onClick={() => setChartView("metrics")}
-                        className={`rounded-md px-2.5 py-1 font-medium transition-colors ${
-                          chartView === "metrics" ? "bg-accent text-white" : "text-slate-400 hover:text-slate-200"
+                        className={`rounded-sm px-2.5 py-1 font-medium transition-colors ${
+                          chartView === "metrics" ? "bg-zinc-100 text-zinc-950" : "text-zinc-400 hover:text-zinc-200"
                         }`}
                       >
                         Metrics
@@ -244,8 +280,8 @@ export default function ModelsPage() {
                       <button
                         type="button"
                         onClick={() => setChartView("speed")}
-                        className={`rounded-md px-2.5 py-1 font-medium transition-colors ${
-                          chartView === "speed" ? "bg-accent text-white" : "text-slate-400 hover:text-slate-200"
+                        className={`rounded-sm px-2.5 py-1 font-medium transition-colors ${
+                          chartView === "speed" ? "bg-zinc-100 text-zinc-950" : "text-zinc-400 hover:text-zinc-200"
                         }`}
                       >
                         Training Speed
@@ -384,7 +420,7 @@ export default function ModelsPage() {
                         </div>
                         <div>
                           <p className="text-[10px] uppercase text-slate-500">Macro F1</p>
-                          <p className="tabular font-mono text-lg font-semibold text-accent-light">{(c.f1_macro * 100).toFixed(2)}%</p>
+                          <p className="tabular font-mono text-lg font-semibold text-zinc-100">{(c.f1_macro * 100).toFixed(2)}%</p>
                         </div>
                       </div>
                       <p className="mt-1.5 text-xs text-slate-400">

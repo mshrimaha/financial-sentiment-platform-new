@@ -1,0 +1,92 @@
+{
+  "schema_version": "1.0",
+  "audit_phase": "Phase 3E - Multimodal Integration Readiness Audit",
+  "generated_at": "2026-12-13T16:02:00+00:00",
+  "overall_readiness_summary": {
+    "status": "PARTIALLY_READY_FOR_STAGE_WISE_INTEGRATION",
+    "verified_ready_components": [
+      "Phase 3A Financial Text Sentiment (offline trained, CPU <1ms warm, requires adapter to wire into ml_service or unified router)",
+      "Phase 3B Investor Emotion (offline trained, CPU ~8.4ms warm, requires raw text w/ emojis via transform_for_bundle adapter)",
+      "Phase 3C General Audio Emotion (offline trained, CPU ~62ms warm, requires 16kHz mono PCM conversion + non-silent gate, strictly Axis 3 general_emotion_only)",
+      "Phase 3D Image OCR -> Phase 3A Text (RapidOCR ONNX works on CPU ~0.94s warm; strictly OCR-text financial sentiment, not direct visual meme sentiment)"
+    ],
+    "partially_ready_or_blocked_components": [
+      "Video Preprocessing (FFmpeg via imageio-ffmpeg + OpenCV frame sampling + frame RapidOCR + extracted audio -> Phase 3C emotion are technically feasible on CPU; verified 1.12s on 3.3s MP4)",
+      "Audio & Video Automatic Speech-to-Text (BLOCKED locally: faster-whisper missing from runtime despite requirements.txt; works only with user manual_transcript)",
+      "Direct Image/Meme/Sticker/GIF Visual Sentiment (BLOCKED: 0 labeled training samples in CoinMeme/stickers; reaction_gif has 1 GIF, telegram_stickers has 3 PNGs; CLIP/torch absent)",
+      "Native Multimodal Video Sentiment Classifier (BLOCKED: no labeled financial video dataset — FMSA-SC is Class D manual Baidu Netdisk, RAVDESS video is Actor 01 only)"
+    ]
+  },
+  "proposed_routing_assessment": {
+    "route_A_text": {
+      "flow": "Raw text -> ml_service.clean_text() -> Phase 3A TF-IDF + classifier -> Financial Sentiment (Positive/Neutral/Negative)",
+      "verdict": "READY",
+      "caveats": [
+        "Use best_logreg.joblib (Macro-F1 0.7696) if calibrated predict_proba is required alongside best_model.joblib LinearSVC (Macro-F1 0.7715).",
+        "Phase 3A model artifacts live in backend/training/models/, separate from empty legacy backend/data/models/."
+      ]
+    },
+    "route_B_emoji": {
+      "flow": "Raw text WITH emojis -> extract_emoji_details() + _emoji_to_token() + _clean_text_without_emojis() -> Phase 3B Exp C bundle -> 12 Investor Emotions",
+      "verdict": "READY_WITH_PREPROCESSING_ISOLATION",
+      "caveats": [
+        "CRITICAL: Never run ml_service.clean_text() upstream of Phase 3B, as clean_text deletes all Unicode emojis (Macro-F1 drops 0.3826 -> 0.2143).",
+        "Must execute transform_for_bundle(featurizer, df) wrapper; output remains separate investor-emotion axis (never auto-converted to price prediction)."
+      ]
+    },
+    "route_C_audio": {
+      "flow": "Uploaded audio -> preprocess_audio_to_wav(16k mono) -> silence guard -> Phase 3C DSP (242 features) -> 6 General Voice Emotions",
+      "verdict": "READY_FOR_GENERAL_VOICE_EMOTION_ONLY",
+      "caveats": [
+        "Strictly tagged general_emotion_only=True, financial_sentiment_ground_truth=False.",
+        "Voice-to-text sentiment remains UNAVAILABLE without manual_transcript until faster-whisper is installed.",
+        "Zero-shot domain shift caveat if real microphone/social audio diverges strongly from studio RAVDESS/CREMA-D acoustics."
+      ]
+    },
+    "route_D_image": {
+      "flow": "Uploaded image -> RapidOCR (media_service.ocr_image) -> if alpha>=3, clean_text() -> Phase 3A Financial Sentiment (labeled ocr_text_sentiment)",
+      "verdict": "READY_FOR_OCR_TEXT_ROUTING_ONLY",
+      "caveats": [
+        "Applies ONLY to ~20-35% of images containing legible embedded text (20.33% meaningful alpha text in CoinMeme audit).",
+        "Direct visual meme sentiment, chart pattern recognition, and sticker/GIF classification remain UNAVAILABLE (no visual classifier trained)."
+      ]
+    },
+    "route_E_video": {
+      "flow": "Video -> imageio-ffmpeg extract_video_audio + OpenCV extract_video_frames -> frame RapidOCR->Phase 3A + extracted WAV->Phase 3C General Audio Emotion",
+      "verdict": "PREPROCESSING_AND_PARTIAL_SUBTRACKS_FEASIBLE_NO_VIDEO_MODEL",
+      "feasibility_breakdown": {
+        "frame_extraction_cv2": "FEASIBLE_VERIFIED",
+        "audio_extraction_imageio_ffmpeg": "FEASIBLE_VERIFIED",
+        "frame_ocr_to_phase3a_text": "FEASIBLE_ON_TEXT_BEARING_FRAMES",
+        "extracted_audio_to_phase3c_general_emotion": "FEASIBLE_GENERAL_EMOTION_ONLY",
+        "speech_transcription_stt": "BLOCKED_MISSING_FASTER_WHISPER",
+        "native_video_multimodal_sentiment_model": "UNAVAILABLE_NO_LABELED_FINANCIAL_VIDEO_DATA"
+      }
+    }
+  },
+  "standardized_response_schema": {
+    "design_principles": [
+      "Axis preservation: financial_sentiment, investor_emotion, and general_voice_emotion remain completely distinct JSON objects.",
+      "No forced single score: NEVER merge 3-class sentiment, 12-class investor emotion, and 6-class voice emotion into an uncalibrated financial score without a validated multimodal training dataset.",
+      "Provenance transparency: OCR-derived sentiment is tagged source='ocr_extracted_text' with visual_model_present=false.",
+      "Honest degradation: unsupported or missing sub-pipelines populate processing_status and warnings explicitly rather than inventing fallback labels."
+    ],
+    "per_modality_result_contract": {
+      "modality": "text | emoji_text | image_ocr | audio_acoustic | video_frame_ocr | video_audio_acoustic",
+      "analysis_axis": "financial_sentiment | investor_emotion | general_voice_emotion | media_extraction",
+      "financial_sentiment_ground_truth": "boolean",
+      "general_emotion_only": "boolean",
+      "prediction": "string label or null when unavailable/empty/no-text",
+      "prediction_id": "integer/string or null",
+      "confidence": "float [0, 1] calibrated probability or null (with confidence_type metadata)",
+      "confidence_type": "predict_proba | margin_uncalibrated | ocr_recognition_conf | null",
+      "class_probabilities": "dict[label, float] or null",
+      "model_name": "string exact artifact/run identifier",
+      "processing_status": "completed | no_text_detected | empty_audio | transcription_unavailable | unsupported_modality | failed",
+      "extracted_text": "string or null",
+      "warnings": ["list of non-fatal caveats"],
+      "limitations": ["list of domain/model scope disclaimers"]
+    }
+  },
+  "safest_next_stage": "Stage 1: Non-breaking Text (Phase 3A) + Emoji Investor Emotion (Phase 3B) backend adapter integration behind clean feature flag / explicit multi-axis fields, leaving legacy audio/image/video behavior unbroken and keeping financial_sentiment separate from investor_emotion."
+}

@@ -164,8 +164,8 @@ export default function CollectionPage() {
                 <button
                   type="button"
                   onClick={() => setActiveTab("annotate")}
-                  className={`rounded-md px-3.5 py-1.5 text-xs font-medium transition-colors ${
-                    activeTab === "annotate" ? "bg-accent text-white" : "text-slate-400 hover:text-white"
+                  className={`rounded-sm px-3.5 py-1.5 text-xs font-medium transition-colors ${
+                    activeTab === "annotate" ? "bg-zinc-100 text-zinc-950 font-semibold" : "text-zinc-400 hover:text-white"
                   }`}
                 >
                   Annotate &amp; Records ({records.length})
@@ -173,8 +173,8 @@ export default function CollectionPage() {
                 <button
                   type="button"
                   onClick={() => setActiveTab("protocol")}
-                  className={`rounded-md px-3.5 py-1.5 text-xs font-medium transition-colors ${
-                    activeTab === "protocol" ? "bg-accent text-white" : "text-slate-400 hover:text-white"
+                  className={`rounded-sm px-3.5 py-1.5 text-xs font-medium transition-colors ${
+                    activeTab === "protocol" ? "bg-zinc-100 text-zinc-950 font-semibold" : "text-zinc-400 hover:text-white"
                   }`}
                 >
                   Collection Protocol ({methodologies.length})

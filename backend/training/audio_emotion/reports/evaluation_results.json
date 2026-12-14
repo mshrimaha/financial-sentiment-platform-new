@@ -1,0 +1,1435 @@
+{
+  "schema_version": "1.0",
+  "generated_at": "2026-12-13T15:41:58.408814+00:00",
+  "general_emotion_only": true,
+  "financial_sentiment_ground_truth": false,
+  "combined_test_inference_time_s": 1.3333,
+  "combined_6class_test": {
+    "candidate_id": "svm_rbf_balanced_c2",
+    "family": "SVM (RBF)",
+    "metrics": {
+      "n_samples": 946,
+      "accuracy": 0.5772,
+      "precision_macro": 0.5872,
+      "recall_macro": 0.5768,
+      "f1_macro": 0.5768,
+      "f1_weighted": 0.5791,
+      "per_class": {
+        "angry": {
+          "precision": 0.8311,
+          "recall": 0.7546,
+          "f1-score": 0.791,
+          "support": 163
+        },
+        "disgust": {
+          "precision": 0.467,
+          "recall": 0.5215,
+          "f1-score": 0.4928,
+          "support": 163
+        },
+        "fear": {
+          "precision": 0.6549,
+          "recall": 0.454,
+          "f1-score": 0.5362,
+          "support": 163
+        },
+        "happy": {
+          "precision": 0.5526,
+          "recall": 0.5153,
+          "f1-score": 0.5333,
+          "support": 163
+        },
+        "neutral": {
+          "precision": 0.4625,
+          "recall": 0.5649,
+          "f1-score": 0.5086,
+          "support": 131
+        },
+        "sad": {
+          "precision": 0.555,
+          "recall": 0.6503,
+          "f1-score": 0.5989,
+          "support": 163
+        }
+      },
+      "confusion_matrix": [
+        [
+          123,
+          13,
+          1,
+          21,
+          5,
+          0
+        ],
+        [
+          8,
+          85,
+          12,
+          17,
+          15,
+          26
+        ],
+        [
+          1,
+          14,
+          74,
+          20,
+          18,
+          36
+        ],
+        [
+          12,
+          21,
+          18,
+          84,
+          20,
+          8
+        ],
+        [
+          4,
+          25,
+          4,
+          9,
+          74,
+          15
+        ],
+        [
+          0,
+          24,
+          4,
+          1,
+          28,
+          106
+        ]
+      ]
+    }
+  },
+  "combined_6class_by_dataset": {
+    "ravdess_audio_speech": {
+      "n_samples": 132,
+      "accuracy": 0.5606,
+      "precision_macro": 0.5499,
+      "recall_macro": 0.5347,
+      "f1_macro": 0.5405,
+      "f1_weighted": 0.5678,
+      "per_class": {
+        "angry": {
+          "precision": 0.8261,
+          "recall": 0.7917,
+          "f1-score": 0.8085,
+          "support": 24
+        },
+        "disgust": {
+          "precision": 0.4138,
+          "recall": 0.5,
+          "f1-score": 0.4528,
+          "support": 24
+        },
+        "fear": {
+          "precision": 0.7143,
+          "recall": 0.625,
+          "f1-score": 0.6667,
+          "support": 24
+        },
+        "happy": {
+          "precision": 0.4,
+          "recall": 0.4167,
+          "f1-score": 0.4082,
+          "support": 24
+        },
+        "neutral": {
+          "precision": 0.2308,
+          "recall": 0.25,
+          "f1-score": 0.24,
+          "support": 12
+        },
+        "sad": {
+          "precision": 0.7143,
+          "recall": 0.625,
+          "f1-score": 0.6667,
+          "support": 24
+        }
+      },
+      "confusion_matrix": [
+        [
+          19,
+          4,
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          3,
+          12,
+          3,
+          6,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          15,
+          3,
+          3,
+          2
+        ],
+        [
+          1,
+          8,
+          2,
+          10,
+          3,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          4,
+          3,
+          4
+        ],
+        [
+          0,
+          3,
+          1,
+          1,
+          4,
+          15
+        ]
+      ]
+    },
+    "crema_d_audio": {
+      "n_samples": 814,
+      "accuracy": 0.5799,
+      "precision_macro": 0.5919,
+      "recall_macro": 0.5803,
+      "f1_macro": 0.5797,
+      "f1_weighted": 0.5808,
+      "per_class": {
+        "angry": {
+          "precision": 0.832,
+          "recall": 0.7482,
+          "f1-score": 0.7879,
+          "support": 139
+        },
+        "disgust": {
+          "precision": 0.4771,
+          "recall": 0.5252,
+          "f1-score": 0.5,
+          "support": 139
+        },
+        "fear": {
+          "precision": 0.6413,
+          "recall": 0.4245,
+          "f1-score": 0.5108,
+          "support": 139
+        },
+        "happy": {
+          "precision": 0.5827,
+          "recall": 0.5324,
+          "f1-score": 0.5564,
+          "support": 139
+        },
+        "neutral": {
+          "precision": 0.483,
+          "recall": 0.5966,
+          "f1-score": 0.5338,
+          "support": 119
+        },
+        "sad": {
+          "precision": 0.5353,
+          "recall": 0.6547,
+          "f1-score": 0.589,
+          "support": 139
+        }
+      },
+      "confusion_matrix": [
+        [
+          104,
+          9,
+          1,
+          20,
+          5,
+          0
+        ],
+        [
+          5,
+          73,
+          9,
+          11,
+          15,
+          26
+        ],
+        [
+          1,
+          13,
+          59,
+          17,
+          15,
+          34
+        ],
+        [
+          11,
+          13,
+          16,
+          74,
+          17,
+          8
+        ],
+        [
+          4,
+          24,
+          4,
+          5,
+          71,
+          11
+        ],
+        [
+          0,
+          21,
+          3,
+          0,
+          24,
+          91
+        ]
+      ]
+    }
+  },
+  "combined_6class_family_comparison": {
+    "best_svm": {
+      "candidate_id": "svm_rbf_balanced_c2",
+      "family": "SVM",
+      "metrics": {
+        "n_samples": 946,
+        "accuracy": 0.5772,
+        "precision_macro": 0.5872,
+        "recall_macro": 0.5768,
+        "f1_macro": 0.5768,
+        "f1_weighted": 0.5791,
+        "per_class": {
+          "angry": {
+            "precision": 0.8311,
+            "recall": 0.7546,
+            "f1-score": 0.791,
+            "support": 163
+          },
+          "disgust": {
+            "precision": 0.467,
+            "recall": 0.5215,
+            "f1-score": 0.4928,
+            "support": 163
+          },
+          "fear": {
+            "precision": 0.6549,
+            "recall": 0.454,
+            "f1-score": 0.5362,
+            "support": 163
+          },
+          "happy": {
+            "precision": 0.5526,
+            "recall": 0.5153,
+            "f1-score": 0.5333,
+            "support": 163
+          },
+          "neutral": {
+            "precision": 0.4625,
+            "recall": 0.5649,
+            "f1-score": 0.5086,
+            "support": 131
+          },
+          "sad": {
+            "precision": 0.555,
+            "recall": 0.6503,
+            "f1-score": 0.5989,
+            "support": 163
+          }
+        },
+        "confusion_matrix": [
+          [
+            123,
+            13,
+            1,
+            21,
+            5,
+            0
+          ],
+          [
+            8,
+            85,
+            12,
+            17,
+            15,
+            26
+          ],
+          [
+            1,
+            14,
+            74,
+            20,
+            18,
+            36
+          ],
+          [
+            12,
+            21,
+            18,
+            84,
+            20,
+            8
+          ],
+          [
+            4,
+            25,
+            4,
+            9,
+            74,
+            15
+          ],
+          [
+            0,
+            24,
+            4,
+            1,
+            28,
+            106
+          ]
+        ]
+      }
+    },
+    "best_rf": {
+      "candidate_id": "rf_balanced_300",
+      "family": "Random Forest",
+      "metrics": {
+        "n_samples": 946,
+        "accuracy": 0.5106,
+        "precision_macro": 0.5346,
+        "recall_macro": 0.5094,
+        "f1_macro": 0.5012,
+        "f1_weighted": 0.5029,
+        "per_class": {
+          "angry": {
+            "precision": 0.7045,
+            "recall": 0.7607,
+            "f1-score": 0.7316,
+            "support": 163
+          },
+          "disgust": {
+            "precision": 0.4052,
+            "recall": 0.3804,
+            "f1-score": 0.3924,
+            "support": 163
+          },
+          "fear": {
+            "precision": 0.7541,
+            "recall": 0.2822,
+            "f1-score": 0.4107,
+            "support": 163
+          },
+          "happy": {
+            "precision": 0.4184,
+            "recall": 0.5031,
+            "f1-score": 0.4568,
+            "support": 163
+          },
+          "neutral": {
+            "precision": 0.4276,
+            "recall": 0.4733,
+            "f1-score": 0.4493,
+            "support": 131
+          },
+          "sad": {
+            "precision": 0.4977,
+            "recall": 0.6564,
+            "f1-score": 0.5661,
+            "support": 163
+          }
+        },
+        "confusion_matrix": [
+          [
+            124,
+            10,
+            0,
+            24,
+            5,
+            0
+          ],
+          [
+            10,
+            62,
+            4,
+            31,
+            19,
+            37
+          ],
+          [
+            15,
+            15,
+            46,
+            32,
+            12,
+            43
+          ],
+          [
+            27,
+            17,
+            9,
+            82,
+            21,
+            7
+          ],
+          [
+            0,
+            22,
+            1,
+            25,
+            62,
+            21
+          ],
+          [
+            0,
+            27,
+            1,
+            2,
+            26,
+            107
+          ]
+        ]
+      }
+    },
+    "best_logreg": {
+      "candidate_id": "logreg_balanced_c1",
+      "family": "Logistic Regression",
+      "metrics": {
+        "n_samples": 946,
+        "accuracy": 0.5412,
+        "precision_macro": 0.5448,
+        "recall_macro": 0.5425,
+        "f1_macro": 0.5414,
+        "f1_weighted": 0.5416,
+        "per_class": {
+          "angry": {
+            "precision": 0.7219,
+            "recall": 0.6687,
+            "f1-score": 0.6943,
+            "support": 163
+          },
+          "disgust": {
+            "precision": 0.4722,
+            "recall": 0.5215,
+            "f1-score": 0.4956,
+            "support": 163
+          },
+          "fear": {
+            "precision": 0.5333,
+            "recall": 0.4417,
+            "f1-score": 0.4832,
+            "support": 163
+          },
+          "happy": {
+            "precision": 0.5417,
+            "recall": 0.4785,
+            "f1-score": 0.5081,
+            "support": 163
+          },
+          "neutral": {
+            "precision": 0.5,
+            "recall": 0.5802,
+            "f1-score": 0.5371,
+            "support": 131
+          },
+          "sad": {
+            "precision": 0.5,
+            "recall": 0.5644,
+            "f1-score": 0.5303,
+            "support": 163
+          }
+        },
+        "confusion_matrix": [
+          [
+            109,
+            17,
+            11,
+            20,
+            6,
+            0
+          ],
+          [
+            12,
+            85,
+            14,
+            10,
+            13,
+            29
+          ],
+          [
+            5,
+            13,
+            72,
+            26,
+            15,
+            32
+          ],
+          [
+            19,
+            17,
+            18,
+            78,
+            19,
+            12
+          ],
+          [
+            4,
+            17,
+            6,
+            9,
+            76,
+            19
+          ],
+          [
+            2,
+            31,
+            14,
+            1,
+            23,
+            92
+          ]
+        ]
+      }
+    }
+  },
+  "ravdess_8class_test": {
+    "candidate_id": "svm_linear_balanced_c05",
+    "family": "SVM (Linear)",
+    "metrics": {
+      "n_samples": 180,
+      "accuracy": 0.5,
+      "precision_macro": 0.51,
+      "recall_macro": 0.4896,
+      "f1_macro": 0.4832,
+      "f1_weighted": 0.4976,
+      "per_class": {
+        "neutral": {
+          "precision": 0.2222,
+          "recall": 0.3333,
+          "f1-score": 0.2667,
+          "support": 12
+        },
+        "calm": {
+          "precision": 0.7,
+          "recall": 0.2917,
+          "f1-score": 0.4118,
+          "support": 24
+        },
+        "happy": {
+          "precision": 0.375,
+          "recall": 0.375,
+          "f1-score": 0.375,
+          "support": 24
+        },
+        "sad": {
+          "precision": 0.4615,
+          "recall": 0.5,
+          "f1-score": 0.48,
+          "support": 24
+        },
+        "angry": {
+          "precision": 0.5882,
+          "recall": 0.4167,
+          "f1-score": 0.4878,
+          "support": 24
+        },
+        "fearful": {
+          "precision": 0.7391,
+          "recall": 0.7083,
+          "f1-score": 0.7234,
+          "support": 24
+        },
+        "disgust": {
+          "precision": 0.4643,
+          "recall": 0.5417,
+          "f1-score": 0.5,
+          "support": 24
+        },
+        "surprised": {
+          "precision": 0.5294,
+          "recall": 0.75,
+          "f1-score": 0.6207,
+          "support": 24
+        }
+      },
+      "confusion_matrix": [
+        [
+          4,
+          0,
+          3,
+          3,
+          0,
+          0,
+          1,
+          1
+        ],
+        [
+          9,
+          7,
+          1,
+          6,
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          2,
+          0,
+          9,
+          1,
+          1,
+          3,
+          3,
+          5
+        ],
+        [
+          1,
+          1,
+          3,
+          12,
+          0,
+          1,
+          4,
+          2
+        ],
+        [
+          1,
+          0,
+          1,
+          0,
+          10,
+          0,
+          4,
+          8
+        ],
+        [
+          1,
+          1,
+          1,
+          3,
+          1,
+          17,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          3,
+          1,
+          5,
+          1,
+          13,
+          0
+        ],
+        [
+          0,
+          0,
+          3,
+          0,
+          0,
+          0,
+          3,
+          18
+        ]
+      ]
+    }
+  },
+  "ravdess_6class_test": {
+    "candidate_id": "svm_linear_balanced_c05",
+    "family": "SVM (Linear)",
+    "metrics": {
+      "n_samples": 132,
+      "accuracy": 0.5682,
+      "precision_macro": 0.5443,
+      "recall_macro": 0.5417,
+      "f1_macro": 0.5407,
+      "f1_weighted": 0.5662,
+      "per_class": {
+        "angry": {
+          "precision": 0.6818,
+          "recall": 0.625,
+          "f1-score": 0.6522,
+          "support": 24
+        },
+        "disgust": {
+          "precision": 0.5484,
+          "recall": 0.7083,
+          "f1-score": 0.6182,
+          "support": 24
+        },
+        "fear": {
+          "precision": 0.7391,
+          "recall": 0.7083,
+          "f1-score": 0.7234,
+          "support": 24
+        },
+        "happy": {
+          "precision": 0.4783,
+          "recall": 0.4583,
+          "f1-score": 0.4681,
+          "support": 24
+        },
+        "neutral": {
+          "precision": 0.2727,
+          "recall": 0.25,
+          "f1-score": 0.2609,
+          "support": 12
+        },
+        "sad": {
+          "precision": 0.5455,
+          "recall": 0.5,
+          "f1-score": 0.5217,
+          "support": 24
+        }
+      },
+      "confusion_matrix": [
+        [
+          15,
+          6,
+          0,
+          3,
+          0,
+          0
+        ],
+        [
+          4,
+          17,
+          0,
+          2,
+          0,
+          1
+        ],
+        [
+          1,
+          1,
+          17,
+          1,
+          2,
+          2
+        ],
+        [
+          1,
+          1,
+          4,
+          11,
+          5,
+          2
+        ],
+        [
+          0,
+          0,
+          1,
+          3,
+          3,
+          5
+        ],
+        [
+          1,
+          6,
+          1,
+          3,
+          1,
+          12
+        ]
+      ]
+    }
+  },
+  "crema_d_6class_test": {
+    "candidate_id": "svm_rbf_balanced_c2",
+    "family": "SVM (RBF)",
+    "metrics": {
+      "n_samples": 814,
+      "accuracy": 0.5885,
+      "precision_macro": 0.6004,
+      "recall_macro": 0.5872,
+      "f1_macro": 0.5869,
+      "f1_weighted": 0.5885,
+      "per_class": {
+        "angry": {
+          "precision": 0.845,
+          "recall": 0.7842,
+          "f1-score": 0.8134,
+          "support": 139
+        },
+        "disgust": {
+          "precision": 0.4731,
+          "recall": 0.5683,
+          "f1-score": 0.5163,
+          "support": 139
+        },
+        "fear": {
+          "precision": 0.6591,
+          "recall": 0.4173,
+          "f1-score": 0.511,
+          "support": 139
+        },
+        "happy": {
+          "precision": 0.5769,
+          "recall": 0.5396,
+          "f1-score": 0.5576,
+          "support": 139
+        },
+        "neutral": {
+          "precision": 0.5079,
+          "recall": 0.5378,
+          "f1-score": 0.5224,
+          "support": 119
+        },
+        "sad": {
+          "precision": 0.5402,
+          "recall": 0.6763,
+          "f1-score": 0.6006,
+          "support": 139
+        }
+      },
+      "confusion_matrix": [
+        [
+          109,
+          10,
+          0,
+          14,
+          6,
+          0
+        ],
+        [
+          4,
+          79,
+          7,
+          13,
+          10,
+          26
+        ],
+        [
+          2,
+          12,
+          58,
+          20,
+          13,
+          34
+        ],
+        [
+          10,
+          16,
+          16,
+          75,
+          14,
+          8
+        ],
+        [
+          4,
+          27,
+          4,
+          8,
+          64,
+          12
+        ],
+        [
+          0,
+          23,
+          3,
+          0,
+          19,
+          94
+        ]
+      ]
+    }
+  },
+  "cross_dataset": {
+    "crema_to_ravdess_test": {
+      "model": "crema_d_6class/svm_rbf_balanced_c2",
+      "metrics": {
+        "n_samples": 132,
+        "accuracy": 0.1818,
+        "precision_macro": 0.0303,
+        "recall_macro": 0.1667,
+        "f1_macro": 0.0513,
+        "f1_weighted": 0.0559,
+        "per_class": {
+          "angry": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1-score": 0.0,
+            "support": 24
+          },
+          "disgust": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1-score": 0.0,
+            "support": 24
+          },
+          "fear": {
+            "precision": 0.1818,
+            "recall": 1.0,
+            "f1-score": 0.3077,
+            "support": 24
+          },
+          "happy": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1-score": 0.0,
+            "support": 24
+          },
+          "neutral": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1-score": 0.0,
+            "support": 12
+          },
+          "sad": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1-score": 0.0,
+            "support": 24
+          }
+        },
+        "confusion_matrix": [
+          [
+            0,
+            0,
+            24,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            24,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            24,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            24,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            12,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            24,
+            0,
+            0,
+            0
+          ]
+        ]
+      }
+    },
+    "crema_to_ravdess_all": {
+      "model": "crema_d_6class/svm_rbf_balanced_c2",
+      "metrics": {
+        "n_samples": 1056,
+        "accuracy": 0.1818,
+        "precision_macro": 0.0303,
+        "recall_macro": 0.1667,
+        "f1_macro": 0.0513,
+        "f1_weighted": 0.0559,
+        "per_class": {
+          "angry": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1-score": 0.0,
+            "support": 192
+          },
+          "disgust": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1-score": 0.0,
+            "support": 192
+          },
+          "fear": {
+            "precision": 0.1818,
+            "recall": 1.0,
+            "f1-score": 0.3077,
+            "support": 192
+          },
+          "happy": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1-score": 0.0,
+            "support": 192
+          },
+          "neutral": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1-score": 0.0,
+            "support": 96
+          },
+          "sad": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1-score": 0.0,
+            "support": 192
+          }
+        },
+        "confusion_matrix": [
+          [
+            0,
+            0,
+            192,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            192,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            192,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            192,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            96,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            192,
+            0,
+            0,
+            0
+          ]
+        ]
+      }
+    },
+    "ravdess_to_crema_test": {
+      "model": "ravdess_6class/svm_linear_balanced_c05",
+      "metrics": {
+        "n_samples": 814,
+        "accuracy": 0.1769,
+        "precision_macro": 0.3583,
+        "recall_macro": 0.1731,
+        "f1_macro": 0.0679,
+        "f1_weighted": 0.0689,
+        "per_class": {
+          "angry": {
+            "precision": 1.0,
+            "recall": 0.0072,
+            "f1-score": 0.0143,
+            "support": 139
+          },
+          "disgust": {
+            "precision": 0.5,
+            "recall": 0.0072,
+            "f1-score": 0.0142,
+            "support": 139
+          },
+          "fear": {
+            "precision": 0.1757,
+            "recall": 0.9784,
+            "f1-score": 0.2979,
+            "support": 139
+          },
+          "happy": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1-score": 0.0,
+            "support": 139
+          },
+          "neutral": {
+            "precision": 0.0741,
+            "recall": 0.0168,
+            "f1-score": 0.0274,
+            "support": 119
+          },
+          "sad": {
+            "precision": 0.4,
+            "recall": 0.0288,
+            "f1-score": 0.0537,
+            "support": 139
+          }
+        },
+        "confusion_matrix": [
+          [
+            1,
+            1,
+            120,
+            0,
+            17,
+            0
+          ],
+          [
+            0,
+            1,
+            135,
+            0,
+            2,
+            1
+          ],
+          [
+            0,
+            0,
+            136,
+            0,
+            2,
+            1
+          ],
+          [
+            0,
+            0,
+            133,
+            0,
+            4,
+            2
+          ],
+          [
+            0,
+            0,
+            115,
+            0,
+            2,
+            2
+          ],
+          [
+            0,
+            0,
+            135,
+            0,
+            0,
+            4
+          ]
+        ]
+      }
+    },
+    "ravdess_to_crema_all": {
+      "model": "ravdess_6class/svm_linear_balanced_c05",
+      "metrics": {
+        "n_samples": 7441,
+        "accuracy": 0.1748,
+        "precision_macro": 0.245,
+        "recall_macro": 0.1717,
+        "f1_macro": 0.0748,
+        "f1_weighted": 0.0751,
+        "per_class": {
+          "angry": {
+            "precision": 0.7143,
+            "recall": 0.0118,
+            "f1-score": 0.0232,
+            "support": 1271
+          },
+          "disgust": {
+            "precision": 0.2841,
+            "recall": 0.0197,
+            "f1-score": 0.0368,
+            "support": 1271
+          },
+          "fear": {
+            "precision": 0.1782,
+            "recall": 0.9378,
+            "f1-score": 0.2995,
+            "support": 1271
+          },
+          "happy": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1-score": 0.0,
+            "support": 1271
+          },
+          "neutral": {
+            "precision": 0.0914,
+            "recall": 0.046,
+            "f1-score": 0.0612,
+            "support": 1087
+          },
+          "sad": {
+            "precision": 0.2021,
+            "recall": 0.015,
+            "f1-score": 0.0279,
+            "support": 1270
+          }
+        },
+        "confusion_matrix": [
+          [
+            15,
+            34,
+            960,
+            0,
+            253,
+            9
+          ],
+          [
+            1,
+            25,
+            1169,
+            2,
+            60,
+            14
+          ],
+          [
+            5,
+            8,
+            1192,
+            0,
+            54,
+            12
+          ],
+          [
+            0,
+            14,
+            1135,
+            0,
+            102,
+            20
+          ],
+          [
+            0,
+            2,
+            1015,
+            0,
+            50,
+            20
+          ],
+          [
+            0,
+            5,
+            1218,
+            0,
+            28,
+            19
+          ]
+        ]
+      }
+    },
+    "ravdess_excluded_classes_under_crema_model": {
+      "calm_predictions": {
+        "fear": 192
+      },
+      "surprised_predictions": {
+        "fear": 192
+      }
+    }
+  },
+  "top_rf_features": [
+    {
+      "feature": "rms_p90",
+      "importance": 0.015791
+    },
+    {
+      "feature": "rms_std",
+      "importance": 0.014135
+    },
+    {
+      "feature": "delta_mfcc_00_std",
+      "importance": 0.011249
+    },
+    {
+      "feature": "logmel_25_std",
+      "importance": 0.010148
+    },
+    {
+      "feature": "rms_mean",
+      "importance": 0.009617
+    },
+    {
+      "feature": "logmel_24_std",
+      "importance": 0.009489
+    },
+    {
+      "feature": "logmel_26_std",
+      "importance": 0.009188
+    },
+    {
+      "feature": "db_rms_std",
+      "importance": 0.008697
+    },
+    {
+      "feature": "logmel_25_mean",
+      "importance": 0.008397
+    },
+    {
+      "feature": "logmel_24_mean",
+      "importance": 0.007409
+    },
+    {
+      "feature": "logmel_29_mean",
+      "importance": 0.007344
+    },
+    {
+      "feature": "logmel_22_std",
+      "importance": 0.007262
+    },
+    {
+      "feature": "mfcc_02_std",
+      "importance": 0.006962
+    },
+    {
+      "feature": "logmel_23_std",
+      "importance": 0.006912
+    },
+    {
+      "feature": "mfcc_00_iqr",
+      "importance": 0.006894
+    },
+    {
+      "feature": "mfcc_00_std",
+      "importance": 0.006867
+    },
+    {
+      "feature": "logmel_17_mean",
+      "importance": 0.006713
+    },
+    {
+      "feature": "logmel_27_std",
+      "importance": 0.006405
+    },
+    {
+      "feature": "mfcc_00_mean",
+      "importance": 0.006361
+    },
+    {
+      "feature": "logmel_26_mean",
+      "importance": 0.006244
+    }
+  ]
+}

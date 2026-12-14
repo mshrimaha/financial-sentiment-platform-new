@@ -10,6 +10,12 @@ type Health = {
   status: string;
   version: string;
   models_loaded: boolean;
+  model_status?: {
+    phase3a_loaded?: boolean;
+    phase3b_loaded?: boolean;
+    phase3c_loaded?: boolean;
+  };
+  audio_emotion_available?: boolean;
   ocr_available: boolean;
   whisper_available: boolean;
   stt_engine?: string | null;
@@ -31,11 +37,25 @@ export default function AboutPage() {
 
   const capabilities = [
     {
-      name: "TF-IDF + 4 Classical Classifiers",
+      name: "Financial Text Sentiment (Phase 3A)",
       status: healthLoading ? "Checking" : health?.models_loaded ? "Active" : "Unavailable",
       tone: healthLoading ? ("slate" as const) : health?.models_loaded ? ("green" as const) : ("red" as const),
       ok: Boolean(health?.models_loaded),
-      detail: "Linear SVM, Logistic Regression, Multinomial NB, and Random Forest trained on 11,931 financial tweets.",
+      detail: "Balanced LinearSVC + audited baseline classifiers trained across 5 standardized financial corpora (34,554 clean rows).",
+    },
+    {
+      name: "Investor Emotion Classifier (Phase 3B)",
+      status: healthLoading ? "Checking" : health?.model_status?.phase3b_loaded ? "Active" : "Unavailable",
+      tone: healthLoading ? ("slate" as const) : health?.model_status?.phase3b_loaded ? ("green" as const) : ("amber" as const),
+      ok: Boolean(health?.model_status?.phase3b_loaded),
+      detail: "12-class StockEmotions Logistic Regression preserving literal Unicode emojis separately from market polarity.",
+    },
+    {
+      name: "General Audio Emotion (Phase 3C)",
+      status: healthLoading ? "Checking" : health?.audio_emotion_available ? "Active" : "Unavailable",
+      tone: healthLoading ? ("slate" as const) : health?.audio_emotion_available ? ("green" as const) : ("amber" as const),
+      ok: Boolean(health?.audio_emotion_available),
+      detail: "Speaker-disjoint 6-class SVM-RBF on RAVDESS + CREMA-D (242 acoustic features). Non-financial vocal emotion axis only.",
     },
     {
       name: "JWT Authentication & User Scoping",
@@ -66,11 +86,11 @@ export default function AboutPage() {
       detail: "Uses local openai-whisper when installed, with automatic offline faster-whisper fallback. Manual transcript override supported.",
     },
     {
-      name: "FinBERT / Audio Emotion Models",
+      name: "Visual Meme Classifier & FinBERT",
       status: "Not Bundled",
       tone: "slate" as const,
       ok: false,
-      detail: "Documented as future work; FinSentinel never simulates unimplemented neural outputs.",
+      detail: "Documented as exploratory/future work; textless images report no_text_detected rather than guessed sentiment.",
     },
   ];
 

@@ -1,0 +1,255 @@
+{
+  "coin_meme": {
+    "tokens_metadata": {
+      "file": "destription+finance.csv",
+      "rows": 3751,
+      "columns": [
+        "token_name",
+        "token_ticker",
+        "token_address",
+        "description",
+        "mCap",
+        "createdAt",
+        "bonding_completeTime"
+      ],
+      "unique_token_address": 3751,
+      "duplicate_token_address": 0,
+      "unique_token_ticker": 3391,
+      "missing_values": {
+        "token_name": 0,
+        "token_ticker": 0,
+        "token_address": 0,
+        "description": 527,
+        "mCap": 0,
+        "createdAt": 0,
+        "bonding_completeTime": 0
+      },
+      "duplicate_nonempty_descriptions": 17,
+      "mcap_numeric_valid": 3751,
+      "mcap_min": 3973.0,
+      "mcap_median": 4966.0,
+      "mcap_max": 1289408400.0
+    },
+    "comments_metadata": {
+      "file": "comments.csv.zip -> comments.csv",
+      "total_rows": 223228,
+      "columns": [
+        "user_name",
+        "comment",
+        "time_posted",
+        "likes",
+        "comment_id",
+        "token_address",
+        "token_name",
+        "token_ticker"
+      ],
+      "missing_comment_text": 1,
+      "duplicate_comment_rows": 14592,
+      "comment_id_unique_values": {
+        "[reply]": 223228
+      },
+      "unique_tokens_with_comments": 3589,
+      "tokens_in_desc_with_comments": 3520,
+      "tokens_in_desc_without_comments": 231,
+      "orphan_comment_tokens_not_in_desc": 69,
+      "comments_per_token_min": 1,
+      "comments_per_token_median": 17.0,
+      "comments_per_token_max": 1000,
+      "tokens_with_both_bullish_and_bearish_keywords_in_thread": 1971,
+      "exact_image_id_link_column_present": false,
+      "association_assessment": "Comments join strictly at the token_address level (multiple comments per token; comment_id='[reply]' on all rows), contain spam/bot/conflicting threads (1971 tokens have both bullish & bearish terms in comments), and describe coin trading chatter rather than the visual content or sentiment of the meme image."
+    },
+    "images": {
+      "total_real_images": 3584,
+      "readable_images": 3584,
+      "corrupt_images": 0,
+      "zip_directory_entries_ignored": 10,
+      "macosx_appledouble_sidecars_ignored": 3596,
+      "ds_store_files_ignored": 2,
+      "per_zip_summary": {
+        "image1.zip": {
+          "real_images": 359,
+          "macosx_sidecars": 360,
+          "ds_store": 0,
+          "corrupt": 0
+        },
+        "image2.zip": {
+          "real_images": 358,
+          "macosx_sidecars": 360,
+          "ds_store": 1,
+          "corrupt": 0
+        },
+        "image3.zip": {
+          "real_images": 359,
+          "macosx_sidecars": 360,
+          "ds_store": 0,
+          "corrupt": 0
+        },
+        "image4.zip": {
+          "real_images": 358,
+          "macosx_sidecars": 360,
+          "ds_store": 1,
+          "corrupt": 0
+        },
+        "image5.zip": {
+          "real_images": 359,
+          "macosx_sidecars": 360,
+          "ds_store": 0,
+          "corrupt": 0
+        },
+        "image6.zip": {
+          "real_images": 359,
+          "macosx_sidecars": 360,
+          "ds_store": 0,
+          "corrupt": 0
+        },
+        "image7.zip": {
+          "real_images": 358,
+          "macosx_sidecars": 359,
+          "ds_store": 0,
+          "corrupt": 0
+        },
+        "image8.zip": {
+          "real_images": 358,
+          "macosx_sidecars": 359,
+          "ds_store": 0,
+          "corrupt": 0
+        },
+        "image9.zip": {
+          "real_images": 358,
+          "macosx_sidecars": 359,
+          "ds_store": 0,
+          "corrupt": 0
+        },
+        "image10.zip": {
+          "real_images": 358,
+          "macosx_sidecars": 359,
+          "ds_store": 0,
+          "corrupt": 0
+        }
+      },
+      "copy_prefixed_filenames": 832,
+      "copy_and_noncopy_overlap_tokens": 832,
+      "matched_tokens_with_image": 2702,
+      "tokens_in_csv_missing_image": 1049,
+      "orphan_images_without_csv_token": 67,
+      "tokens_with_multiple_images": 832,
+      "unique_sha256_hashes": 2722,
+      "exact_sha256_duplicate_groups": 842,
+      "exact_sha256_excess_duplicate_files": 862,
+      "max_identical_sha256_cluster": 5,
+      "unique_dhash_hashes": 2710,
+      "perceptual_dhash_duplicate_groups": 847,
+      "perceptual_dhash_excess_files": 874,
+      "formats": {
+        "JPEG": 3584
+      },
+      "modes": {
+        "RGB": 3582,
+        "L": 2
+      },
+      "width_min_median_max": [
+        57,
+        599,
+        2048
+      ],
+      "height_min_median_max": [
+        59,
+        600,
+        2796
+      ],
+      "top_10_resolutions": [
+        {
+          "resolution": "500x500",
+          "count": 481
+        },
+        {
+          "resolution": "400x400",
+          "count": 364
+        },
+        {
+          "resolution": "1000x1000",
+          "count": 178
+        },
+        {
+          "resolution": "1080x1080",
+          "count": 136
+        },
+        {
+          "resolution": "1600x1600",
+          "count": 107
+        },
+        {
+          "resolution": "1024x1024",
+          "count": 103
+        },
+        {
+          "resolution": "640x640",
+          "count": 96
+        },
+        {
+          "resolution": "512x512",
+          "count": 90
+        },
+        {
+          "resolution": "1280x1280",
+          "count": 84
+        },
+        {
+          "resolution": "800x800",
+          "count": 42
+        }
+      ],
+      "aspect_ratio_counts": {
+        "square_0.9_to_1.1": 2723,
+        "landscape_gt_1.1": 428,
+        "portrait_lt_0.9": 433
+      },
+      "zero_sentiment_or_emotion_ground_truth_labels": true
+    }
+  },
+  "stickers_and_gifs": {
+    "reaction_gif": {
+      "actual_gif_files": 1,
+      "gif_details": [
+        {
+          "file": "hug.gif",
+          "size": "306x320",
+          "frames": 34,
+          "format": "GIF"
+        }
+      ],
+      "json_text_records": 22995,
+      "ids_json_records": 29710,
+      "unhydrated_gif_ids": 6715,
+      "domain": "general_twitter_reactions",
+      "trainable_visual_dataset": false
+    },
+    "telegram_stickers_examples": {
+      "actual_image_files": 3,
+      "png_details": [
+        {
+          "file": "1.png",
+          "size": "512x288",
+          "mode": "RGB",
+          "format": "PNG"
+        },
+        {
+          "file": "2.png",
+          "size": "512x512",
+          "mode": "RGB",
+          "format": "PNG"
+        },
+        {
+          "file": "3.png",
+          "size": "512x499",
+          "mode": "RGB",
+          "format": "PNG"
+        }
+      ],
+      "labels_available": false,
+      "domain": "general_stickers_sample",
+      "trainable_visual_dataset": false
+    }
+  }
+}

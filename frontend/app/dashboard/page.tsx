@@ -1,7 +1,6 @@
 "use client";
 import { useState } from "react";
 import Link from "next/link";
-import { motion, AnimatePresence } from "framer-motion";
 import {
   Activity,
   ArrowUpRight,
@@ -22,7 +21,7 @@ import {
   SentimentTrendLineChart,
 } from "@/components/Charts";
 import { Badge, EmptyState, ErrorState, SectionTitle, Skeleton, Stat } from "@/components/ui";
-import { AnimatedCounter, EASE_OUT, FadeIn } from "@/components/Motion";
+import { FadeIn } from "@/components/Motion";
 import { RequireAuth } from "@/lib/auth";
 import { fmtDate, sentimentColor } from "@/lib/api";
 import { useCachedQuery } from "@/lib/cache";
@@ -134,7 +133,7 @@ export default function DashboardPage() {
     <RequireAuth>
       <AppShell
         title="Overview"
-        subtitle="Workspace metrics from your persisted analyses and trained model benchmarks"
+        subtitle="Account-scoped sentiment analytics and baseline model diagnostics"
         actions={
           <button
             type="button"
@@ -162,84 +161,83 @@ export default function DashboardPage() {
           <ErrorState message={error} onRetry={refreshAll} />
         ) : (
           <FadeIn className="space-y-8">
-            {/* Quick Actions */}
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.07] pb-4">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.08] pb-4">
               <div className="flex flex-wrap gap-2">
                 <Link href="/analyze?tab=text" className="btn-ghost !py-1.5 text-xs">
                   <ScanSearch size={13} /> Analyze Text
                 </Link>
                 <Link href="/analyze?tab=image" className="btn-ghost !py-1.5 text-xs">
-                  <ImageIcon size={13} /> OCR Image
+                  <ImageIcon size={13} /> Image OCR
                 </Link>
                 <Link href="/models" className="btn-ghost !py-1.5 text-xs">
-                  <BarChart3 size={13} /> Benchmarks
+                  <BarChart3 size={13} /> Model Benchmarks
                 </Link>
               </div>
-              <span className="text-[11px] text-slate-500">Scoped to your authenticated account</span>
+              <span className="text-[11px] text-zinc-500">Scoped to your signed-in workspace</span>
             </div>
 
-            {/* KPI Strip */}
+            {/* KPI Summary Row */}
             <div className="grid grid-cols-2 gap-5 lg:grid-cols-5">
               <Stat
-                label="Total Analyses"
-                value={<AnimatedCounter value={total} />}
-                hint="All modalities"
+                label="Saved Analyses"
+                value={total.toLocaleString()}
+                hint="Across all modalities"
                 icon={<Activity size={14} />}
               />
               <Stat
-                label="Bullish"
-                value={<AnimatedCounter value={pos} />}
+                label="Bullish / Positive"
+                value={pos.toLocaleString()}
                 hint={`${total ? ((pos / total) * 100).toFixed(1) : "0.0"}% share`}
                 icon={<TrendingUp size={14} />}
                 accent="text-bull"
               />
               <Stat
-                label="Bearish"
-                value={<AnimatedCounter value={neg} />}
+                label="Bearish / Negative"
+                value={neg.toLocaleString()}
                 hint={`${total ? ((neg / total) * 100).toFixed(1) : "0.0"}% share`}
                 icon={<TrendingDown size={14} />}
                 accent="text-bear"
               />
               <Stat
                 label="Neutral"
-                value={<AnimatedCounter value={neu} />}
+                value={neu.toLocaleString()}
                 hint={`${total ? ((neu / total) * 100).toFixed(1) : "0.0"}% share`}
                 icon={<MessageSquare size={14} />}
-                accent="text-slate-400"
+                accent="text-zinc-400"
               />
               <Stat
                 label="Mean Confidence"
-                value={
-                  stats?.average_confidence != null ? (
-                    <AnimatedCounter value={stats.average_confidence * 100} decimals={1} suffix="%" />
-                  ) : (
-                    "—"
-                  )
+                value={stats?.average_confidence != null ? `${(stats.average_confidence * 100).toFixed(1)}%` : "—"}
+                hint={
+                  stats?.average_confidence != null
+                    ? "Calibrated model outputs"
+                    : total > 0
+                    ? "Uncalibrated margins"
+                    : "No predictions yet"
                 }
-                hint={stats?.average_confidence != null ? "Classified records" : "No predictions yet"}
                 icon={<Gauge size={14} />}
                 accent="text-cyan-light"
               />
             </div>
 
-            {/* Primary Focused Visual + Top Tickers */}
-            <div className="grid gap-8 border-t border-white/[0.07] pt-7 lg:grid-cols-12">
+            {/* Primary Analytics + Tracked Tickers */}
+            <div className="grid gap-8 border-t border-white/[0.08] pt-7 lg:grid-cols-12">
               <div className="lg:col-span-8">
                 <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
                   <div>
-                    <h2 className="text-[15px] font-semibold text-white">Sentiment visualization</h2>
-                    <p className="mt-0.5 text-xs text-slate-400">
+                    <h2 className="text-[15px] font-semibold text-white">Sentiment analytics</h2>
+                    <p className="mt-0.5 text-xs text-zinc-400">
                       {chartTab === "trend"
-                        ? "Daily analysis counts grouped by predicted sentiment"
+                        ? "Daily saved counts grouped by predicted sentiment polarity"
                         : chartTab === "sentiment"
-                        ? "Breakdown across your saved analyses"
+                        ? "Sentiment class breakdown across saved workspace records"
                         : chartTab === "modality"
-                        ? "Distribution across text, image, audio, and video"
-                        : "Twitter Financial News Sentiment corpus (11,931 tweets)"}
+                        ? "Submitted records across text, image, audio, and video"
+                        : "Reference training corpus label balance (Twitter Financial News)"}
                     </p>
                   </div>
 
-                  <div className="flex flex-wrap rounded-lg border border-white/[0.08] bg-navy-900 p-0.5 text-[11px]">
+                  <div className="flex flex-wrap rounded border border-white/[0.1] bg-navy-900 p-0.5 text-[11px]">
                     {CHART_TABS.map((t) => {
                       const active = chartTab === t.id;
                       return (
@@ -247,8 +245,8 @@ export default function DashboardPage() {
                           key={t.id}
                           type="button"
                           onClick={() => setChartTab(t.id)}
-                          className={`rounded-md px-2.5 py-1 font-medium transition-colors ${
-                            active ? "bg-accent text-white" : "text-slate-400 hover:text-slate-200"
+                          className={`rounded-sm px-2.5 py-1 font-medium transition-colors ${
+                            active ? "bg-zinc-100 text-zinc-950" : "text-zinc-400 hover:text-zinc-200"
                           }`}
                         >
                           {t.label}
@@ -258,78 +256,68 @@ export default function DashboardPage() {
                   </div>
                 </div>
 
-                <div className="rounded-xl border border-white/[0.08] bg-surface p-4">
-                  <AnimatePresence mode="wait">
-                    <motion.div
-                      key={chartTab}
-                      initial={{ opacity: 0, y: 4 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: -4 }}
-                      transition={{ duration: 0.16, ease: EASE_OUT }}
-                    >
-                      {chartTab === "trend" &&
-                        (trendData.length === 0 ? (
-                          <EmptyState
-                            title="No timeline data yet"
-                            description="Run analyses across one or more days to view sentiment trends over time."
-                            action={
-                              <Link href="/analyze" className="btn-primary text-xs">
-                                <ScanSearch size={14} /> Open Analyzer
-                              </Link>
-                            }
-                          />
-                        ) : (
-                          <SentimentTrendLineChart data={trendData} height={240} />
-                        ))}
+                <div className="panel p-4">
+                  {chartTab === "trend" &&
+                    (trendData.length === 0 ? (
+                      <EmptyState
+                        title="No activity history yet"
+                        description="Run an analysis on text, images, audio, or video to track sentiment over time."
+                        action={
+                          <Link href="/analyze" className="btn-primary text-xs">
+                            <ScanSearch size={14} /> Open Analyzer
+                          </Link>
+                        }
+                      />
+                    ) : (
+                      <SentimentTrendLineChart data={trendData} height={240} />
+                    ))}
 
-                      {chartTab === "sentiment" &&
-                        (sentimentData.length === 0 ? (
-                          <EmptyState
-                            title="No sentiment records yet"
-                            description="Analyze text, images, audio, or video to populate this distribution."
-                            action={
-                              <Link href="/analyze" className="btn-primary text-xs">
-                                <ScanSearch size={14} /> Open Analyzer
-                              </Link>
-                            }
-                          />
-                        ) : (
-                          <SentimentDonutChart data={sentimentData} height={240} />
-                        ))}
+                  {chartTab === "sentiment" &&
+                    (sentimentData.length === 0 ? (
+                      <EmptyState
+                        title="No sentiment records yet"
+                        description="Analyze content to populate your sentiment class distribution."
+                        action={
+                          <Link href="/analyze" className="btn-primary text-xs">
+                            <ScanSearch size={14} /> Open Analyzer
+                          </Link>
+                        }
+                      />
+                    ) : (
+                      <SentimentDonutChart data={sentimentData} height={240} />
+                    ))}
 
-                      {chartTab === "modality" &&
-                        (modalityData.length === 0 ? (
-                          <EmptyState
-                            title="No modalities recorded"
-                            description="Text, image, audio, and video breakdown appears here."
-                          />
-                        ) : (
-                          <ModalityBarChart data={modalityData} height={240} />
-                        ))}
+                  {chartTab === "modality" &&
+                    (modalityData.length === 0 ? (
+                      <EmptyState
+                        title="No modalities recorded"
+                        description="Submission counts by input modality appear here."
+                      />
+                    ) : (
+                      <ModalityBarChart data={modalityData} height={240} />
+                    ))}
 
-                      {chartTab === "corpus" && <CorpusDistributionBarChart data={datasetData} height={240} />}
-                    </motion.div>
-                  </AnimatePresence>
+                  {chartTab === "corpus" && <CorpusDistributionBarChart data={datasetData} height={240} />}
                 </div>
               </div>
 
               <div className="lg:col-span-4">
                 <SectionTitle
-                  title="Most analyzed tickers"
-                  subtitle="Cashtags &amp; symbols"
+                  title="Top tracked tickers"
+                  subtitle="Extracted $TICKER cashtags"
                   action={
-                    <Link href="/stocks" className="text-xs font-medium text-accent-light hover:underline">
-                      All tickers →
+                    <Link href="/stocks" className="text-xs font-medium text-zinc-300 hover:text-white hover:underline">
+                      View index →
                     </Link>
                   }
                 />
                 {!stats?.top_tickers?.length ? (
                   <EmptyState
                     title="No tickers tracked yet"
-                    description="Include $AAPL or specify a ticker symbol during analysis."
+                    description="Include $NVDA or enter a symbol in the analyzer to aggregate ticker coverage."
                   />
                 ) : (
-                  <ul className="divide-y divide-white/[0.06] border-y border-white/[0.07]">
+                  <ul className="divide-y divide-white/[0.06] border-y border-white/[0.08]">
                     {stats.top_tickers.slice(0, 7).map(([ticker, count], idx) => {
                       const max = stats.top_tickers[0][1] || 1;
                       return (
@@ -338,13 +326,13 @@ export default function DashboardPage() {
                             href={`/stocks?ticker=${encodeURIComponent(ticker)}`}
                             className="group flex items-center gap-3 py-2.5 transition-colors hover:bg-white/[0.02]"
                           >
-                            <span className="tabular w-4 font-mono text-[11px] text-slate-500">{idx + 1}</span>
+                            <span className="tabular w-4 font-mono text-[11px] text-zinc-500">{idx + 1}</span>
                             <span className="w-16 font-mono text-xs font-semibold text-white">${ticker}</span>
-                            <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-white/[0.07]">
-                              <div className="h-full rounded-full bg-accent" style={{ width: `${(count / max) * 100}%` }} />
+                            <div className="h-1.5 flex-1 overflow-hidden rounded-sm bg-white/[0.07]">
+                              <div className="h-full rounded-sm bg-zinc-200" style={{ width: `${(count / max) * 100}%` }} />
                             </div>
-                            <span className="tabular w-7 text-right font-mono text-xs text-slate-300">{count}</span>
-                            <ArrowUpRight size={13} className="text-slate-600 group-hover:text-accent-light" />
+                            <span className="tabular w-7 text-right font-mono text-xs text-zinc-300">{count}</span>
+                            <ArrowUpRight size={13} className="text-zinc-600 group-hover:text-zinc-200" />
                           </Link>
                         </li>
                       );
@@ -354,15 +342,15 @@ export default function DashboardPage() {
               </div>
             </div>
 
-            {/* Trained Classifiers Strip */}
+            {/* Baseline Models Summary */}
             {evalRows.length > 0 && (
-              <div className="border-t border-white/[0.07] pt-7">
+              <div className="border-t border-white/[0.08] pt-7">
                 <SectionTitle
-                  title="Trained classifiers"
-                  subtitle="80:20 evaluation on Twitter Financial News Sentiment"
+                  title="Reference classifier baselines"
+                  subtitle="Measured 80:20 held-out metrics (Twitter Financial News)"
                   action={
-                    <Link href="/models" className="text-xs font-medium text-accent-light hover:underline">
-                      Compare all models →
+                    <Link href="/models" className="text-xs font-medium text-zinc-300 hover:text-white hover:underline">
+                      Full benchmark table →
                     </Link>
                   }
                 />
@@ -370,9 +358,9 @@ export default function DashboardPage() {
                   {evalRows.map((m) => (
                     <div key={m.model} className="border-l border-white/[0.12] pl-3.5">
                       <p className="text-xs font-semibold text-white">{m.model}</p>
-                      <p className="mt-1 font-mono text-xs text-slate-400">
+                      <p className="mt-1 font-mono text-xs text-zinc-400">
                         Acc {(m.accuracy * 100).toFixed(2)}% ·{" "}
-                        <span className="text-slate-200">F1 {(m.f1_macro * 100).toFixed(2)}%</span>
+                        <span className="text-zinc-200">F1 {(m.f1_macro * 100).toFixed(2)}%</span>
                       </p>
                     </div>
                   ))}
@@ -380,24 +368,24 @@ export default function DashboardPage() {
               </div>
             )}
 
-            {/* Recent Activity */}
-            <div className="border-t border-white/[0.07] pt-7">
+            {/* Recent Ledger */}
+            <div className="border-t border-white/[0.08] pt-7">
               <SectionTitle
-                title="Recent activity"
-                subtitle="Select any record to view its complete breakdown"
+                title="Recent analyses"
+                subtitle="Select a record to inspect model outputs, tokens, and provenance"
                 action={
                   <Link href="/history" className="btn-ghost !py-1.5 text-xs">
-                    Full history
+                    All history
                   </Link>
                 }
               />
               {analyses.length === 0 ? (
                 <EmptyState
-                  title="No analyses recorded yet"
-                  description="Run your first financial text or media analysis to populate your workspace."
+                  title="No analyses saved"
+                  description="Run your first financial text or media analysis to populate your history ledger."
                   action={
                     <Link href="/analyze" className="btn-primary text-xs">
-                      <ScanSearch size={14} /> Analyze content
+                      <ScanSearch size={14} /> Open Analyzer
                     </Link>
                   }
                 />
@@ -405,23 +393,23 @@ export default function DashboardPage() {
                 <div className="overflow-x-auto border-y border-white/[0.08]">
                   <table className="w-full min-w-[680px]">
                     <thead>
-                      <tr className="border-b border-white/[0.08] text-[11px] uppercase tracking-wider text-slate-400">
+                      <tr className="border-b border-white/[0.08]">
                         <th className="th">Modality</th>
-                        <th className="th">Content / File</th>
+                        <th className="th">Input / File</th>
                         <th className="th">Sentiment</th>
                         <th className="th">Confidence</th>
                         <th className="th">Engagement</th>
-                        <th className="th">Timestamp</th>
+                        <th className="th">Date</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-white/[0.05]">
                       {analyses.slice(0, 8).map((a) => (
                         <tr key={a.id} className="transition-colors hover:bg-white/[0.025]">
                           <td className="td">
-                            <Badge tone="blue">{a.modality}</Badge>
+                            <Badge tone="slate">{a.modality}</Badge>
                           </td>
                           <td className="td max-w-[300px] truncate">
-                            <Link href={`/history/${a.id}`} className="font-medium text-slate-200 hover:text-accent-light">
+                            <Link href={`/history/${a.id}`} className="font-medium text-zinc-200 hover:text-white hover:underline">
                               {a.input_text || "(untitled)"}
                             </Link>
                           </td>
@@ -431,7 +419,7 @@ export default function DashboardPage() {
                                 {a.sentiment}
                               </span>
                             ) : (
-                              <span className="text-xs text-slate-500">unclassified</span>
+                              <span className="text-xs text-zinc-500">unclassified</span>
                             )}
                           </td>
                           <td className="tabular td font-mono text-xs">
@@ -440,7 +428,7 @@ export default function DashboardPage() {
                           <td className="tabular td font-mono text-xs">
                             {a.engagement_score != null ? a.engagement_score.toFixed(0) : "—"}
                           </td>
-                          <td className="td text-xs text-slate-400">{fmtDate(a.created_at)}</td>
+                          <td className="td text-xs text-zinc-400">{fmtDate(a.created_at)}</td>
                         </tr>
                       ))}
                     </tbody>
@@ -449,8 +437,8 @@ export default function DashboardPage() {
               )}
             </div>
 
-            <p className="text-[11px] text-slate-500">
-              {stats?.note} Reactions and emojis are tracked on separate axes and never vote on directional sentiment.
+            <p className="text-[11px] text-zinc-500">
+              {stats?.note || "All figures reflect live workspace records."} Investor affect and vocal emotion remain independent from directional market sentiment.
             </p>
           </FadeIn>
         )}

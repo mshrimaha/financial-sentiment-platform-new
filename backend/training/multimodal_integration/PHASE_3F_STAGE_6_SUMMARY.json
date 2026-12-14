@@ -1,0 +1,66 @@
+{
+  "stage": "Phase 3F Stage 6 Frontend Build & Live Browser Verification",
+  "overall_status": "PARTIAL PASS",
+  "validated_at_utc": "2026-12-13T16:42:04Z",
+  "frontend_dependency_install": {
+    "status": "PASS",
+    "command": "npm.cmd ci",
+    "packages_added": 147,
+    "audited": 148,
+    "duration_s": 28,
+    "lockfile_matched_package_json": true
+  },
+  "typescript_validation": {
+    "status": "PASS",
+    "command": "npm.cmd exec tsc -- --noEmit",
+    "errors": 0
+  },
+  "production_build": {
+    "status": "PASS",
+    "command": "npm.cmd run build",
+    "next_version": "14.2.15",
+    "static_pages_generated": "21/21",
+    "first_load_js_shared_kb": 87.5,
+    "bug_fixed_during_build": "Removed failing build-time next/font/google loader call in frontend/app/layout.tsx (@next/font/google TypeError at loader.js:112) and added CSS custom property fallbacks in frontend/app/globals.css"
+  },
+  "live_server_http_and_proxy_validation": {
+    "status": "PASS",
+    "next_server": "http://localhost:3000 (next start -p 3000)",
+    "fastapi_server": "http://127.0.0.1:8000 (uvicorn app.main:app)",
+    "ssr_routes_verified_200": ["/", "/login", "/register", "/analyze", "/analysis", "/history", "/dashboard", "/models", "/reports", "/stocks"],
+    "proxy_five_modalities_verified": ["text", "emoji", "image_ocr", "audio_emotion_plus_manual_transcript", "video_frames_plus_audio_emotion"],
+    "proxied_media_preview_fetch": "PASS (/be/uploads/images/... and /be/uploads/frames/... -> 200 OK)",
+    "history_detail_dashboard_csv_pdf_delete_via_proxy": "PASS"
+  },
+  "interactive_chrome_browser_qa": {
+    "status": "BLOCKED / NOT EXECUTED",
+    "subagent_conversation_id": "9fc34a02-c3ba-4aea-abf1-6b63761543be",
+    "blocker": "Chrome DevTools MCP could not connect because Chrome remote debugging was not active and DevToolsActivePort did not exist at C:\\Users\\Mahashree M\\AppData\\Local\\Google\\Chrome\\User Data\\DevToolsActivePort",
+    "unverified_in_live_browser": [
+      "Client-side React DOM interaction & click flows across the 5 tabs",
+      "Real browser CSS media queries / scrollWidth at desktop (1440x900) and mobile (390x844)",
+      "Browser console / XHR upload progress bar visual rendering"
+    ]
+  },
+  "backend_regression_and_integrity": {
+    "stage5_e2e_suite": "PASS (25/25 persisted analyses, 5/5 concurrent mixed requests)",
+    "artifact_and_dataset_sha256_verified_count": 23,
+    "all_unchanged": true
+  },
+  "bugs_discovered_and_fixed": [
+    {
+      "id": "BUG-S6-1",
+      "file": "frontend/app/layout.tsx + frontend/app/globals.css",
+      "issue": "next build failed on TypeError: Cannot read properties of null (reading '1') inside next/dist/compiled/@next/font/dist/google/loader.js:112 during Plus_Jakarta_Sans / JetBrains_Mono Google font fetch",
+      "fix": "Replaced build-time next/font/google calls in frontend/app/layout.tsx with CSS custom property font stacks (--font-sans and --font-mono) in frontend/app/globals.css; re-ran tsc --noEmit and next build -> 21/21 pages built cleanly"
+    }
+  ],
+  "files_modified": [
+    "frontend/app/layout.tsx",
+    "frontend/app/globals.css"
+  ],
+  "files_created": [
+    "backend/training/multimodal_integration/PHASE_3F_STAGE_6_REPORT.md",
+    "backend/training/multimodal_integration/PHASE_3F_STAGE_6_SUMMARY.json"
+  ]
+}

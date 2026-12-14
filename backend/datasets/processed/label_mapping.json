@@ -1,0 +1,116 @@
+{
+  "schema_version": "1.0",
+  "unified_financial_sentiment": {
+    "Positive": 1,
+    "Neutral": 0,
+    "Negative": -1,
+    "notes": "Applied exclusively to financial-domain text/emoji datasets with verified sentiment ground truth."
+  },
+  "per_dataset_mappings": {
+    "twitter_financial_news": {
+      "raw_to_canonical": {
+        "0": "negative (-1, Bearish)",
+        "1": "positive (1, Bullish)",
+        "2": "neutral (0, Neutral)"
+      },
+      "axis": "financial_sentiment"
+    },
+    "financial_phrasebank": {
+      "raw_to_canonical": {
+        "positive": 1,
+        "neutral": 0,
+        "negative": -1
+      },
+      "axis": "financial_sentiment"
+    },
+    "fiqa_2018": {
+      "raw_to_canonical": {
+        "0": "positive (1, verified sentiment_score > +0.10)",
+        "1": "neutral (0, verified sentiment_score in [-0.10, +0.10])",
+        "2": "negative (-1, verified sentiment_score < -0.10)"
+      },
+      "axis": "financial_sentiment",
+      "polarity_note": "Inverted relative to twitter_financial_news; verified directly against continuous sentiment_score."
+    },
+    "stockemotions": {
+      "raw_sentiment_to_canonical": {
+        "bullish": 1,
+        "bearish": -1
+      },
+      "emotion_categories_12": [
+        "ambiguous",
+        "amusement",
+        "anger",
+        "anxiety",
+        "belief",
+        "confusion",
+        "depression",
+        "disgust",
+        "excitement",
+        "optimism",
+        "panic",
+        "surprise"
+      ],
+      "axis": "financial_sentiment + investor_emotion (kept separate)"
+    },
+    "sentfin_1_0": {
+      "raw_to_canonical": {
+        "positive": 1,
+        "neutral": 0,
+        "negative": -1
+      },
+      "headline_mixed_tag": "mixed (sentiment_mapped=null for 1,233 conflicting multi-entity headlines)",
+      "axis": "entity_financial_sentiment"
+    },
+    "tweet_eval_semeval": {
+      "emoji": "20 emoji classes (0-19 via emoji/mapping.txt); general_emotion_only=true",
+      "emotion": {
+        "0": "anger",
+        "1": "joy",
+        "2": "optimism",
+        "3": "sadness"
+      },
+      "sentiment": {
+        "0": "negative",
+        "1": "neutral",
+        "2": "positive"
+      },
+      "axis": "general_affect_only (NOT financial sentiment)"
+    },
+    "ravdess_audio_speech": {
+      "emotion_codes": {
+        "01": "neutral",
+        "02": "calm",
+        "03": "happy",
+        "04": "sad",
+        "05": "angry",
+        "06": "fearful",
+        "07": "disgust",
+        "08": "surprised"
+      },
+      "intensity_codes": {
+        "01": "normal",
+        "02": "strong"
+      },
+      "axis": "general_vocal_emotion_only (financial_sentiment_ground_truth=false)"
+    },
+    "crema_d_audio": {
+      "emotion_codes": {
+        "ANG": "angry",
+        "DIS": "disgust",
+        "FEA": "fearful",
+        "HAP": "happy",
+        "NEU": "neutral",
+        "SAD": "sad"
+      },
+      "intensity_codes": {
+        "LO": "low",
+        "MD": "medium",
+        "HI": "high",
+        "XX": "unspecified",
+        "X": "unspecified_filename_typo"
+      },
+      "axis": "general_vocal_emotion_only (financial_sentiment_ground_truth=false)"
+    }
+  }
+}

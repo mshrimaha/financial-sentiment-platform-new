@@ -137,9 +137,9 @@ export function useCachedQuery<T>(
   const maxAgeMs = opts.maxAgeMs ?? 10 * 60 * 1000;
   const enabled = opts.enabled ?? true;
 
-  const initialSnap = path && enabled ? getCachedSnapshot<T>(path, userScoped, maxAgeMs) : null;
-  const [data, setData] = useState<T | null>(initialSnap?.data ?? null);
-  const [loading, setLoading] = useState<boolean>(Boolean(path && enabled && !initialSnap));
+  // Keep initial SSR & client hydration identical; hydrate synchronously in mount effect to prevent React #418/#425
+  const [data, setData] = useState<T | null>(null);
+  const [loading, setLoading] = useState<boolean>(Boolean(path && enabled));
   const [validating, setValidating] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
   const mounted = useRef(true);

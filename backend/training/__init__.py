@@ -1,0 +1,1 @@
+"""FinSentinel training package."""

@@ -1,0 +1,169 @@
+{
+  "stage": "Phase 3F Stage 5 Complete End-to-End Integration Validation",
+  "overall_status": "PARTIAL PASS",
+  "backend_validation_status": "PASS",
+  "frontend_build_status": "NOT EXECUTED (frontend/node_modules absent under no-install constraint)",
+  "validated_at_utc": "2026-12-13T16:34:28Z",
+  "ready_for_controlled_demonstration": true,
+  "environment": {
+    "python_version": "3.11.9",
+    "os": "Windows (nt)",
+    "fastapi": "0.115.0",
+    "scikit_learn": "1.5.2",
+    "joblib": "1.6.0",
+    "numpy": "1.26.4",
+    "opencv": "4.10.0",
+    "pillow": "10.4.0",
+    "node_version": "v24.21.0",
+    "npm_version": "11.19.0",
+    "ffmpeg_available": true,
+    "ffmpeg_source": "imageio-ffmpeg",
+    "ocr_available": true,
+    "ocr_engine": "RapidOCR (ONNX)",
+    "stt_available": false,
+    "stt_reason": "Neither faster-whisper nor openai-whisper is installed",
+    "frontend_node_modules_present": false
+  },
+  "tested_endpoints": {
+    "public_and_info": [
+      "GET /api/health",
+      "GET /api/info",
+      "GET /api/models/info",
+      "GET /api/models/results",
+      "GET /api/datasets/builtin",
+      "GET /api/datasets/preview",
+      "GET /api/stocks",
+      "GET /api/research/articles"
+    ],
+    "auth": [
+      "POST /api/auth/register",
+      "POST /api/auth/login",
+      "GET /api/auth/me",
+      "401 unauthenticated rejection on protected routes"
+    ],
+    "analysis": [
+      "POST /api/analyze/text",
+      "POST /api/analyze/multimodal",
+      "POST /api/analyze/audio",
+      "POST /api/analyze/image",
+      "POST /api/analyze/video"
+    ],
+    "persistence_and_reports": [
+      "GET /api/analyses",
+      "GET /api/analyses/{id}",
+      "DELETE /api/analyses/{id}",
+      "GET /api/dashboard/stats",
+      "GET /api/stocks/{ticker}",
+      "GET /api/collection/records",
+      "GET /api/collection/agreement",
+      "GET /api/collection/methodology",
+      "GET /api/datasets/user",
+      "GET /api/reports",
+      "GET /api/reports/export-csv",
+      "POST /api/reports/generate-pdf"
+    ]
+  },
+  "modality_results": {
+    "text": "PASS",
+    "emoji": "PASS",
+    "audio": "PASS",
+    "image": "PASS",
+    "video": "PASS"
+  },
+  "regression_suites": {
+    "stage_1_text_emoji": "PASS (5/5 parity max_diff=0.0, routes & missing-artifact checks)",
+    "stage_2_audio_emotion": "PASS (Phase 3C parity max_diff=0.0, silence/limits/manual transcript)",
+    "stage_3_image_ocr": "PASS (CoinMeme + RapidOCR parity, bomb/corrupt/oversize checks)",
+    "stage_4_video": "PASS (AV+OCR+audio parity, no-audio/silent-track, frame cap, partial failure)"
+  },
+  "cross_modality_and_failures": {
+    "prediction_separation_enforced": true,
+    "audio_emotion_excluded_from_fusion": true,
+    "ocr_confidence_never_mapped_to_sentiment_confidence": true,
+    "video_level_sentiment_available": false,
+    "visual_sentiment_available": false,
+    "partial_failure_ocr_crash_keeps_audio": "PASS",
+    "missing_phase3a_keeps_phase3b_investor_emotion": "PASS",
+    "timeout_cleanup_audio_and_video_504": "PASS"
+  },
+  "database_validation": {
+    "total_analyses_created_and_verified": 25,
+    "unique_ids": 25,
+    "modality_counts": {
+      "audio": 5,
+      "image": 6,
+      "text": 11,
+      "video": 3
+    },
+    "media_upload_rows": 14,
+    "dashboard_stats_match": true,
+    "csv_export_bytes": 5471,
+    "pdf_report_bytes": 3293,
+    "delete_verified_404": true
+  },
+  "performance_and_concurrency": {
+    "cold_model_load_ms": 217.46,
+    "warm_text_route_ms": 42.91,
+    "warm_emoji_text_route_ms": 41.41,
+    "warm_audio_route_ms": 143.42,
+    "cold_image_ocr_route_ms": 3775.77,
+    "warm_image_ocr_route_ms": 2000.72,
+    "warm_video_route_ms": 3562.73,
+    "rss_after_ml_models_mb": 151.1,
+    "rss_after_ml_and_rapidocr_mb": 214.9,
+    "concurrent_mixed_requests": 5,
+    "concurrent_modalities": ["text x3", "audio x1", "image x1"],
+    "concurrent_all_200_ok": true,
+    "concurrent_elapsed_ms": 1788.57,
+    "total_stage5_cpu_time_s": 134.31
+  },
+  "bugs_discovered_and_fixed": [
+    {
+      "id": "BUG-1",
+      "file": "backend/app/main.py",
+      "issue": "POST /api/analyze/audio asyncio.TimeoutError handler removed temp WAV but leaked the uploaded audio file in uploads/audio/",
+      "fix": "Added deterministic removal of uploaded path on asyncio.TimeoutError; verified by 504 timeout test with zero leftover files."
+    },
+    {
+      "id": "BUG-2",
+      "file": "frontend/app/analyze/page.tsx",
+      "issue": "Analyzer page exposed only 4 tabs (text, image, audio, video) without a dedicated Emoji modality tab or ?tab=emoji deep link",
+      "fix": "Added 5th 'Emoji / Affect' tab with quick-insert financial emoji chips, emoji presets, ?tab=emoji support, and separated Stage 1 Phase 3A/3B rendering."
+    },
+    {
+      "id": "BUG-3",
+      "file": "frontend/app/history/[id]/page.tsx",
+      "issue": "History detail view omitted persisted raw_metadata.audio_emotion, investor_emotion/aggregated_frame_emotion, frame_analyses timestamps, and LinearSVC decision margins when confidence was null",
+      "fix": "Added clean display blocks for stored voice emotion, investor emotion, video sampled frame timestamps, and uncalibrated decision margins."
+    }
+  ],
+  "artifact_integrity": {
+    "verified_files_count": 23,
+    "all_unchanged": true,
+    "sha256_prefixes_16": {
+      "backend/training/models/best_model.joblib": "d1d7f11654d3a35c",
+      "backend/training/models/best_logreg.joblib": "4410658cd2a098a8",
+      "backend/training/models/tfidf_vectorizer.joblib": "1c1d6bbdf8014fe1",
+      "backend/training/models/model_metadata.json": "6199b7b2ab7aee22",
+      "backend/training/investor_emotion/models/best_model_bundle.joblib": "74fd42e65bdc2c86",
+      "backend/training/investor_emotion/models/model_metadata.json": "2d41308d817cf3d3",
+      "backend/training/audio_emotion/models/best_model_bundle.joblib": "60efdfdef6e263ba",
+      "backend/training/audio_emotion/models/model_metadata.json": "374bd0a3184f0955",
+      "backend/training/image_analysis/reports/PHASE_3D_IMAGE_ANALYSIS_REPORT.md": "d854c75c16aa85e3",
+      "backend/training/image_analysis/reports/annotation_sample_120.csv": "c0b5c035c893d8eb",
+      "backend/datasets/processed/text/unified_financial_text.csv": "c047606a7e6168eb",
+      "backend/datasets/processed/emoji/stockemotions_emoji/data.csv": "8996f5139479363b",
+      "backend/datasets/processed/audio/crema_d_audio/data.csv": "5fab8a87093fe0e6",
+      "backend/datasets/processed/audio/ravdess_audio_speech/data.csv": "fe1237d4ed756acf",
+      "backend/training/data/train.csv": "3f28ddee8d0b3442",
+      "backend/training/data/validation.csv": "47c8b51de0f61c48",
+      "backend/training/data/test.csv": "809e6a561f088ee6",
+      "backend/training/investor_emotion/data/train.csv": "499a03ce2a25c52e",
+      "backend/training/investor_emotion/data/validation.csv": "67dfeae2e0340f19",
+      "backend/training/investor_emotion/data/test.csv": "967377f3c74d3285",
+      "backend/training/audio_emotion/data/combined_6class_train.csv": "fedf1235beef1674",
+      "backend/training/audio_emotion/data/combined_6class_validation.csv": "61c0e2189bc2352e",
+      "backend/training/audio_emotion/data/combined_6class_test.csv": "5421d8e3a244f8c5"
+    }
+  }
+}

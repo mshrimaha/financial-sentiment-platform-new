@@ -1,0 +1,120 @@
+{
+  "corpus_wide_readable_images": 3584,
+  "corpus_unique_sha256_images": 2722,
+  "corpus_color_stats": {
+    "mean_brightness_0_255": 124.49,
+    "mean_saturation_proxy": 51.02,
+    "mean_rgb": [
+      134.76,
+      123.82,
+      114.89
+    ]
+  },
+  "ocr_sample": {
+    "sample_size": 300,
+    "sampling_method": "Deterministic stratified 30 unique-SHA256 images per zip archive (image1..10.zip, seed=42)",
+    "engine": "RapidOCR (ONNXRuntime CPU)",
+    "elapsed_sec": 308.49,
+    "any_ocr_token_count": 104,
+    "any_ocr_token_pct": 34.67,
+    "meaningful_alpha_text_count": 61,
+    "meaningful_alpha_text_pct": 20.33,
+    "text_rich_3plus_words_count": 31,
+    "text_rich_3plus_words_pct": 10.33,
+    "ocr_confidence_mean": 91.54,
+    "crypto_or_ticker_cue_count": 15,
+    "chart_or_numeric_cue_count": 0,
+    "explicit_bullish_word_cue_count": 1,
+    "explicit_bearish_word_cue_count": 0,
+    "chart_like_visual_heuristic_count": 100,
+    "vivid_green_dominant_gt5pct": 44,
+    "vivid_red_dominant_gt5pct": 150
+  },
+  "sample_ocr_extractions": [
+    {
+      "image_id": "5bpeLGZAUgDX8zLDKwpETtwdwx15dct9GJ7od3Zuc4kZ",
+      "token_ticker": "HTML",
+      "ocr_confidence": 96.87,
+      "ocr_word_count": 227,
+      "ocr_text": "Lasagna 1 lb.sweetItalian sausage 1 tsp. Italian seasoning 3/ Ib. ground beef 1/4 tsp. pepper 1/c.minced onion 4 tbsp. chopped parsley 2 cloves crushed garlic 12 lasagna noodles 28oz.crushed tomatoes 16 oz.ricotta cheese 12 oz. tomato paste 1egg 7 oz.tomato sauce 1 tbsp. salt (for meat) 1/2 c. water 12 tsp. salt (for cheese) 2 tbsp. sugar 31b.mozzarella cheese 1 % tsp. dried basil leaves 3/ c. grated Parmesan 1.Preheat oven to375°. 2. Brown sausage, ground beef, onion, and garlic. Add tomatoes, tomato paste, tomato sauce, and water. Add sugar, basil, Italian seasoning, salt, pepper, and half the parsley. Simmer 2 hours. 3.Boil lasagna noodles for 8 to 10 minutes.Drain and rinse with cold water.Set onto waxed paper. 4. In a mixing bowl, combine ricotta cheese with egg, remaining parsley, and % teaspoon salt. 5. Spread 1 % c. meat sauce in the bottom of a 9\"x 13\" baking dish. Arrange 6 noodles lengthwise and spread with % of the ricotta cheese mixture and top with a third of the mozzarella and sprinkle with % c. of parmesan.Repeat layers and topwith remaining mozzarella and parmesan. 6.Cover with non-stick sprayed foil and bake for 25 minutes. Remove foil and bake an additional 25 minutes. Cool for 15 minutes before serving. StephanieRobinson"
+    },
+    {
+      "image_id": "5uQHf16vCuwv79EYGqphLa6mKFfoynVs6DyhcKUipump",
+      "token_ticker": "Guido",
+      "ocr_confidence": 97.19,
+      "ocr_word_count": 36,
+      "ocr_text": "carlo_garofalo·Follow carlo_garofaloEdited·93w “BestFriend”-50Cent#guidomans iluvmyson619w Doyou guys still haveGuido? 3likes Reply janelcaputo1219w Whereisguido?Doustill have him?Hewassohandsome 1like Reply debneds19w NeverseeGuido,whereishe? 1like Reply tastykakes8123w Whyhaven'tweseenguidoan M 925likes October3,2022"
+    },
+    {
+      "image_id": "8n8gwZkBvWtdsTXcG4qTpRUKHd7twcQu5dL7WuZipump",
+      "token_ticker": "PAC",
+      "ocr_confidence": 96.72,
+      "ocr_word_count": 24,
+      "ocr_text": "Watcher.Guru Subscribe @WatcherGuru JUST IN:ElonMuskdonatestosuper political action committee workingto elect Donald Trump as Us President,Bloomberg reports. 0:41.13Jul24.3,644Views"
+    },
+    {
+      "image_id": "Ab6c1CRrDizcLN3tmPhwhE1CYzht3dg14JvdzS3Npump",
+      "token_ticker": "GMC",
+      "ocr_confidence": 96.13,
+      "ocr_word_count": 18,
+      "ocr_text": "Largo di Torre Argentina Roundel ArtsPhotography Street View-Apr2017 Maria Sopra Minerva diTorre Argentina Altare della Pat Google"
+    },
+    {
+      "image_id": "B6sRkzZU7eG9FnoeBfALVg82LExzv4aGX8tbsfztpump",
+      "token_ticker": "TIM",
+      "ocr_confidence": 94.7,
+      "ocr_word_count": 15,
+      "ocr_text": "TAMPON TIM 20 SUPER BACKUP ASORBENCY/OEOREDABSORPTIOA/ ABSORHENCA PROTECTION PROTECTIONSUPPLEMENTAIRE UNSCENTED NONPARFUMES SINFRAGANCIA 20TAMPONSTAMPONES CARDBOARDAPPUCATORAPPLICATEURENCARTON"
+    },
+    {
+      "image_id": "9FTX8zmQ5PRwGRQz6QLQjGoZJnN2uN8DUFr3DMd4pump",
+      "token_ticker": "STONKS",
+      "ocr_confidence": 90.22,
+      "ocr_word_count": 12,
+      "ocr_text": "NLEASHTHEBEA Warning Your computer pUesnlAesey needs to be hit several times. OK"
+    },
+    {
+      "image_id": "E4cUpoyd3SoEmNzUMzQXpKA7E73HSdytkCnV7UWxpump",
+      "token_ticker": "ELIGIUS",
+      "ocr_confidence": 98.52,
+      "ocr_word_count": 10,
+      "ocr_text": "messages found in block transaction hash/id: c29646db7e...cd9645e3f3 Eligius"
+    },
+    {
+      "image_id": "HJDV9yeKDnTcUs1vXeFjaDCjmV1HkP5SydmWtpJ8pump",
+      "token_ticker": "Dreez",
+      "ocr_confidence": 97.89,
+      "ocr_word_count": 10,
+      "ocr_text": "D dreez online Mute for me View profile Send message"
+    },
+    {
+      "image_id": "FoZd7gGNNwRa45chsavZf35wtGZfjuReqWv7ZdhPpump",
+      "token_ticker": "₿uy",
+      "ocr_confidence": 95.23,
+      "ocr_word_count": 9,
+      "ocr_text": "MichaelSaylor @saylor SellBuy 3:01PM-Jun30,2024·27.2KViews"
+    },
+    {
+      "image_id": "8ar1TiS6grTopSFWMt2UyTGVjD1F5eLWQExSHNJtpump",
+      "token_ticker": "GM",
+      "ocr_confidence": 95.08,
+      "ocr_word_count": 9,
+      "ocr_text": "CZ BNB @cz_binance gm 5:54AM-Sep28,2024"
+    },
+    {
+      "image_id": "416N3SBcLsTvPqiP84YDGXzCK3Av7BHGcRFEYC42pump",
+      "token_ticker": "BANNED",
+      "ocr_confidence": 97.48,
+      "ocr_word_count": 7,
+      "ocr_text": "PAULY @PaulyOx Account suspended X suspendsaccountswhichviolate theXRules"
+    },
+    {
+      "image_id": "aDESrBURvu1jcx1WpszEzvFDEhFK2R5vqrgFd2Qpump",
+      "token_ticker": "WGS",
+      "ocr_confidence": 92.41,
+      "ocr_word_count": 7,
+      "ocr_text": "GREAT BRIT KENYA E PARIS202 HODCKISO 5"
+    }
+  ],
+  "extracted_visual_info_kept_separate_from_sentiment": true
+}

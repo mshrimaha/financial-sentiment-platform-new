@@ -1,0 +1,60 @@
+{
+  "report": "FinSentinel Dataset Portal & Documentation Implementation",
+  "validated_at_utc": "2026-12-14T14:46:30Z",
+  "overall_status": "PASS",
+  "registry_summary": {
+    "total_catalogued": 19,
+    "available_locally": 14,
+    "financial_text_datasets": 5,
+    "image_sticker_gif_datasets": 7,
+    "audio_datasets": 4,
+    "video_related_resources": 3,
+    "used_for_model_training": 7,
+    "local_downloadable": 5
+  },
+  "checks": {
+    "python_py_compile": "PASS",
+    "typescript_tsc_noEmit": "PASS",
+    "next_production_build": "PASS (21/21 routes)",
+    "http_registry_and_download_safety": {
+      "status": "PASS",
+      "permitted_local_downloads_verified": [
+        "twitter_financial_news",
+        "financial_phrasebank",
+        "fiqa_2018",
+        "sentfin_1_0",
+        "coin_meme"
+      ],
+      "restricted_or_partial_403_verified_count": 14,
+      "traversal_nonexistent_404_verified": true,
+      "legacy_datasets_endpoints": "PASS"
+    },
+    "chrome_cdp_live_ui_qa": {
+      "status": "PASS",
+      "initial_cards": 19,
+      "category_filters_tested": 8,
+      "search_filter_verified": true,
+      "detail_modals_verified": [
+        "Twitter Financial News Sentiment",
+        "ReactionGIF",
+        "FMSA-SC"
+      ],
+      "browser_proxy_download_fiqa": 200,
+      "browser_proxy_download_stockemotions": 403,
+      "desktop_1440x900_overflow_px": -10,
+      "mobile_390x844_overflow_px": 0,
+      "console_error_count": 0,
+      "exception_count": 0,
+      "other_routes_verified": ["/analyze", "/dashboard", "/models", "/history"]
+    },
+    "stage5_backend_regression": "PASS (25/25 persisted analyses, 5/5 concurrent)",
+    "artifact_integrity_sha256": {
+      "verified_count": 23,
+      "all_unchanged": true
+    },
+    "relative_markdown_links": {
+      "DATASETS_README.md": "22/22 valid",
+      "README.md": "27/27 valid"
+    }
+  }
+}

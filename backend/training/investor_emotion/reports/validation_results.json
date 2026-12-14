@@ -1,0 +1,4969 @@
+{
+  "generated_at": "2026-12-13T15:28:37.174222+00:00",
+  "selection_criterion": "validation_macro_f1",
+  "test_set_touched": false,
+  "transformer_check": {
+    "available": false,
+    "model_candidates": [
+      "j-hartmann/emotion-english-distilroberta-base",
+      "cardiffnlp/twitter-roberta-base-emotion"
+    ],
+    "status": "skipped_unavailable_in_environment",
+    "reason": "torch: No module named 'torch'; transformers: No module named 'transformers'"
+  },
+  "best_overall_run_id": "exp_c_separate_emoji__logreg_balanced_c1",
+  "best_logreg_run_id": "exp_c_separate_emoji__logreg_balanced_c1",
+  "best_linear_svm_run_id": "exp_a_with_emoji__linsvm_balanced_c05",
+  "runs": [
+    {
+      "experiment": "exp_a_with_emoji",
+      "experiment_label": "Experiment A: Original text with emojis",
+      "run_id": "exp_a_with_emoji__logreg_unweighted_c1",
+      "id": "logreg_unweighted_c1",
+      "family": "Logistic Regression",
+      "class_weight": null,
+      "C": 1.0,
+      "max_iter": 1000,
+      "n_features": 17859,
+      "train_time_s": 4.486,
+      "val_inference_time_s": 0.0,
+      "accuracy": 0.391,
+      "precision_macro": 0.4602,
+      "recall_macro": 0.3342,
+      "f1_macro": 0.355,
+      "f1_weighted": 0.3762,
+      "confusion_matrix": [
+        [
+          7,
+          6,
+          0,
+          10,
+          2,
+          2,
+          1,
+          30,
+          7,
+          21,
+          0,
+          0
+        ],
+        [
+          5,
+          22,
+          0,
+          5,
+          0,
+          0,
+          0,
+          23,
+          12,
+          16,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          20,
+          9,
+          0,
+          1,
+          3,
+          2,
+          1,
+          3,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          2,
+          74,
+          5,
+          2,
+          1,
+          19,
+          7,
+          22,
+          1,
+          0
+        ],
+        [
+          3,
+          2,
+          0,
+          16,
+          17,
+          1,
+          0,
+          5,
+          21,
+          26,
+          0,
+          0
+        ],
+        [
+          2,
+          0,
+          0,
+          21,
+          2,
+          24,
+          1,
+          6,
+          0,
+          4,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          0,
+          10,
+          1,
+          0,
+          2,
+          2,
+          0,
+          4,
+          0,
+          0
+        ],
+        [
+          7,
+          6,
+          3,
+          15,
+          2,
+          2,
+          3,
+          69,
+          3,
+          10,
+          1,
+          0
+        ],
+        [
+          1,
+          11,
+          0,
+          7,
+          8,
+          3,
+          0,
+          21,
+          69,
+          28,
+          0,
+          0
+        ],
+        [
+          4,
+          6,
+          1,
+          22,
+          13,
+          3,
+          1,
+          13,
+          24,
+          75,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          12,
+          0,
+          0,
+          3,
+          4,
+          1,
+          3,
+          8,
+          1
+        ],
+        [
+          0,
+          0,
+          0,
+          5,
+          0,
+          1,
+          0,
+          5,
+          3,
+          5,
+          1,
+          4
+        ]
+      ],
+      "per_class": {
+        "ambiguous": {
+          "precision": 0.23333333333333334,
+          "recall": 0.08139534883720931,
+          "f1-score": 0.1206896551724138,
+          "support": 86.0
+        },
+        "amusement": {
+          "precision": 0.41509433962264153,
+          "recall": 0.26506024096385544,
+          "f1-score": 0.3235294117647059,
+          "support": 83.0
+        },
+        "anger": {
+          "precision": 0.7407407407407407,
+          "recall": 0.5128205128205128,
+          "f1-score": 0.6060606060606061,
+          "support": 39.0
+        },
+        "anxiety": {
+          "precision": 0.3592233009708738,
+          "recall": 0.556390977443609,
+          "f1-score": 0.4365781710914454,
+          "support": 133.0
+        },
+        "belief": {
+          "precision": 0.34,
+          "recall": 0.18681318681318682,
+          "f1-score": 0.24113475177304963,
+          "support": 91.0
+        },
+        "confusion": {
+          "precision": 0.6153846153846154,
+          "recall": 0.4,
+          "f1-score": 0.48484848484848486,
+          "support": 60.0
+        },
+        "depression": {
+          "precision": 0.13333333333333333,
+          "recall": 0.1,
+          "f1-score": 0.11428571428571428,
+          "support": 20.0
+        },
+        "disgust": {
+          "precision": 0.34673366834170855,
+          "recall": 0.5702479338842975,
+          "f1-score": 0.43125,
+          "support": 121.0
+        },
+        "excitement": {
+          "precision": 0.46621621621621623,
+          "recall": 0.46621621621621623,
+          "f1-score": 0.46621621621621623,
+          "support": 148.0
+        },
+        "optimism": {
+          "precision": 0.3456221198156682,
+          "recall": 0.46296296296296297,
+          "f1-score": 0.39577836411609496,
+          "support": 162.0
+        },
+        "panic": {
+          "precision": 0.7272727272727273,
+          "recall": 0.24242424242424243,
+          "f1-score": 0.36363636363636365,
+          "support": 33.0
+        },
+        "surprise": {
+          "precision": 0.8,
+          "recall": 0.16666666666666666,
+          "f1-score": 0.27586206896551724,
+          "support": 24.0
+        },
+        "accuracy": 0.391,
+        "macro avg": {
+          "precision": 0.46024619958598817,
+          "recall": 0.3342498574193966,
+          "f1-score": 0.3549891506608844,
+          "support": 1000.0
+        },
+        "weighted avg": {
+          "precision": 0.4118603856425896,
+          "recall": 0.391,
+          "f1-score": 0.3761714323427748,
+          "support": 1000.0
+        }
+      }
+    },
+    {
+      "experiment": "exp_a_with_emoji",
+      "experiment_label": "Experiment A: Original text with emojis",
+      "run_id": "exp_a_with_emoji__logreg_balanced_c1",
+      "id": "logreg_balanced_c1",
+      "family": "Logistic Regression",
+      "class_weight": "balanced",
+      "C": 1.0,
+      "max_iter": 1000,
+      "n_features": 17859,
+      "train_time_s": 3.802,
+      "val_inference_time_s": 0.0,
+      "accuracy": 0.372,
+      "precision_macro": 0.353,
+      "recall_macro": 0.3984,
+      "f1_macro": 0.3666,
+      "f1_weighted": 0.3669,
+      "confusion_matrix": [
+        [
+          11,
+          17,
+          6,
+          2,
+          7,
+          5,
+          3,
+          20,
+          2,
+          10,
+          2,
+          1
+        ],
+        [
+          8,
+          35,
+          2,
+          2,
+          3,
+          0,
+          0,
+          17,
+          10,
+          5,
+          1,
+          0
+        ],
+        [
+          1,
+          0,
+          25,
+          4,
+          0,
+          3,
+          5,
+          0,
+          0,
+          0,
+          1,
+          0
+        ],
+        [
+          2,
+          2,
+          10,
+          50,
+          8,
+          12,
+          6,
+          13,
+          4,
+          11,
+          13,
+          2
+        ],
+        [
+          6,
+          3,
+          0,
+          10,
+          38,
+          2,
+          0,
+          4,
+          16,
+          9,
+          0,
+          3
+        ],
+        [
+          5,
+          1,
+          2,
+          8,
+          4,
+          32,
+          1,
+          5,
+          0,
+          1,
+          1,
+          0
+        ],
+        [
+          4,
+          0,
+          1,
+          4,
+          1,
+          0,
+          8,
+          0,
+          0,
+          1,
+          1,
+          0
+        ],
+        [
+          10,
+          12,
+          9,
+          9,
+          2,
+          4,
+          4,
+          58,
+          2,
+          6,
+          3,
+          2
+        ],
+        [
+          7,
+          17,
+          4,
+          10,
+          19,
+          3,
+          1,
+          13,
+          51,
+          17,
+          1,
+          5
+        ],
+        [
+          12,
+          15,
+          5,
+          17,
+          26,
+          4,
+          4,
+          11,
+          19,
+          42,
+          3,
+          4
+        ],
+        [
+          1,
+          0,
+          3,
+          6,
+          0,
+          1,
+          4,
+          1,
+          1,
+          0,
+          12,
+          4
+        ],
+        [
+          0,
+          0,
+          0,
+          2,
+          1,
+          1,
+          0,
+          4,
+          2,
+          3,
+          1,
+          10
+        ]
+      ],
+      "per_class": {
+        "ambiguous": {
+          "precision": 0.16417910447761194,
+          "recall": 0.12790697674418605,
+          "f1-score": 0.1437908496732026,
+          "support": 86.0
+        },
+        "amusement": {
+          "precision": 0.3431372549019608,
+          "recall": 0.42168674698795183,
+          "f1-score": 0.3783783783783784,
+          "support": 83.0
+        },
+        "anger": {
+          "precision": 0.373134328358209,
+          "recall": 0.6410256410256411,
+          "f1-score": 0.4716981132075472,
+          "support": 39.0
+        },
+        "anxiety": {
+          "precision": 0.4032258064516129,
+          "recall": 0.37593984962406013,
+          "f1-score": 0.38910505836575876,
+          "support": 133.0
+        },
+        "belief": {
+          "precision": 0.3486238532110092,
+          "recall": 0.4175824175824176,
+          "f1-score": 0.38,
+          "support": 91.0
+        },
+        "confusion": {
+          "precision": 0.47761194029850745,
+          "recall": 0.5333333333333333,
+          "f1-score": 0.5039370078740157,
+          "support": 60.0
+        },
+        "depression": {
+          "precision": 0.2222222222222222,
+          "recall": 0.4,
+          "f1-score": 0.2857142857142857,
+          "support": 20.0
+        },
+        "disgust": {
+          "precision": 0.3972602739726027,
+          "recall": 0.4793388429752066,
+          "f1-score": 0.4344569288389513,
+          "support": 121.0
+        },
+        "excitement": {
+          "precision": 0.4766355140186916,
+          "recall": 0.34459459459459457,
+          "f1-score": 0.4,
+          "support": 148.0
+        },
+        "optimism": {
+          "precision": 0.4,
+          "recall": 0.25925925925925924,
+          "f1-score": 0.3146067415730337,
+          "support": 162.0
+        },
+        "panic": {
+          "precision": 0.3076923076923077,
+          "recall": 0.36363636363636365,
+          "f1-score": 0.3333333333333333,
+          "support": 33.0
+        },
+        "surprise": {
+          "precision": 0.3225806451612903,
+          "recall": 0.4166666666666667,
+          "f1-score": 0.36363636363636365,
+          "support": 24.0
+        },
+        "accuracy": 0.372,
+        "macro avg": {
+          "precision": 0.3530252708971688,
+          "recall": 0.39841422436914015,
+          "f1-score": 0.36655475504957247,
+          "support": 1000.0
+        },
+        "weighted avg": {
+          "precision": 0.3769133285736972,
+          "recall": 0.372,
+          "f1-score": 0.3669119770933851,
+          "support": 1000.0
+        }
+      }
+    },
+    {
+      "experiment": "exp_a_with_emoji",
+      "experiment_label": "Experiment A: Original text with emojis",
+      "run_id": "exp_a_with_emoji__logreg_balanced_c2",
+      "id": "logreg_balanced_c2",
+      "family": "Logistic Regression",
+      "class_weight": "balanced",
+      "C": 2.0,
+      "max_iter": 1000,
+      "n_features": 17859,
+      "train_time_s": 3.174,
+      "val_inference_time_s": 0.0005,
+      "accuracy": 0.368,
+      "precision_macro": 0.3552,
+      "recall_macro": 0.3916,
+      "f1_macro": 0.3672,
+      "f1_weighted": 0.3637,
+      "confusion_matrix": [
+        [
+          10,
+          17,
+          3,
+          3,
+          6,
+          5,
+          4,
+          21,
+          3,
+          11,
+          2,
+          1
+        ],
+        [
+          9,
+          36,
+          1,
+          4,
+          1,
+          1,
+          0,
+          14,
+          12,
+          4,
+          1,
+          0
+        ],
+        [
+          1,
+          0,
+          25,
+          4,
+          0,
+          2,
+          5,
+          1,
+          0,
+          0,
+          1,
+          0
+        ],
+        [
+          4,
+          2,
+          8,
+          50,
+          9,
+          11,
+          5,
+          16,
+          5,
+          12,
+          10,
+          1
+        ],
+        [
+          6,
+          4,
+          0,
+          10,
+          33,
+          2,
+          0,
+          3,
+          20,
+          11,
+          0,
+          2
+        ],
+        [
+          6,
+          1,
+          1,
+          8,
+          3,
+          33,
+          1,
+          4,
+          0,
+          2,
+          1,
+          0
+        ],
+        [
+          4,
+          0,
+          1,
+          5,
+          1,
+          0,
+          8,
+          0,
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          12,
+          13,
+          9,
+          10,
+          3,
+          5,
+          3,
+          53,
+          3,
+          5,
+          2,
+          3
+        ],
+        [
+          6,
+          17,
+          2,
+          7,
+          20,
+          3,
+          1,
+          15,
+          54,
+          17,
+          1,
+          5
+        ],
+        [
+          10,
+          15,
+          4,
+          16,
+          25,
+          4,
+          4,
+          11,
+          22,
+          45,
+          2,
+          4
+        ],
+        [
+          1,
+          0,
+          4,
+          5,
+          0,
+          1,
+          3,
+          3,
+          1,
+          0,
+          12,
+          3
+        ],
+        [
+          0,
+          0,
+          0,
+          2,
+          1,
+          1,
+          0,
+          5,
+          2,
+          3,
+          1,
+          9
+        ]
+      ],
+      "per_class": {
+        "ambiguous": {
+          "precision": 0.14492753623188406,
+          "recall": 0.11627906976744186,
+          "f1-score": 0.12903225806451613,
+          "support": 86.0
+        },
+        "amusement": {
+          "precision": 0.34285714285714286,
+          "recall": 0.43373493975903615,
+          "f1-score": 0.3829787234042553,
+          "support": 83.0
+        },
+        "anger": {
+          "precision": 0.43103448275862066,
+          "recall": 0.6410256410256411,
+          "f1-score": 0.5154639175257731,
+          "support": 39.0
+        },
+        "anxiety": {
+          "precision": 0.4032258064516129,
+          "recall": 0.37593984962406013,
+          "f1-score": 0.38910505836575876,
+          "support": 133.0
+        },
+        "belief": {
+          "precision": 0.3235294117647059,
+          "recall": 0.3626373626373626,
+          "f1-score": 0.34196891191709844,
+          "support": 91.0
+        },
+        "confusion": {
+          "precision": 0.4852941176470588,
+          "recall": 0.55,
+          "f1-score": 0.515625,
+          "support": 60.0
+        },
+        "depression": {
+          "precision": 0.23529411764705882,
+          "recall": 0.4,
+          "f1-score": 0.2962962962962963,
+          "support": 20.0
+        },
+        "disgust": {
+          "precision": 0.363013698630137,
+          "recall": 0.4380165289256198,
+          "f1-score": 0.3970037453183521,
+          "support": 121.0
+        },
+        "excitement": {
+          "precision": 0.4426229508196721,
+          "recall": 0.36486486486486486,
+          "f1-score": 0.4,
+          "support": 148.0
+        },
+        "optimism": {
+          "precision": 0.40540540540540543,
+          "recall": 0.2777777777777778,
+          "f1-score": 0.32967032967032966,
+          "support": 162.0
+        },
+        "panic": {
+          "precision": 0.36363636363636365,
+          "recall": 0.36363636363636365,
+          "f1-score": 0.36363636363636365,
+          "support": 33.0
+        },
+        "surprise": {
+          "precision": 0.32142857142857145,
+          "recall": 0.375,
+          "f1-score": 0.34615384615384615,
+          "support": 24.0
+        },
+        "accuracy": 0.368,
+        "macro avg": {
+          "precision": 0.3551891337731861,
+          "recall": 0.3915760331681806,
+          "f1-score": 0.3672445375293824,
+          "support": 1000.0
+        },
+        "weighted avg": {
+          "precision": 0.369447809586608,
+          "recall": 0.368,
+          "f1-score": 0.36367240959044084,
+          "support": 1000.0
+        }
+      }
+    },
+    {
+      "experiment": "exp_a_with_emoji",
+      "experiment_label": "Experiment A: Original text with emojis",
+      "run_id": "exp_a_with_emoji__linsvm_unweighted_c1",
+      "id": "linsvm_unweighted_c1",
+      "family": "Linear SVM",
+      "class_weight": null,
+      "C": 1.0,
+      "max_iter": 3000,
+      "n_features": 17859,
+      "train_time_s": 0.396,
+      "val_inference_time_s": 0.0,
+      "accuracy": 0.342,
+      "precision_macro": 0.353,
+      "recall_macro": 0.3211,
+      "f1_macro": 0.331,
+      "f1_weighted": 0.3371,
+      "confusion_matrix": [
+        [
+          5,
+          14,
+          2,
+          5,
+          4,
+          4,
+          2,
+          27,
+          9,
+          13,
+          1,
+          0
+        ],
+        [
+          9,
+          28,
+          0,
+          4,
+          1,
+          1,
+          0,
+          19,
+          12,
+          8,
+          1,
+          0
+        ],
+        [
+          2,
+          0,
+          19,
+          7,
+          0,
+          1,
+          3,
+          2,
+          2,
+          3,
+          0,
+          0
+        ],
+        [
+          7,
+          1,
+          3,
+          55,
+          8,
+          5,
+          2,
+          19,
+          9,
+          17,
+          7,
+          0
+        ],
+        [
+          6,
+          2,
+          0,
+          13,
+          18,
+          2,
+          0,
+          6,
+          27,
+          16,
+          0,
+          1
+        ],
+        [
+          8,
+          0,
+          0,
+          7,
+          2,
+          27,
+          0,
+          4,
+          2,
+          10,
+          0,
+          0
+        ],
+        [
+          1,
+          1,
+          1,
+          7,
+          1,
+          0,
+          3,
+          2,
+          0,
+          4,
+          0,
+          0
+        ],
+        [
+          12,
+          13,
+          6,
+          9,
+          2,
+          6,
+          3,
+          48,
+          9,
+          11,
+          1,
+          1
+        ],
+        [
+          6,
+          16,
+          1,
+          9,
+          8,
+          3,
+          0,
+          15,
+          67,
+          22,
+          0,
+          1
+        ],
+        [
+          11,
+          9,
+          2,
+          15,
+          16,
+          4,
+          1,
+          13,
+          31,
+          56,
+          2,
+          2
+        ],
+        [
+          1,
+          0,
+          3,
+          7,
+          1,
+          1,
+          3,
+          2,
+          3,
+          2,
+          9,
+          1
+        ],
+        [
+          0,
+          0,
+          0,
+          4,
+          1,
+          1,
+          0,
+          4,
+          3,
+          3,
+          1,
+          7
+        ]
+      ],
+      "per_class": {
+        "ambiguous": {
+          "precision": 0.07352941176470588,
+          "recall": 0.05813953488372093,
+          "f1-score": 0.06493506493506493,
+          "support": 86.0
+        },
+        "amusement": {
+          "precision": 0.3333333333333333,
+          "recall": 0.3373493975903614,
+          "f1-score": 0.33532934131736525,
+          "support": 83.0
+        },
+        "anger": {
+          "precision": 0.5135135135135135,
+          "recall": 0.48717948717948717,
+          "f1-score": 0.5,
+          "support": 39.0
+        },
+        "anxiety": {
+          "precision": 0.3873239436619718,
+          "recall": 0.41353383458646614,
+          "f1-score": 0.4,
+          "support": 133.0
+        },
+        "belief": {
+          "precision": 0.2903225806451613,
+          "recall": 0.1978021978021978,
+          "f1-score": 0.23529411764705882,
+          "support": 91.0
+        },
+        "confusion": {
+          "precision": 0.4909090909090909,
+          "recall": 0.45,
+          "f1-score": 0.46956521739130436,
+          "support": 60.0
+        },
+        "depression": {
+          "precision": 0.17647058823529413,
+          "recall": 0.15,
+          "f1-score": 0.16216216216216217,
+          "support": 20.0
+        },
+        "disgust": {
+          "precision": 0.2981366459627329,
+          "recall": 0.39669421487603307,
+          "f1-score": 0.3404255319148936,
+          "support": 121.0
+        },
+        "excitement": {
+          "precision": 0.3850574712643678,
+          "recall": 0.4527027027027027,
+          "f1-score": 0.4161490683229814,
+          "support": 148.0
+        },
+        "optimism": {
+          "precision": 0.3393939393939394,
+          "recall": 0.345679012345679,
+          "f1-score": 0.3425076452599388,
+          "support": 162.0
+        },
+        "panic": {
+          "precision": 0.4090909090909091,
+          "recall": 0.2727272727272727,
+          "f1-score": 0.32727272727272727,
+          "support": 33.0
+        },
+        "surprise": {
+          "precision": 0.5384615384615384,
+          "recall": 0.2916666666666667,
+          "f1-score": 0.3783783783783784,
+          "support": 24.0
+        },
+        "accuracy": 0.342,
+        "macro avg": {
+          "precision": 0.3529619138530466,
+          "recall": 0.32112286011338226,
+          "f1-score": 0.3310016045501562,
+          "support": 1000.0
+        },
+        "weighted avg": {
+          "precision": 0.3394025546839739,
+          "recall": 0.342,
+          "f1-score": 0.33709454299305525,
+          "support": 1000.0
+        }
+      }
+    },
+    {
+      "experiment": "exp_a_with_emoji",
+      "experiment_label": "Experiment A: Original text with emojis",
+      "run_id": "exp_a_with_emoji__linsvm_balanced_c05",
+      "id": "linsvm_balanced_c05",
+      "family": "Linear SVM",
+      "class_weight": "balanced",
+      "C": 0.5,
+      "max_iter": 3000,
+      "n_features": 17859,
+      "train_time_s": 0.334,
+      "val_inference_time_s": 0.0,
+      "accuracy": 0.353,
+      "precision_macro": 0.3351,
+      "recall_macro": 0.3731,
+      "f1_macro": 0.3488,
+      "f1_weighted": 0.3485,
+      "confusion_matrix": [
+        [
+          7,
+          17,
+          3,
+          3,
+          5,
+          6,
+          4,
+          21,
+          7,
+          10,
+          2,
+          1
+        ],
+        [
+          11,
+          36,
+          1,
+          2,
+          2,
+          1,
+          0,
+          15,
+          8,
+          6,
+          1,
+          0
+        ],
+        [
+          1,
+          0,
+          25,
+          4,
+          0,
+          1,
+          5,
+          1,
+          1,
+          0,
+          1,
+          0
+        ],
+        [
+          5,
+          2,
+          7,
+          44,
+          8,
+          12,
+          2,
+          17,
+          9,
+          12,
+          13,
+          2
+        ],
+        [
+          6,
+          3,
+          1,
+          10,
+          22,
+          3,
+          1,
+          4,
+          22,
+          14,
+          2,
+          3
+        ],
+        [
+          6,
+          2,
+          1,
+          6,
+          2,
+          32,
+          0,
+          3,
+          1,
+          6,
+          1,
+          0
+        ],
+        [
+          1,
+          1,
+          2,
+          4,
+          1,
+          0,
+          7,
+          1,
+          0,
+          2,
+          1,
+          0
+        ],
+        [
+          13,
+          16,
+          9,
+          8,
+          3,
+          6,
+          3,
+          47,
+          6,
+          6,
+          1,
+          3
+        ],
+        [
+          8,
+          18,
+          2,
+          6,
+          10,
+          5,
+          1,
+          11,
+          60,
+          21,
+          1,
+          5
+        ],
+        [
+          14,
+          12,
+          5,
+          14,
+          20,
+          4,
+          3,
+          9,
+          24,
+          52,
+          1,
+          4
+        ],
+        [
+          1,
+          0,
+          4,
+          5,
+          1,
+          1,
+          3,
+          1,
+          1,
+          1,
+          11,
+          4
+        ],
+        [
+          0,
+          0,
+          0,
+          2,
+          1,
+          1,
+          0,
+          4,
+          2,
+          3,
+          1,
+          10
+        ]
+      ],
+      "per_class": {
+        "ambiguous": {
+          "precision": 0.0958904109589041,
+          "recall": 0.08139534883720931,
+          "f1-score": 0.0880503144654088,
+          "support": 86.0
+        },
+        "amusement": {
+          "precision": 0.3364485981308411,
+          "recall": 0.43373493975903615,
+          "f1-score": 0.37894736842105264,
+          "support": 83.0
+        },
+        "anger": {
+          "precision": 0.4166666666666667,
+          "recall": 0.6410256410256411,
+          "f1-score": 0.5050505050505051,
+          "support": 39.0
+        },
+        "anxiety": {
+          "precision": 0.4074074074074074,
+          "recall": 0.3308270676691729,
+          "f1-score": 0.3651452282157676,
+          "support": 133.0
+        },
+        "belief": {
+          "precision": 0.29333333333333333,
+          "recall": 0.24175824175824176,
+          "f1-score": 0.26506024096385544,
+          "support": 91.0
+        },
+        "confusion": {
+          "precision": 0.4444444444444444,
+          "recall": 0.5333333333333333,
+          "f1-score": 0.48484848484848486,
+          "support": 60.0
+        },
+        "depression": {
+          "precision": 0.2413793103448276,
+          "recall": 0.35,
+          "f1-score": 0.2857142857142857,
+          "support": 20.0
+        },
+        "disgust": {
+          "precision": 0.35074626865671643,
+          "recall": 0.3884297520661157,
+          "f1-score": 0.3686274509803922,
+          "support": 121.0
+        },
+        "excitement": {
+          "precision": 0.425531914893617,
+          "recall": 0.40540540540540543,
+          "f1-score": 0.41522491349480967,
+          "support": 148.0
+        },
+        "optimism": {
+          "precision": 0.39097744360902253,
+          "recall": 0.32098765432098764,
+          "f1-score": 0.3525423728813559,
+          "support": 162.0
+        },
+        "panic": {
+          "precision": 0.3055555555555556,
+          "recall": 0.3333333333333333,
+          "f1-score": 0.3188405797101449,
+          "support": 33.0
+        },
+        "surprise": {
+          "precision": 0.3125,
+          "recall": 0.4166666666666667,
+          "f1-score": 0.35714285714285715,
+          "support": 24.0
+        },
+        "accuracy": 0.353,
+        "macro avg": {
+          "precision": 0.335073446166778,
+          "recall": 0.37307478201459526,
+          "f1-score": 0.34876621682407666,
+          "support": 1000.0
+        },
+        "weighted avg": {
+          "precision": 0.35113528148912027,
+          "recall": 0.353,
+          "f1-score": 0.34847416128004727,
+          "support": 1000.0
+        }
+      }
+    },
+    {
+      "experiment": "exp_a_with_emoji",
+      "experiment_label": "Experiment A: Original text with emojis",
+      "run_id": "exp_a_with_emoji__linsvm_balanced_c1",
+      "id": "linsvm_balanced_c1",
+      "family": "Linear SVM",
+      "class_weight": "balanced",
+      "C": 1.0,
+      "max_iter": 3000,
+      "n_features": 17859,
+      "train_time_s": 0.446,
+      "val_inference_time_s": 0.0,
+      "accuracy": 0.325,
+      "precision_macro": 0.3112,
+      "recall_macro": 0.3336,
+      "f1_macro": 0.3196,
+      "f1_weighted": 0.3226,
+      "confusion_matrix": [
+        [
+          8,
+          16,
+          2,
+          2,
+          5,
+          5,
+          3,
+          23,
+          7,
+          12,
+          2,
+          1
+        ],
+        [
+          11,
+          30,
+          1,
+          3,
+          2,
+          1,
+          0,
+          17,
+          11,
+          6,
+          1,
+          0
+        ],
+        [
+          1,
+          0,
+          23,
+          5,
+          0,
+          1,
+          5,
+          2,
+          1,
+          0,
+          1,
+          0
+        ],
+        [
+          7,
+          2,
+          6,
+          44,
+          8,
+          12,
+          2,
+          16,
+          8,
+          14,
+          12,
+          2
+        ],
+        [
+          9,
+          3,
+          1,
+          10,
+          19,
+          2,
+          1,
+          3,
+          25,
+          13,
+          2,
+          3
+        ],
+        [
+          7,
+          2,
+          0,
+          6,
+          1,
+          31,
+          0,
+          4,
+          2,
+          6,
+          1,
+          0
+        ],
+        [
+          1,
+          1,
+          2,
+          5,
+          1,
+          0,
+          4,
+          1,
+          0,
+          3,
+          2,
+          0
+        ],
+        [
+          14,
+          16,
+          8,
+          8,
+          3,
+          8,
+          3,
+          40,
+          10,
+          6,
+          2,
+          3
+        ],
+        [
+          9,
+          17,
+          3,
+          9,
+          14,
+          4,
+          1,
+          13,
+          57,
+          16,
+          1,
+          4
+        ],
+        [
+          14,
+          10,
+          5,
+          14,
+          19,
+          4,
+          2,
+          13,
+          27,
+          50,
+          1,
+          3
+        ],
+        [
+          1,
+          0,
+          4,
+          6,
+          1,
+          0,
+          3,
+          1,
+          3,
+          2,
+          10,
+          2
+        ],
+        [
+          0,
+          0,
+          0,
+          3,
+          1,
+          1,
+          1,
+          4,
+          2,
+          2,
+          1,
+          9
+        ]
+      ],
+      "per_class": {
+        "ambiguous": {
+          "precision": 0.0975609756097561,
+          "recall": 0.09302325581395349,
+          "f1-score": 0.09523809523809523,
+          "support": 86.0
+        },
+        "amusement": {
+          "precision": 0.30927835051546393,
+          "recall": 0.3614457831325301,
+          "f1-score": 0.3333333333333333,
+          "support": 83.0
+        },
+        "anger": {
+          "precision": 0.41818181818181815,
+          "recall": 0.5897435897435898,
+          "f1-score": 0.48936170212765956,
+          "support": 39.0
+        },
+        "anxiety": {
+          "precision": 0.3826086956521739,
+          "recall": 0.3308270676691729,
+          "f1-score": 0.3548387096774194,
+          "support": 133.0
+        },
+        "belief": {
+          "precision": 0.25675675675675674,
+          "recall": 0.2087912087912088,
+          "f1-score": 0.23030303030303031,
+          "support": 91.0
+        },
+        "confusion": {
+          "precision": 0.4492753623188406,
+          "recall": 0.5166666666666667,
+          "f1-score": 0.4806201550387597,
+          "support": 60.0
+        },
+        "depression": {
+          "precision": 0.16,
+          "recall": 0.2,
+          "f1-score": 0.17777777777777778,
+          "support": 20.0
+        },
+        "disgust": {
+          "precision": 0.291970802919708,
+          "recall": 0.3305785123966942,
+          "f1-score": 0.31007751937984496,
+          "support": 121.0
+        },
+        "excitement": {
+          "precision": 0.37254901960784315,
+          "recall": 0.38513513513513514,
+          "f1-score": 0.3787375415282392,
+          "support": 148.0
+        },
+        "optimism": {
+          "precision": 0.38461538461538464,
+          "recall": 0.30864197530864196,
+          "f1-score": 0.3424657534246575,
+          "support": 162.0
+        },
+        "panic": {
+          "precision": 0.2777777777777778,
+          "recall": 0.30303030303030304,
+          "f1-score": 0.2898550724637681,
+          "support": 33.0
+        },
+        "surprise": {
+          "precision": 0.3333333333333333,
+          "recall": 0.375,
+          "f1-score": 0.35294117647058826,
+          "support": 24.0
+        },
+        "accuracy": 0.325,
+        "macro avg": {
+          "precision": 0.31115902310740473,
+          "recall": 0.3335736248073247,
+          "f1-score": 0.3196291555635978,
+          "support": 1000.0
+        },
+        "weighted avg": {
+          "precision": 0.3247178620596523,
+          "recall": 0.325,
+          "f1-score": 0.3225739319152089,
+          "support": 1000.0
+        }
+      }
+    },
+    {
+      "experiment": "exp_b_no_emoji",
+      "experiment_label": "Experiment B: Text with emojis removed",
+      "run_id": "exp_b_no_emoji__logreg_unweighted_c1",
+      "id": "logreg_unweighted_c1",
+      "family": "Logistic Regression",
+      "class_weight": null,
+      "C": 1.0,
+      "max_iter": 1000,
+      "n_features": 15579,
+      "train_time_s": 3.001,
+      "val_inference_time_s": 0.0,
+      "accuracy": 0.253,
+      "precision_macro": 0.211,
+      "recall_macro": 0.1686,
+      "f1_macro": 0.1584,
+      "f1_weighted": 0.2226,
+      "confusion_matrix": [
+        [
+          9,
+          2,
+          0,
+          16,
+          1,
+          2,
+          0,
+          25,
+          12,
+          18,
+          0,
+          1
+        ],
+        [
+          6,
+          5,
+          0,
+          10,
+          2,
+          3,
+          0,
+          16,
+          20,
+          21,
+          0,
+          0
+        ],
+        [
+          2,
+          1,
+          0,
+          11,
+          2,
+          1,
+          0,
+          10,
+          5,
+          7,
+          0,
+          0
+        ],
+        [
+          3,
+          0,
+          0,
+          43,
+          5,
+          2,
+          0,
+          24,
+          12,
+          44,
+          0,
+          0
+        ],
+        [
+          2,
+          0,
+          0,
+          13,
+          20,
+          2,
+          0,
+          12,
+          18,
+          24,
+          0,
+          0
+        ],
+        [
+          2,
+          0,
+          0,
+          14,
+          7,
+          5,
+          0,
+          10,
+          6,
+          16,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          5,
+          1,
+          0,
+          0,
+          1,
+          3,
+          10,
+          0,
+          0
+        ],
+        [
+          3,
+          5,
+          0,
+          11,
+          2,
+          4,
+          0,
+          52,
+          24,
+          20,
+          0,
+          0
+        ],
+        [
+          1,
+          4,
+          0,
+          18,
+          6,
+          0,
+          0,
+          32,
+          54,
+          33,
+          0,
+          0
+        ],
+        [
+          4,
+          4,
+          0,
+          19,
+          14,
+          3,
+          0,
+          27,
+          27,
+          64,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          10,
+          0,
+          0,
+          0,
+          9,
+          7,
+          6,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          0,
+          2,
+          4,
+          1,
+          0,
+          3,
+          5,
+          7,
+          0,
+          1
+        ]
+      ],
+      "per_class": {
+        "ambiguous": {
+          "precision": 0.2727272727272727,
+          "recall": 0.10465116279069768,
+          "f1-score": 0.15126050420168066,
+          "support": 86.0
+        },
+        "amusement": {
+          "precision": 0.22727272727272727,
+          "recall": 0.060240963855421686,
+          "f1-score": 0.09523809523809523,
+          "support": 83.0
+        },
+        "anger": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1-score": 0.0,
+          "support": 39.0
+        },
+        "anxiety": {
+          "precision": 0.25,
+          "recall": 0.3233082706766917,
+          "f1-score": 0.2819672131147541,
+          "support": 133.0
+        },
+        "belief": {
+          "precision": 0.3125,
+          "recall": 0.21978021978021978,
+          "f1-score": 0.25806451612903225,
+          "support": 91.0
+        },
+        "confusion": {
+          "precision": 0.21739130434782608,
+          "recall": 0.08333333333333333,
+          "f1-score": 0.12048192771084337,
+          "support": 60.0
+        },
+        "depression": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1-score": 0.0,
+          "support": 20.0
+        },
+        "disgust": {
+          "precision": 0.23529411764705882,
+          "recall": 0.4297520661157025,
+          "f1-score": 0.30409356725146197,
+          "support": 121.0
+        },
+        "excitement": {
+          "precision": 0.27979274611398963,
+          "recall": 0.36486486486486486,
+          "f1-score": 0.31671554252199413,
+          "support": 148.0
+        },
+        "optimism": {
+          "precision": 0.23703703703703705,
+          "recall": 0.3950617283950617,
+          "f1-score": 0.2962962962962963,
+          "support": 162.0
+        },
+        "panic": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1-score": 0.0,
+          "support": 33.0
+        },
+        "surprise": {
+          "precision": 0.5,
+          "recall": 0.041666666666666664,
+          "f1-score": 0.07692307692307693,
+          "support": 24.0
+        },
+        "accuracy": 0.253,
+        "macro avg": {
+          "precision": 0.2110012670954926,
+          "recall": 0.168554939706555,
+          "f1-score": 0.15842006161560288,
+          "support": 1000.0
+        },
+        "weighted avg": {
+          "precision": 0.23732907473921597,
+          "recall": 0.253,
+          "f1-score": 0.22264296701759717,
+          "support": 1000.0
+        }
+      }
+    },
+    {
+      "experiment": "exp_b_no_emoji",
+      "experiment_label": "Experiment B: Text with emojis removed",
+      "run_id": "exp_b_no_emoji__logreg_balanced_c1",
+      "id": "logreg_balanced_c1",
+      "family": "Logistic Regression",
+      "class_weight": "balanced",
+      "C": 1.0,
+      "max_iter": 1000,
+      "n_features": 15579,
+      "train_time_s": 1.667,
+      "val_inference_time_s": 0.0,
+      "accuracy": 0.216,
+      "precision_macro": 0.1835,
+      "recall_macro": 0.1893,
+      "f1_macro": 0.1805,
+      "f1_weighted": 0.2192,
+      "confusion_matrix": [
+        [
+          5,
+          9,
+          9,
+          6,
+          5,
+          12,
+          4,
+          19,
+          7,
+          5,
+          2,
+          3
+        ],
+        [
+          9,
+          13,
+          2,
+          2,
+          6,
+          7,
+          1,
+          16,
+          16,
+          7,
+          2,
+          2
+        ],
+        [
+          4,
+          4,
+          2,
+          6,
+          2,
+          2,
+          1,
+          8,
+          4,
+          1,
+          4,
+          1
+        ],
+        [
+          11,
+          9,
+          5,
+          27,
+          13,
+          11,
+          5,
+          17,
+          8,
+          17,
+          9,
+          1
+        ],
+        [
+          4,
+          4,
+          3,
+          5,
+          31,
+          7,
+          3,
+          7,
+          13,
+          6,
+          3,
+          5
+        ],
+        [
+          3,
+          4,
+          1,
+          5,
+          6,
+          18,
+          2,
+          6,
+          5,
+          6,
+          3,
+          1
+        ],
+        [
+          3,
+          2,
+          0,
+          2,
+          1,
+          0,
+          0,
+          1,
+          1,
+          4,
+          3,
+          3
+        ],
+        [
+          8,
+          16,
+          16,
+          3,
+          4,
+          10,
+          1,
+          39,
+          14,
+          4,
+          4,
+          2
+        ],
+        [
+          6,
+          20,
+          4,
+          9,
+          20,
+          6,
+          9,
+          25,
+          33,
+          11,
+          1,
+          4
+        ],
+        [
+          14,
+          15,
+          9,
+          9,
+          19,
+          9,
+          2,
+          21,
+          14,
+          38,
+          6,
+          6
+        ],
+        [
+          2,
+          4,
+          2,
+          5,
+          2,
+          0,
+          2,
+          6,
+          1,
+          3,
+          3,
+          3
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          6,
+          3,
+          1,
+          2,
+          3,
+          0,
+          2,
+          7
+        ]
+      ],
+      "per_class": {
+        "ambiguous": {
+          "precision": 0.07246376811594203,
+          "recall": 0.05813953488372093,
+          "f1-score": 0.06451612903225806,
+          "support": 86.0
+        },
+        "amusement": {
+          "precision": 0.13,
+          "recall": 0.1566265060240964,
+          "f1-score": 0.14207650273224043,
+          "support": 83.0
+        },
+        "anger": {
+          "precision": 0.03773584905660377,
+          "recall": 0.05128205128205128,
+          "f1-score": 0.043478260869565216,
+          "support": 39.0
+        },
+        "anxiety": {
+          "precision": 0.34177215189873417,
+          "recall": 0.20300751879699247,
+          "f1-score": 0.25471698113207547,
+          "support": 133.0
+        },
+        "belief": {
+          "precision": 0.26956521739130435,
+          "recall": 0.34065934065934067,
+          "f1-score": 0.30097087378640774,
+          "support": 91.0
+        },
+        "confusion": {
+          "precision": 0.21176470588235294,
+          "recall": 0.3,
+          "f1-score": 0.2482758620689655,
+          "support": 60.0
+        },
+        "depression": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1-score": 0.0,
+          "support": 20.0
+        },
+        "disgust": {
+          "precision": 0.23353293413173654,
+          "recall": 0.32231404958677684,
+          "f1-score": 0.2708333333333333,
+          "support": 121.0
+        },
+        "excitement": {
+          "precision": 0.2773109243697479,
+          "recall": 0.22297297297297297,
+          "f1-score": 0.24719101123595505,
+          "support": 148.0
+        },
+        "optimism": {
+          "precision": 0.37254901960784315,
+          "recall": 0.2345679012345679,
+          "f1-score": 0.2878787878787879,
+          "support": 162.0
+        },
+        "panic": {
+          "precision": 0.07142857142857142,
+          "recall": 0.09090909090909091,
+          "f1-score": 0.08,
+          "support": 33.0
+        },
+        "surprise": {
+          "precision": 0.18421052631578946,
+          "recall": 0.2916666666666667,
+          "f1-score": 0.22580645161290322,
+          "support": 24.0
+        },
+        "accuracy": 0.216,
+        "macro avg": {
+          "precision": 0.18352780568321883,
+          "recall": 0.18934546941802308,
+          "f1-score": 0.1804786828068743,
+          "support": 1000.0
+        },
+        "weighted avg": {
+          "precision": 0.23761623401111528,
+          "recall": 0.216,
+          "f1-score": 0.2192494701980582,
+          "support": 1000.0
+        }
+      }
+    },
+    {
+      "experiment": "exp_b_no_emoji",
+      "experiment_label": "Experiment B: Text with emojis removed",
+      "run_id": "exp_b_no_emoji__logreg_balanced_c2",
+      "id": "logreg_balanced_c2",
+      "family": "Logistic Regression",
+      "class_weight": "balanced",
+      "C": 2.0,
+      "max_iter": 1000,
+      "n_features": 15579,
+      "train_time_s": 2.257,
+      "val_inference_time_s": 0.0,
+      "accuracy": 0.227,
+      "precision_macro": 0.1877,
+      "recall_macro": 0.1964,
+      "f1_macro": 0.189,
+      "f1_weighted": 0.2269,
+      "confusion_matrix": [
+        [
+          5,
+          10,
+          8,
+          7,
+          4,
+          13,
+          3,
+          18,
+          8,
+          8,
+          0,
+          2
+        ],
+        [
+          12,
+          17,
+          2,
+          2,
+          5,
+          5,
+          0,
+          15,
+          15,
+          7,
+          2,
+          1
+        ],
+        [
+          3,
+          5,
+          2,
+          6,
+          3,
+          2,
+          1,
+          7,
+          4,
+          1,
+          4,
+          1
+        ],
+        [
+          13,
+          8,
+          5,
+          32,
+          8,
+          14,
+          3,
+          16,
+          8,
+          19,
+          6,
+          1
+        ],
+        [
+          5,
+          4,
+          2,
+          9,
+          30,
+          6,
+          0,
+          7,
+          13,
+          9,
+          2,
+          4
+        ],
+        [
+          4,
+          3,
+          1,
+          8,
+          7,
+          17,
+          0,
+          6,
+          4,
+          6,
+          3,
+          1
+        ],
+        [
+          3,
+          3,
+          0,
+          3,
+          1,
+          0,
+          0,
+          1,
+          2,
+          3,
+          1,
+          3
+        ],
+        [
+          8,
+          20,
+          9,
+          6,
+          4,
+          10,
+          0,
+          39,
+          15,
+          5,
+          3,
+          2
+        ],
+        [
+          8,
+          18,
+          3,
+          10,
+          20,
+          8,
+          5,
+          21,
+          37,
+          15,
+          1,
+          2
+        ],
+        [
+          16,
+          14,
+          6,
+          13,
+          16,
+          10,
+          1,
+          21,
+          19,
+          38,
+          4,
+          4
+        ],
+        [
+          1,
+          5,
+          2,
+          7,
+          1,
+          0,
+          1,
+          6,
+          1,
+          3,
+          3,
+          3
+        ],
+        [
+          0,
+          1,
+          0,
+          0,
+          5,
+          3,
+          1,
+          2,
+          3,
+          0,
+          2,
+          7
+        ]
+      ],
+      "per_class": {
+        "ambiguous": {
+          "precision": 0.0641025641025641,
+          "recall": 0.05813953488372093,
+          "f1-score": 0.06097560975609756,
+          "support": 86.0
+        },
+        "amusement": {
+          "precision": 0.1574074074074074,
+          "recall": 0.20481927710843373,
+          "f1-score": 0.17801047120418848,
+          "support": 83.0
+        },
+        "anger": {
+          "precision": 0.05,
+          "recall": 0.05128205128205128,
+          "f1-score": 0.05063291139240506,
+          "support": 39.0
+        },
+        "anxiety": {
+          "precision": 0.3106796116504854,
+          "recall": 0.24060150375939848,
+          "f1-score": 0.2711864406779661,
+          "support": 133.0
+        },
+        "belief": {
+          "precision": 0.28846153846153844,
+          "recall": 0.32967032967032966,
+          "f1-score": 0.3076923076923077,
+          "support": 91.0
+        },
+        "confusion": {
+          "precision": 0.19318181818181818,
+          "recall": 0.2833333333333333,
+          "f1-score": 0.22972972972972974,
+          "support": 60.0
+        },
+        "depression": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1-score": 0.0,
+          "support": 20.0
+        },
+        "disgust": {
+          "precision": 0.24528301886792453,
+          "recall": 0.32231404958677684,
+          "f1-score": 0.2785714285714286,
+          "support": 121.0
+        },
+        "excitement": {
+          "precision": 0.2868217054263566,
+          "recall": 0.25,
+          "f1-score": 0.26714801444043323,
+          "support": 148.0
+        },
+        "optimism": {
+          "precision": 0.3333333333333333,
+          "recall": 0.2345679012345679,
+          "f1-score": 0.2753623188405797,
+          "support": 162.0
+        },
+        "panic": {
+          "precision": 0.0967741935483871,
+          "recall": 0.09090909090909091,
+          "f1-score": 0.09375,
+          "support": 33.0
+        },
+        "surprise": {
+          "precision": 0.22580645161290322,
+          "recall": 0.2916666666666667,
+          "f1-score": 0.2545454545454545,
+          "support": 24.0
+        },
+        "accuracy": 0.227,
+        "macro avg": {
+          "precision": 0.18765430354939316,
+          "recall": 0.19644197820286413,
+          "f1-score": 0.18896705723754922,
+          "support": 1000.0
+        },
+        "weighted avg": {
+          "precision": 0.23443069367998506,
+          "recall": 0.227,
+          "f1-score": 0.22690162104282086,
+          "support": 1000.0
+        }
+      }
+    },
+    {
+      "experiment": "exp_b_no_emoji",
+      "experiment_label": "Experiment B: Text with emojis removed",
+      "run_id": "exp_b_no_emoji__linsvm_unweighted_c1",
+      "id": "linsvm_unweighted_c1",
+      "family": "Linear SVM",
+      "class_weight": null,
+      "C": 1.0,
+      "max_iter": 3000,
+      "n_features": 15579,
+      "train_time_s": 0.285,
+      "val_inference_time_s": 0.0071,
+      "accuracy": 0.218,
+      "precision_macro": 0.1629,
+      "recall_macro": 0.1617,
+      "f1_macro": 0.1594,
+      "f1_weighted": 0.2072,
+      "confusion_matrix": [
+        [
+          7,
+          7,
+          2,
+          8,
+          5,
+          7,
+          2,
+          23,
+          11,
+          13,
+          0,
+          1
+        ],
+        [
+          10,
+          15,
+          2,
+          9,
+          4,
+          4,
+          0,
+          9,
+          16,
+          14,
+          0,
+          0
+        ],
+        [
+          2,
+          2,
+          0,
+          8,
+          4,
+          1,
+          0,
+          9,
+          7,
+          4,
+          2,
+          0
+        ],
+        [
+          6,
+          4,
+          1,
+          37,
+          5,
+          10,
+          1,
+          20,
+          12,
+          32,
+          4,
+          1
+        ],
+        [
+          8,
+          1,
+          1,
+          15,
+          21,
+          2,
+          0,
+          5,
+          19,
+          17,
+          0,
+          2
+        ],
+        [
+          6,
+          4,
+          0,
+          10,
+          7,
+          7,
+          0,
+          7,
+          6,
+          12,
+          0,
+          1
+        ],
+        [
+          2,
+          1,
+          1,
+          5,
+          1,
+          0,
+          0,
+          1,
+          3,
+          6,
+          0,
+          0
+        ],
+        [
+          9,
+          14,
+          3,
+          9,
+          4,
+          9,
+          0,
+          36,
+          20,
+          16,
+          1,
+          0
+        ],
+        [
+          6,
+          11,
+          1,
+          17,
+          15,
+          6,
+          1,
+          25,
+          45,
+          21,
+          0,
+          0
+        ],
+        [
+          14,
+          12,
+          2,
+          16,
+          14,
+          7,
+          0,
+          24,
+          24,
+          46,
+          0,
+          3
+        ],
+        [
+          0,
+          2,
+          1,
+          8,
+          3,
+          0,
+          0,
+          9,
+          4,
+          5,
+          0,
+          1
+        ],
+        [
+          1,
+          1,
+          0,
+          3,
+          3,
+          2,
+          1,
+          3,
+          3,
+          3,
+          0,
+          4
+        ]
+      ],
+      "per_class": {
+        "ambiguous": {
+          "precision": 0.09859154929577464,
+          "recall": 0.08139534883720931,
+          "f1-score": 0.08917197452229299,
+          "support": 86.0
+        },
+        "amusement": {
+          "precision": 0.20270270270270271,
+          "recall": 0.18072289156626506,
+          "f1-score": 0.1910828025477707,
+          "support": 83.0
+        },
+        "anger": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1-score": 0.0,
+          "support": 39.0
+        },
+        "anxiety": {
+          "precision": 0.25517241379310346,
+          "recall": 0.2781954887218045,
+          "f1-score": 0.26618705035971224,
+          "support": 133.0
+        },
+        "belief": {
+          "precision": 0.2441860465116279,
+          "recall": 0.23076923076923078,
+          "f1-score": 0.23728813559322035,
+          "support": 91.0
+        },
+        "confusion": {
+          "precision": 0.12727272727272726,
+          "recall": 0.11666666666666667,
+          "f1-score": 0.12173913043478261,
+          "support": 60.0
+        },
+        "depression": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1-score": 0.0,
+          "support": 20.0
+        },
+        "disgust": {
+          "precision": 0.21052631578947367,
+          "recall": 0.2975206611570248,
+          "f1-score": 0.2465753424657534,
+          "support": 121.0
+        },
+        "excitement": {
+          "precision": 0.2647058823529412,
+          "recall": 0.30405405405405406,
+          "f1-score": 0.2830188679245283,
+          "support": 148.0
+        },
+        "optimism": {
+          "precision": 0.24338624338624337,
+          "recall": 0.2839506172839506,
+          "f1-score": 0.2621082621082621,
+          "support": 162.0
+        },
+        "panic": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1-score": 0.0,
+          "support": 33.0
+        },
+        "surprise": {
+          "precision": 0.3076923076923077,
+          "recall": 0.16666666666666666,
+          "f1-score": 0.21621621621621623,
+          "support": 24.0
+        },
+        "accuracy": 0.218,
+        "macro avg": {
+          "precision": 0.16285301573307515,
+          "recall": 0.1616618021435727,
+          "f1-score": 0.15944898184771159,
+          "support": 1000.0
+        },
+        "weighted avg": {
+          "precision": 0.20056176407911389,
+          "recall": 0.218,
+          "f1-score": 0.20720224482520788,
+          "support": 1000.0
+        }
+      }
+    },
+    {
+      "experiment": "exp_b_no_emoji",
+      "experiment_label": "Experiment B: Text with emojis removed",
+      "run_id": "exp_b_no_emoji__linsvm_balanced_c05",
+      "id": "linsvm_balanced_c05",
+      "family": "Linear SVM",
+      "class_weight": "balanced",
+      "C": 0.5,
+      "max_iter": 3000,
+      "n_features": 15579,
+      "train_time_s": 0.257,
+      "val_inference_time_s": 0.0,
+      "accuracy": 0.201,
+      "precision_macro": 0.1629,
+      "recall_macro": 0.1697,
+      "f1_macro": 0.1641,
+      "f1_weighted": 0.2036,
+      "confusion_matrix": [
+        [
+          7,
+          11,
+          6,
+          6,
+          6,
+          10,
+          3,
+          18,
+          7,
+          6,
+          3,
+          3
+        ],
+        [
+          12,
+          17,
+          3,
+          4,
+          3,
+          6,
+          1,
+          9,
+          17,
+          8,
+          3,
+          0
+        ],
+        [
+          2,
+          4,
+          1,
+          5,
+          4,
+          3,
+          3,
+          6,
+          5,
+          2,
+          3,
+          1
+        ],
+        [
+          11,
+          8,
+          3,
+          28,
+          8,
+          19,
+          5,
+          15,
+          8,
+          20,
+          7,
+          1
+        ],
+        [
+          9,
+          4,
+          3,
+          12,
+          22,
+          4,
+          1,
+          5,
+          14,
+          9,
+          4,
+          4
+        ],
+        [
+          6,
+          4,
+          1,
+          10,
+          5,
+          13,
+          0,
+          5,
+          4,
+          8,
+          2,
+          2
+        ],
+        [
+          1,
+          1,
+          2,
+          2,
+          1,
+          0,
+          0,
+          2,
+          2,
+          4,
+          2,
+          3
+        ],
+        [
+          11,
+          17,
+          10,
+          7,
+          6,
+          13,
+          2,
+          30,
+          14,
+          6,
+          3,
+          2
+        ],
+        [
+          5,
+          13,
+          4,
+          14,
+          21,
+          9,
+          6,
+          18,
+          39,
+          14,
+          1,
+          4
+        ],
+        [
+          12,
+          12,
+          7,
+          17,
+          18,
+          8,
+          4,
+          20,
+          17,
+          36,
+          5,
+          6
+        ],
+        [
+          1,
+          2,
+          3,
+          7,
+          3,
+          0,
+          0,
+          8,
+          3,
+          3,
+          1,
+          2
+        ],
+        [
+          0,
+          1,
+          0,
+          1,
+          5,
+          3,
+          1,
+          2,
+          2,
+          1,
+          1,
+          7
+        ]
+      ],
+      "per_class": {
+        "ambiguous": {
+          "precision": 0.09090909090909091,
+          "recall": 0.08139534883720931,
+          "f1-score": 0.08588957055214724,
+          "support": 86.0
+        },
+        "amusement": {
+          "precision": 0.18085106382978725,
+          "recall": 0.20481927710843373,
+          "f1-score": 0.192090395480226,
+          "support": 83.0
+        },
+        "anger": {
+          "precision": 0.023255813953488372,
+          "recall": 0.02564102564102564,
+          "f1-score": 0.024390243902439025,
+          "support": 39.0
+        },
+        "anxiety": {
+          "precision": 0.24778761061946902,
+          "recall": 0.21052631578947367,
+          "f1-score": 0.22764227642276422,
+          "support": 133.0
+        },
+        "belief": {
+          "precision": 0.21568627450980393,
+          "recall": 0.24175824175824176,
+          "f1-score": 0.22797927461139897,
+          "support": 91.0
+        },
+        "confusion": {
+          "precision": 0.14772727272727273,
+          "recall": 0.21666666666666667,
+          "f1-score": 0.17567567567567569,
+          "support": 60.0
+        },
+        "depression": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1-score": 0.0,
+          "support": 20.0
+        },
+        "disgust": {
+          "precision": 0.21739130434782608,
+          "recall": 0.24793388429752067,
+          "f1-score": 0.23166023166023167,
+          "support": 121.0
+        },
+        "excitement": {
+          "precision": 0.29545454545454547,
+          "recall": 0.2635135135135135,
+          "f1-score": 0.2785714285714286,
+          "support": 148.0
+        },
+        "optimism": {
+          "precision": 0.3076923076923077,
+          "recall": 0.2222222222222222,
+          "f1-score": 0.25806451612903225,
+          "support": 162.0
+        },
+        "panic": {
+          "precision": 0.02857142857142857,
+          "recall": 0.030303030303030304,
+          "f1-score": 0.029411764705882353,
+          "support": 33.0
+        },
+        "surprise": {
+          "precision": 0.2,
+          "recall": 0.2916666666666667,
+          "f1-score": 0.23728813559322035,
+          "support": 24.0
+        },
+        "accuracy": 0.201,
+        "macro avg": {
+          "precision": 0.16294389271791831,
+          "recall": 0.16970384940033367,
+          "f1-score": 0.16405529277537054,
+          "support": 1000.0
+        },
+        "weighted avg": {
+          "precision": 0.2108032679590288,
+          "recall": 0.201,
+          "f1-score": 0.20357571726083815,
+          "support": 1000.0
+        }
+      }
+    },
+    {
+      "experiment": "exp_b_no_emoji",
+      "experiment_label": "Experiment B: Text with emojis removed",
+      "run_id": "exp_b_no_emoji__linsvm_balanced_c1",
+      "id": "linsvm_balanced_c1",
+      "family": "Linear SVM",
+      "class_weight": "balanced",
+      "C": 1.0,
+      "max_iter": 3000,
+      "n_features": 15579,
+      "train_time_s": 0.332,
+      "val_inference_time_s": 0.0,
+      "accuracy": 0.2,
+      "precision_macro": 0.1608,
+      "recall_macro": 0.1656,
+      "f1_macro": 0.1619,
+      "f1_weighted": 0.2012,
+      "confusion_matrix": [
+        [
+          8,
+          12,
+          3,
+          7,
+          6,
+          11,
+          2,
+          16,
+          10,
+          7,
+          3,
+          1
+        ],
+        [
+          13,
+          15,
+          3,
+          5,
+          1,
+          5,
+          3,
+          9,
+          17,
+          8,
+          2,
+          2
+        ],
+        [
+          3,
+          3,
+          1,
+          6,
+          4,
+          1,
+          3,
+          7,
+          6,
+          2,
+          2,
+          1
+        ],
+        [
+          10,
+          9,
+          2,
+          30,
+          7,
+          19,
+          4,
+          16,
+          10,
+          20,
+          5,
+          1
+        ],
+        [
+          9,
+          5,
+          3,
+          13,
+          22,
+          3,
+          0,
+          6,
+          14,
+          10,
+          2,
+          4
+        ],
+        [
+          6,
+          4,
+          1,
+          10,
+          7,
+          9,
+          0,
+          7,
+          4,
+          9,
+          2,
+          1
+        ],
+        [
+          1,
+          1,
+          2,
+          3,
+          1,
+          0,
+          0,
+          1,
+          2,
+          4,
+          2,
+          3
+        ],
+        [
+          10,
+          17,
+          9,
+          7,
+          7,
+          13,
+          1,
+          31,
+          14,
+          7,
+          4,
+          1
+        ],
+        [
+          7,
+          14,
+          4,
+          14,
+          19,
+          8,
+          3,
+          22,
+          40,
+          14,
+          1,
+          2
+        ],
+        [
+          15,
+          12,
+          7,
+          16,
+          17,
+          9,
+          3,
+          20,
+          18,
+          36,
+          3,
+          6
+        ],
+        [
+          1,
+          2,
+          3,
+          7,
+          3,
+          0,
+          0,
+          9,
+          3,
+          3,
+          1,
+          1
+        ],
+        [
+          0,
+          0,
+          0,
+          1,
+          4,
+          3,
+          1,
+          2,
+          2,
+          3,
+          1,
+          7
+        ]
+      ],
+      "per_class": {
+        "ambiguous": {
+          "precision": 0.0963855421686747,
+          "recall": 0.09302325581395349,
+          "f1-score": 0.09467455621301775,
+          "support": 86.0
+        },
+        "amusement": {
+          "precision": 0.1595744680851064,
+          "recall": 0.18072289156626506,
+          "f1-score": 0.1694915254237288,
+          "support": 83.0
+        },
+        "anger": {
+          "precision": 0.02631578947368421,
+          "recall": 0.02564102564102564,
+          "f1-score": 0.025974025974025976,
+          "support": 39.0
+        },
+        "anxiety": {
+          "precision": 0.25210084033613445,
+          "recall": 0.22556390977443608,
+          "f1-score": 0.23809523809523808,
+          "support": 133.0
+        },
+        "belief": {
+          "precision": 0.22448979591836735,
+          "recall": 0.24175824175824176,
+          "f1-score": 0.2328042328042328,
+          "support": 91.0
+        },
+        "confusion": {
+          "precision": 0.1111111111111111,
+          "recall": 0.15,
+          "f1-score": 0.1276595744680851,
+          "support": 60.0
+        },
+        "depression": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1-score": 0.0,
+          "support": 20.0
+        },
+        "disgust": {
+          "precision": 0.21232876712328766,
+          "recall": 0.256198347107438,
+          "f1-score": 0.23220973782771537,
+          "support": 121.0
+        },
+        "excitement": {
+          "precision": 0.2857142857142857,
+          "recall": 0.2702702702702703,
+          "f1-score": 0.2777777777777778,
+          "support": 148.0
+        },
+        "optimism": {
+          "precision": 0.2926829268292683,
+          "recall": 0.2222222222222222,
+          "f1-score": 0.25263157894736843,
+          "support": 162.0
+        },
+        "panic": {
+          "precision": 0.03571428571428571,
+          "recall": 0.030303030303030304,
+          "f1-score": 0.03278688524590164,
+          "support": 33.0
+        },
+        "surprise": {
+          "precision": 0.23333333333333334,
+          "recall": 0.2916666666666667,
+          "f1-score": 0.25925925925925924,
+          "support": 24.0
+        },
+        "accuracy": 0.2,
+        "macro avg": {
+          "precision": 0.16081259548396157,
+          "recall": 0.16561415509362915,
+          "f1-score": 0.16194703266969593,
+          "support": 1000.0
+        },
+        "weighted avg": {
+          "precision": 0.2053555038095325,
+          "recall": 0.2,
+          "f1-score": 0.2011732163904883,
+          "support": 1000.0
+        }
+      }
+    },
+    {
+      "experiment": "exp_c_separate_emoji",
+      "experiment_label": "Experiment C: Text + separate emoji channel",
+      "run_id": "exp_c_separate_emoji__logreg_unweighted_c1",
+      "id": "logreg_unweighted_c1",
+      "family": "Logistic Regression",
+      "class_weight": null,
+      "C": 1.0,
+      "max_iter": 1000,
+      "n_features": 18988,
+      "train_time_s": 4.977,
+      "val_inference_time_s": 0.0015,
+      "accuracy": 0.399,
+      "precision_macro": 0.438,
+      "recall_macro": 0.3527,
+      "f1_macro": 0.3655,
+      "f1_weighted": 0.3854,
+      "confusion_matrix": [
+        [
+          7,
+          11,
+          1,
+          6,
+          2,
+          2,
+          2,
+          33,
+          3,
+          18,
+          1,
+          0
+        ],
+        [
+          7,
+          26,
+          0,
+          2,
+          1,
+          0,
+          0,
+          24,
+          14,
+          9,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          21,
+          6,
+          1,
+          1,
+          5,
+          3,
+          1,
+          1,
+          0,
+          0
+        ],
+        [
+          1,
+          2,
+          4,
+          68,
+          6,
+          3,
+          2,
+          19,
+          3,
+          19,
+          6,
+          0
+        ],
+        [
+          4,
+          1,
+          0,
+          17,
+          18,
+          1,
+          0,
+          4,
+          21,
+          25,
+          0,
+          0
+        ],
+        [
+          2,
+          1,
+          0,
+          17,
+          1,
+          28,
+          1,
+          6,
+          0,
+          4,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          8,
+          1,
+          0,
+          4,
+          3,
+          1,
+          3,
+          0,
+          0
+        ],
+        [
+          4,
+          9,
+          3,
+          14,
+          0,
+          2,
+          3,
+          70,
+          7,
+          8,
+          1,
+          0
+        ],
+        [
+          2,
+          9,
+          0,
+          8,
+          9,
+          4,
+          0,
+          17,
+          71,
+          28,
+          0,
+          0
+        ],
+        [
+          4,
+          9,
+          2,
+          18,
+          14,
+          2,
+          1,
+          11,
+          27,
+          74,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          9,
+          0,
+          0,
+          4,
+          5,
+          3,
+          2,
+          8,
+          1
+        ],
+        [
+          0,
+          0,
+          0,
+          5,
+          1,
+          1,
+          0,
+          3,
+          6,
+          3,
+          1,
+          4
+        ]
+      ],
+      "per_class": {
+        "ambiguous": {
+          "precision": 0.22580645161290322,
+          "recall": 0.08139534883720931,
+          "f1-score": 0.11965811965811966,
+          "support": 86.0
+        },
+        "amusement": {
+          "precision": 0.38235294117647056,
+          "recall": 0.3132530120481928,
+          "f1-score": 0.3443708609271523,
+          "support": 83.0
+        },
+        "anger": {
+          "precision": 0.65625,
+          "recall": 0.5384615384615384,
+          "f1-score": 0.5915492957746479,
+          "support": 39.0
+        },
+        "anxiety": {
+          "precision": 0.38202247191011235,
+          "recall": 0.5112781954887218,
+          "f1-score": 0.43729903536977494,
+          "support": 133.0
+        },
+        "belief": {
+          "precision": 0.3333333333333333,
+          "recall": 0.1978021978021978,
+          "f1-score": 0.2482758620689655,
+          "support": 91.0
+        },
+        "confusion": {
+          "precision": 0.6363636363636364,
+          "recall": 0.4666666666666667,
+          "f1-score": 0.5384615384615384,
+          "support": 60.0
+        },
+        "depression": {
+          "precision": 0.18181818181818182,
+          "recall": 0.2,
+          "f1-score": 0.19047619047619047,
+          "support": 20.0
+        },
+        "disgust": {
+          "precision": 0.35353535353535354,
+          "recall": 0.5785123966942148,
+          "f1-score": 0.438871473354232,
+          "support": 121.0
+        },
+        "excitement": {
+          "precision": 0.45222929936305734,
+          "recall": 0.4797297297297297,
+          "f1-score": 0.46557377049180326,
+          "support": 148.0
+        },
+        "optimism": {
+          "precision": 0.38144329896907214,
+          "recall": 0.4567901234567901,
+          "f1-score": 0.4157303370786517,
+          "support": 162.0
+        },
+        "panic": {
+          "precision": 0.47058823529411764,
+          "recall": 0.24242424242424243,
+          "f1-score": 0.32,
+          "support": 33.0
+        },
+        "surprise": {
+          "precision": 0.8,
+          "recall": 0.16666666666666666,
+          "f1-score": 0.27586206896551724,
+          "support": 24.0
+        },
+        "accuracy": 0.399,
+        "macro avg": {
+          "precision": 0.4379786002813532,
+          "recall": 0.3527483431896809,
+          "f1-score": 0.36551071271888275,
+          "support": 1000.0
+        },
+        "weighted avg": {
+          "precision": 0.40593984315312265,
+          "recall": 0.399,
+          "f1-score": 0.38535226412299817,
+          "support": 1000.0
+        }
+      }
+    },
+    {
+      "experiment": "exp_c_separate_emoji",
+      "experiment_label": "Experiment C: Text + separate emoji channel",
+      "run_id": "exp_c_separate_emoji__logreg_balanced_c1",
+      "id": "logreg_balanced_c1",
+      "family": "Logistic Regression",
+      "class_weight": "balanced",
+      "C": 1.0,
+      "max_iter": 1000,
+      "n_features": 18988,
+      "train_time_s": 3.605,
+      "val_inference_time_s": 0.0,
+      "accuracy": 0.383,
+      "precision_macro": 0.362,
+      "recall_macro": 0.4006,
+      "f1_macro": 0.3729,
+      "f1_weighted": 0.379,
+      "confusion_matrix": [
+        [
+          12,
+          12,
+          2,
+          4,
+          5,
+          5,
+          4,
+          25,
+          3,
+          12,
+          2,
+          0
+        ],
+        [
+          13,
+          33,
+          1,
+          2,
+          1,
+          1,
+          1,
+          14,
+          10,
+          5,
+          1,
+          1
+        ],
+        [
+          0,
+          0,
+          25,
+          4,
+          0,
+          3,
+          5,
+          0,
+          0,
+          1,
+          1,
+          0
+        ],
+        [
+          2,
+          1,
+          10,
+          52,
+          9,
+          12,
+          8,
+          16,
+          5,
+          7,
+          11,
+          0
+        ],
+        [
+          7,
+          3,
+          1,
+          14,
+          27,
+          2,
+          1,
+          4,
+          15,
+          11,
+          2,
+          4
+        ],
+        [
+          4,
+          1,
+          1,
+          10,
+          2,
+          30,
+          1,
+          5,
+          0,
+          4,
+          0,
+          2
+        ],
+        [
+          1,
+          0,
+          2,
+          2,
+          1,
+          0,
+          9,
+          2,
+          0,
+          1,
+          2,
+          0
+        ],
+        [
+          5,
+          13,
+          7,
+          13,
+          1,
+          2,
+          3,
+          62,
+          4,
+          7,
+          2,
+          2
+        ],
+        [
+          5,
+          15,
+          3,
+          7,
+          20,
+          4,
+          0,
+          12,
+          65,
+          13,
+          1,
+          3
+        ],
+        [
+          11,
+          18,
+          5,
+          15,
+          24,
+          2,
+          5,
+          10,
+          18,
+          47,
+          2,
+          5
+        ],
+        [
+          0,
+          0,
+          4,
+          4,
+          2,
+          0,
+          5,
+          3,
+          3,
+          0,
+          11,
+          1
+        ],
+        [
+          0,
+          0,
+          0,
+          1,
+          2,
+          1,
+          0,
+          3,
+          4,
+          2,
+          1,
+          10
+        ]
+      ],
+      "per_class": {
+        "ambiguous": {
+          "precision": 0.2,
+          "recall": 0.13953488372093023,
+          "f1-score": 0.1643835616438356,
+          "support": 86.0
+        },
+        "amusement": {
+          "precision": 0.34375,
+          "recall": 0.39759036144578314,
+          "f1-score": 0.3687150837988827,
+          "support": 83.0
+        },
+        "anger": {
+          "precision": 0.4098360655737705,
+          "recall": 0.6410256410256411,
+          "f1-score": 0.5,
+          "support": 39.0
+        },
+        "anxiety": {
+          "precision": 0.40625,
+          "recall": 0.39097744360902253,
+          "f1-score": 0.39846743295019155,
+          "support": 133.0
+        },
+        "belief": {
+          "precision": 0.2872340425531915,
+          "recall": 0.2967032967032967,
+          "f1-score": 0.2918918918918919,
+          "support": 91.0
+        },
+        "confusion": {
+          "precision": 0.4838709677419355,
+          "recall": 0.5,
+          "f1-score": 0.4918032786885246,
+          "support": 60.0
+        },
+        "depression": {
+          "precision": 0.21428571428571427,
+          "recall": 0.45,
+          "f1-score": 0.2903225806451613,
+          "support": 20.0
+        },
+        "disgust": {
+          "precision": 0.3974358974358974,
+          "recall": 0.512396694214876,
+          "f1-score": 0.44765342960288806,
+          "support": 121.0
+        },
+        "excitement": {
+          "precision": 0.5118110236220472,
+          "recall": 0.4391891891891892,
+          "f1-score": 0.4727272727272727,
+          "support": 148.0
+        },
+        "optimism": {
+          "precision": 0.42727272727272725,
+          "recall": 0.29012345679012347,
+          "f1-score": 0.34558823529411764,
+          "support": 162.0
+        },
+        "panic": {
+          "precision": 0.3055555555555556,
+          "recall": 0.3333333333333333,
+          "f1-score": 0.3188405797101449,
+          "support": 33.0
+        },
+        "surprise": {
+          "precision": 0.35714285714285715,
+          "recall": 0.4166666666666667,
+          "f1-score": 0.38461538461538464,
+          "support": 24.0
+        },
+        "accuracy": 0.383,
+        "macro avg": {
+          "precision": 0.3620370709319747,
+          "recall": 0.4006284138915719,
+          "f1-score": 0.372917394297358,
+          "support": 1000.0
+        },
+        "weighted avg": {
+          "precision": 0.38691309558869813,
+          "recall": 0.383,
+          "f1-score": 0.37898082115986637,
+          "support": 1000.0
+        }
+      }
+    },
+    {
+      "experiment": "exp_c_separate_emoji",
+      "experiment_label": "Experiment C: Text + separate emoji channel",
+      "run_id": "exp_c_separate_emoji__logreg_balanced_c2",
+      "id": "logreg_balanced_c2",
+      "family": "Logistic Regression",
+      "class_weight": "balanced",
+      "C": 2.0,
+      "max_iter": 1000,
+      "n_features": 18988,
+      "train_time_s": 5.029,
+      "val_inference_time_s": 0.0,
+      "accuracy": 0.376,
+      "precision_macro": 0.3539,
+      "recall_macro": 0.3841,
+      "f1_macro": 0.3638,
+      "f1_weighted": 0.3727,
+      "confusion_matrix": [
+        [
+          11,
+          13,
+          2,
+          3,
+          3,
+          6,
+          4,
+          25,
+          3,
+          14,
+          2,
+          0
+        ],
+        [
+          13,
+          33,
+          1,
+          2,
+          1,
+          2,
+          1,
+          14,
+          11,
+          4,
+          1,
+          0
+        ],
+        [
+          1,
+          0,
+          25,
+          3,
+          0,
+          3,
+          5,
+          0,
+          0,
+          1,
+          1,
+          0
+        ],
+        [
+          3,
+          3,
+          7,
+          54,
+          9,
+          10,
+          4,
+          19,
+          3,
+          10,
+          11,
+          0
+        ],
+        [
+          7,
+          3,
+          0,
+          13,
+          28,
+          2,
+          0,
+          3,
+          17,
+          12,
+          2,
+          4
+        ],
+        [
+          5,
+          1,
+          1,
+          10,
+          2,
+          30,
+          1,
+          4,
+          0,
+          4,
+          0,
+          2
+        ],
+        [
+          2,
+          0,
+          2,
+          2,
+          1,
+          0,
+          7,
+          2,
+          0,
+          2,
+          2,
+          0
+        ],
+        [
+          9,
+          15,
+          7,
+          10,
+          1,
+          2,
+          3,
+          58,
+          6,
+          6,
+          2,
+          2
+        ],
+        [
+          6,
+          15,
+          2,
+          6,
+          22,
+          5,
+          0,
+          12,
+          62,
+          15,
+          0,
+          3
+        ],
+        [
+          8,
+          17,
+          5,
+          17,
+          23,
+          2,
+          5,
+          10,
+          19,
+          49,
+          1,
+          6
+        ],
+        [
+          0,
+          0,
+          4,
+          4,
+          2,
+          0,
+          5,
+          3,
+          3,
+          0,
+          10,
+          2
+        ],
+        [
+          0,
+          0,
+          0,
+          2,
+          1,
+          1,
+          0,
+          2,
+          6,
+          2,
+          1,
+          9
+        ]
+      ],
+      "per_class": {
+        "ambiguous": {
+          "precision": 0.16923076923076924,
+          "recall": 0.12790697674418605,
+          "f1-score": 0.1456953642384106,
+          "support": 86.0
+        },
+        "amusement": {
+          "precision": 0.33,
+          "recall": 0.39759036144578314,
+          "f1-score": 0.36065573770491804,
+          "support": 83.0
+        },
+        "anger": {
+          "precision": 0.44642857142857145,
+          "recall": 0.6410256410256411,
+          "f1-score": 0.5263157894736842,
+          "support": 39.0
+        },
+        "anxiety": {
+          "precision": 0.42857142857142855,
+          "recall": 0.40601503759398494,
+          "f1-score": 0.416988416988417,
+          "support": 133.0
+        },
+        "belief": {
+          "precision": 0.3010752688172043,
+          "recall": 0.3076923076923077,
+          "f1-score": 0.30434782608695654,
+          "support": 91.0
+        },
+        "confusion": {
+          "precision": 0.47619047619047616,
+          "recall": 0.5,
+          "f1-score": 0.4878048780487805,
+          "support": 60.0
+        },
+        "depression": {
+          "precision": 0.2,
+          "recall": 0.35,
+          "f1-score": 0.2545454545454545,
+          "support": 20.0
+        },
+        "disgust": {
+          "precision": 0.3815789473684211,
+          "recall": 0.4793388429752066,
+          "f1-score": 0.4249084249084249,
+          "support": 121.0
+        },
+        "excitement": {
+          "precision": 0.47692307692307695,
+          "recall": 0.4189189189189189,
+          "f1-score": 0.4460431654676259,
+          "support": 148.0
+        },
+        "optimism": {
+          "precision": 0.4117647058823529,
+          "recall": 0.30246913580246915,
+          "f1-score": 0.3487544483985765,
+          "support": 162.0
+        },
+        "panic": {
+          "precision": 0.30303030303030304,
+          "recall": 0.30303030303030304,
+          "f1-score": 0.30303030303030304,
+          "support": 33.0
+        },
+        "surprise": {
+          "precision": 0.32142857142857145,
+          "recall": 0.375,
+          "f1-score": 0.34615384615384615,
+          "support": 24.0
+        },
+        "accuracy": 0.376,
+        "macro avg": {
+          "precision": 0.3538518432392646,
+          "recall": 0.3840822937690667,
+          "f1-score": 0.3637703045871164,
+          "support": 1000.0
+        },
+        "weighted avg": {
+          "precision": 0.37749967455677585,
+          "recall": 0.376,
+          "f1-score": 0.3727390776020834,
+          "support": 1000.0
+        }
+      }
+    },
+    {
+      "experiment": "exp_c_separate_emoji",
+      "experiment_label": "Experiment C: Text + separate emoji channel",
+      "run_id": "exp_c_separate_emoji__linsvm_unweighted_c1",
+      "id": "linsvm_unweighted_c1",
+      "family": "Linear SVM",
+      "class_weight": null,
+      "C": 1.0,
+      "max_iter": 3000,
+      "n_features": 18988,
+      "train_time_s": 0.319,
+      "val_inference_time_s": 0.0,
+      "accuracy": 0.362,
+      "precision_macro": 0.3557,
+      "recall_macro": 0.3394,
+      "f1_macro": 0.3418,
+      "f1_weighted": 0.3559,
+      "confusion_matrix": [
+        [
+          7,
+          9,
+          0,
+          5,
+          6,
+          4,
+          2,
+          29,
+          7,
+          15,
+          1,
+          1
+        ],
+        [
+          11,
+          30,
+          0,
+          2,
+          1,
+          2,
+          1,
+          14,
+          13,
+          8,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          23,
+          4,
+          1,
+          1,
+          4,
+          2,
+          1,
+          2,
+          1,
+          0
+        ],
+        [
+          5,
+          2,
+          5,
+          55,
+          7,
+          5,
+          3,
+          16,
+          8,
+          19,
+          8,
+          0
+        ],
+        [
+          6,
+          2,
+          0,
+          15,
+          18,
+          4,
+          0,
+          3,
+          22,
+          18,
+          2,
+          1
+        ],
+        [
+          5,
+          1,
+          0,
+          9,
+          1,
+          30,
+          1,
+          6,
+          0,
+          7,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          3,
+          6,
+          1,
+          0,
+          4,
+          2,
+          1,
+          2,
+          0,
+          0
+        ],
+        [
+          9,
+          17,
+          5,
+          10,
+          2,
+          5,
+          3,
+          49,
+          9,
+          10,
+          1,
+          1
+        ],
+        [
+          4,
+          12,
+          1,
+          7,
+          12,
+          2,
+          0,
+          19,
+          69,
+          21,
+          0,
+          1
+        ],
+        [
+          13,
+          11,
+          3,
+          20,
+          14,
+          5,
+          2,
+          10,
+          18,
+          64,
+          1,
+          1
+        ],
+        [
+          0,
+          0,
+          3,
+          7,
+          1,
+          0,
+          4,
+          5,
+          3,
+          2,
+          7,
+          1
+        ],
+        [
+          1,
+          0,
+          0,
+          4,
+          2,
+          1,
+          0,
+          3,
+          5,
+          1,
+          1,
+          6
+        ]
+      ],
+      "per_class": {
+        "ambiguous": {
+          "precision": 0.11475409836065574,
+          "recall": 0.08139534883720931,
+          "f1-score": 0.09523809523809523,
+          "support": 86.0
+        },
+        "amusement": {
+          "precision": 0.35294117647058826,
+          "recall": 0.3614457831325301,
+          "f1-score": 0.35714285714285715,
+          "support": 83.0
+        },
+        "anger": {
+          "precision": 0.5348837209302325,
+          "recall": 0.5897435897435898,
+          "f1-score": 0.5609756097560976,
+          "support": 39.0
+        },
+        "anxiety": {
+          "precision": 0.3819444444444444,
+          "recall": 0.41353383458646614,
+          "f1-score": 0.3971119133574007,
+          "support": 133.0
+        },
+        "belief": {
+          "precision": 0.2727272727272727,
+          "recall": 0.1978021978021978,
+          "f1-score": 0.22929936305732485,
+          "support": 91.0
+        },
+        "confusion": {
+          "precision": 0.5084745762711864,
+          "recall": 0.5,
+          "f1-score": 0.5042016806722689,
+          "support": 60.0
+        },
+        "depression": {
+          "precision": 0.16666666666666666,
+          "recall": 0.2,
+          "f1-score": 0.18181818181818182,
+          "support": 20.0
+        },
+        "disgust": {
+          "precision": 0.310126582278481,
+          "recall": 0.4049586776859504,
+          "f1-score": 0.35125448028673834,
+          "support": 121.0
+        },
+        "excitement": {
+          "precision": 0.4423076923076923,
+          "recall": 0.46621621621621623,
+          "f1-score": 0.45394736842105265,
+          "support": 148.0
+        },
+        "optimism": {
+          "precision": 0.378698224852071,
+          "recall": 0.3950617283950617,
+          "f1-score": 0.3867069486404834,
+          "support": 162.0
+        },
+        "panic": {
+          "precision": 0.30434782608695654,
+          "recall": 0.21212121212121213,
+          "f1-score": 0.25,
+          "support": 33.0
+        },
+        "surprise": {
+          "precision": 0.5,
+          "recall": 0.25,
+          "f1-score": 0.3333333333333333,
+          "support": 24.0
+        },
+        "accuracy": 0.362,
+        "macro avg": {
+          "precision": 0.3556560234496873,
+          "recall": 0.3393565490433694,
+          "f1-score": 0.3417524859769861,
+          "support": 1000.0
+        },
+        "weighted avg": {
+          "precision": 0.35586148166539144,
+          "recall": 0.362,
+          "f1-score": 0.3558645014260412,
+          "support": 1000.0
+        }
+      }
+    },
+    {
+      "experiment": "exp_c_separate_emoji",
+      "experiment_label": "Experiment C: Text + separate emoji channel",
+      "run_id": "exp_c_separate_emoji__linsvm_balanced_c05",
+      "id": "linsvm_balanced_c05",
+      "family": "Linear SVM",
+      "class_weight": "balanced",
+      "C": 0.5,
+      "max_iter": 3000,
+      "n_features": 18988,
+      "train_time_s": 0.335,
+      "val_inference_time_s": 0.0071,
+      "accuracy": 0.361,
+      "precision_macro": 0.3409,
+      "recall_macro": 0.3656,
+      "f1_macro": 0.3488,
+      "f1_weighted": 0.3571,
+      "confusion_matrix": [
+        [
+          10,
+          13,
+          1,
+          3,
+          5,
+          6,
+          5,
+          23,
+          6,
+          12,
+          1,
+          1
+        ],
+        [
+          12,
+          35,
+          0,
+          2,
+          1,
+          2,
+          1,
+          12,
+          11,
+          5,
+          1,
+          1
+        ],
+        [
+          1,
+          0,
+          25,
+          3,
+          0,
+          1,
+          5,
+          1,
+          1,
+          1,
+          1,
+          0
+        ],
+        [
+          7,
+          4,
+          8,
+          51,
+          8,
+          10,
+          3,
+          14,
+          5,
+          13,
+          10,
+          0
+        ],
+        [
+          6,
+          2,
+          0,
+          14,
+          21,
+          4,
+          0,
+          3,
+          25,
+          11,
+          3,
+          2
+        ],
+        [
+          6,
+          1,
+          1,
+          10,
+          0,
+          30,
+          1,
+          5,
+          0,
+          5,
+          0,
+          1
+        ],
+        [
+          0,
+          1,
+          3,
+          3,
+          1,
+          0,
+          6,
+          2,
+          1,
+          2,
+          1,
+          0
+        ],
+        [
+          9,
+          20,
+          7,
+          11,
+          3,
+          5,
+          3,
+          48,
+          5,
+          6,
+          2,
+          2
+        ],
+        [
+          9,
+          11,
+          3,
+          6,
+          14,
+          4,
+          0,
+          16,
+          67,
+          16,
+          0,
+          2
+        ],
+        [
+          13,
+          14,
+          5,
+          15,
+          16,
+          6,
+          4,
+          12,
+          20,
+          50,
+          2,
+          5
+        ],
+        [
+          0,
+          0,
+          4,
+          4,
+          1,
+          0,
+          5,
+          4,
+          3,
+          1,
+          10,
+          1
+        ],
+        [
+          0,
+          0,
+          0,
+          2,
+          2,
+          1,
+          0,
+          3,
+          5,
+          2,
+          1,
+          8
+        ]
+      ],
+      "per_class": {
+        "ambiguous": {
+          "precision": 0.136986301369863,
+          "recall": 0.11627906976744186,
+          "f1-score": 0.12578616352201258,
+          "support": 86.0
+        },
+        "amusement": {
+          "precision": 0.3465346534653465,
+          "recall": 0.42168674698795183,
+          "f1-score": 0.3804347826086957,
+          "support": 83.0
+        },
+        "anger": {
+          "precision": 0.43859649122807015,
+          "recall": 0.6410256410256411,
+          "f1-score": 0.5208333333333334,
+          "support": 39.0
+        },
+        "anxiety": {
+          "precision": 0.4112903225806452,
+          "recall": 0.38345864661654133,
+          "f1-score": 0.3968871595330739,
+          "support": 133.0
+        },
+        "belief": {
+          "precision": 0.2916666666666667,
+          "recall": 0.23076923076923078,
+          "f1-score": 0.25766871165644173,
+          "support": 91.0
+        },
+        "confusion": {
+          "precision": 0.43478260869565216,
+          "recall": 0.5,
+          "f1-score": 0.46511627906976744,
+          "support": 60.0
+        },
+        "depression": {
+          "precision": 0.18181818181818182,
+          "recall": 0.3,
+          "f1-score": 0.22641509433962265,
+          "support": 20.0
+        },
+        "disgust": {
+          "precision": 0.3356643356643357,
+          "recall": 0.39669421487603307,
+          "f1-score": 0.36363636363636365,
+          "support": 121.0
+        },
+        "excitement": {
+          "precision": 0.44966442953020136,
+          "recall": 0.4527027027027027,
+          "f1-score": 0.4511784511784512,
+          "support": 148.0
+        },
+        "optimism": {
+          "precision": 0.4032258064516129,
+          "recall": 0.30864197530864196,
+          "f1-score": 0.34965034965034963,
+          "support": 162.0
+        },
+        "panic": {
+          "precision": 0.3125,
+          "recall": 0.30303030303030304,
+          "f1-score": 0.3076923076923077,
+          "support": 33.0
+        },
+        "surprise": {
+          "precision": 0.34782608695652173,
+          "recall": 0.3333333333333333,
+          "f1-score": 0.3404255319148936,
+          "support": 24.0
+        },
+        "accuracy": 0.361,
+        "macro avg": {
+          "precision": 0.3408796570355914,
+          "recall": 0.3656351553681518,
+          "f1-score": 0.3488103773446094,
+          "support": 1000.0
+        },
+        "weighted avg": {
+          "precision": 0.35976368795929414,
+          "recall": 0.361,
+          "f1-score": 0.3571171469665993,
+          "support": 1000.0
+        }
+      }
+    },
+    {
+      "experiment": "exp_c_separate_emoji",
+      "experiment_label": "Experiment C: Text + separate emoji channel",
+      "run_id": "exp_c_separate_emoji__linsvm_balanced_c1",
+      "id": "linsvm_balanced_c1",
+      "family": "Linear SVM",
+      "class_weight": "balanced",
+      "C": 1.0,
+      "max_iter": 3000,
+      "n_features": 18988,
+      "train_time_s": 0.327,
+      "val_inference_time_s": 0.0,
+      "accuracy": 0.347,
+      "precision_macro": 0.3309,
+      "recall_macro": 0.3479,
+      "f1_macro": 0.336,
+      "f1_weighted": 0.3432,
+      "confusion_matrix": [
+        [
+          9,
+          11,
+          1,
+          5,
+          6,
+          4,
+          4,
+          26,
+          6,
+          12,
+          1,
+          1
+        ],
+        [
+          12,
+          35,
+          0,
+          2,
+          1,
+          2,
+          1,
+          12,
+          10,
+          7,
+          1,
+          0
+        ],
+        [
+          1,
+          0,
+          25,
+          3,
+          0,
+          1,
+          5,
+          1,
+          1,
+          1,
+          1,
+          0
+        ],
+        [
+          8,
+          3,
+          6,
+          50,
+          7,
+          9,
+          3,
+          15,
+          8,
+          14,
+          10,
+          0
+        ],
+        [
+          7,
+          2,
+          1,
+          15,
+          19,
+          4,
+          0,
+          2,
+          24,
+          13,
+          2,
+          2
+        ],
+        [
+          6,
+          1,
+          1,
+          9,
+          0,
+          30,
+          1,
+          5,
+          0,
+          6,
+          0,
+          1
+        ],
+        [
+          0,
+          1,
+          4,
+          3,
+          1,
+          0,
+          5,
+          2,
+          1,
+          2,
+          1,
+          0
+        ],
+        [
+          10,
+          20,
+          6,
+          8,
+          3,
+          5,
+          3,
+          46,
+          8,
+          8,
+          2,
+          2
+        ],
+        [
+          7,
+          14,
+          2,
+          7,
+          18,
+          4,
+          0,
+          16,
+          62,
+          16,
+          0,
+          2
+        ],
+        [
+          13,
+          13,
+          4,
+          19,
+          15,
+          7,
+          4,
+          12,
+          19,
+          50,
+          2,
+          4
+        ],
+        [
+          0,
+          0,
+          3,
+          5,
+          1,
+          0,
+          5,
+          5,
+          3,
+          1,
+          9,
+          1
+        ],
+        [
+          1,
+          0,
+          0,
+          3,
+          2,
+          1,
+          0,
+          3,
+          5,
+          1,
+          1,
+          7
+        ]
+      ],
+      "per_class": {
+        "ambiguous": {
+          "precision": 0.12162162162162163,
+          "recall": 0.10465116279069768,
+          "f1-score": 0.1125,
+          "support": 86.0
+        },
+        "amusement": {
+          "precision": 0.35,
+          "recall": 0.42168674698795183,
+          "f1-score": 0.3825136612021858,
+          "support": 83.0
+        },
+        "anger": {
+          "precision": 0.4716981132075472,
+          "recall": 0.6410256410256411,
+          "f1-score": 0.5434782608695652,
+          "support": 39.0
+        },
+        "anxiety": {
+          "precision": 0.3875968992248062,
+          "recall": 0.37593984962406013,
+          "f1-score": 0.3816793893129771,
+          "support": 133.0
+        },
+        "belief": {
+          "precision": 0.2602739726027397,
+          "recall": 0.2087912087912088,
+          "f1-score": 0.23170731707317074,
+          "support": 91.0
+        },
+        "confusion": {
+          "precision": 0.44776119402985076,
+          "recall": 0.5,
+          "f1-score": 0.47244094488188976,
+          "support": 60.0
+        },
+        "depression": {
+          "precision": 0.16129032258064516,
+          "recall": 0.25,
+          "f1-score": 0.19607843137254902,
+          "support": 20.0
+        },
+        "disgust": {
+          "precision": 0.31724137931034485,
+          "recall": 0.38016528925619836,
+          "f1-score": 0.3458646616541353,
+          "support": 121.0
+        },
+        "excitement": {
+          "precision": 0.4217687074829932,
+          "recall": 0.4189189189189189,
+          "f1-score": 0.42033898305084744,
+          "support": 148.0
+        },
+        "optimism": {
+          "precision": 0.3816793893129771,
+          "recall": 0.30864197530864196,
+          "f1-score": 0.3412969283276451,
+          "support": 162.0
+        },
+        "panic": {
+          "precision": 0.3,
+          "recall": 0.2727272727272727,
+          "f1-score": 0.2857142857142857,
+          "support": 33.0
+        },
+        "surprise": {
+          "precision": 0.35,
+          "recall": 0.2916666666666667,
+          "f1-score": 0.3181818181818182,
+          "support": 24.0
+        },
+        "accuracy": 0.347,
+        "macro avg": {
+          "precision": 0.33091096661446046,
+          "recall": 0.34785122767477156,
+          "f1-score": 0.3359828901367558,
+          "support": 1000.0
+        },
+        "weighted avg": {
+          "precision": 0.34417251974444324,
+          "recall": 0.347,
+          "f1-score": 0.34315086701203273,
+          "support": 1000.0
+        }
+      }
+    }
+  ]
+}

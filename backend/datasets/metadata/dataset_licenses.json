@@ -1,0 +1,110 @@
+{
+  "schema_version": "1.0",
+  "updated_at": "2026-12-13T14:35:00Z",
+  "licenses": {
+    "MIT": {
+      "license_name": "MIT License",
+      "license_url": "https://opensource.org/licenses/MIT",
+      "commercial_use_allowed": true,
+      "redistribution_allowed": true,
+      "attribution_required": true,
+      "restrictions_note": "Must retain copyright notice and permission notice."
+    },
+    "CC-BY-3.0": {
+      "license_name": "Creative Commons Attribution 3.0 Unported",
+      "license_url": "https://creativecommons.org/licenses/by/3.0/",
+      "commercial_use_allowed": true,
+      "redistribution_allowed": true,
+      "attribution_required": true,
+      "restrictions_note": "Must give appropriate credit and indicate if changes were made."
+    },
+    "CC-BY-NC-SA-3.0": {
+      "license_name": "Creative Commons Attribution-NonCommercial-ShareAlike 3.0 Unported",
+      "license_url": "https://creativecommons.org/licenses/by-nc-sa/3.0/",
+      "commercial_use_allowed": false,
+      "redistribution_allowed": true,
+      "attribution_required": true,
+      "restrictions_note": "Non-commercial research/academic use only; derivatives must use CC BY-NC-SA 3.0. Commercial license requires contacting Malo & Sinha (Aalto University)."
+    },
+    "CC-BY-NC-SA-4.0": {
+      "license_name": "Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International",
+      "license_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+      "commercial_use_allowed": false,
+      "redistribution_allowed": true,
+      "attribution_required": true,
+      "restrictions_note": "Non-commercial academic/research use only; commercial license available from RAVDESS authors."
+    },
+    "CC-BY-SA-4.0": {
+      "license_name": "Creative Commons Attribution-ShareAlike 4.0 International",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "commercial_use_allowed": true,
+      "redistribution_allowed": true,
+      "attribution_required": true,
+      "restrictions_note": "Requires attribution and ShareAlike under CC BY-SA 4.0."
+    },
+    "CC-BY-SA-4.0-CMU-Research": {
+      "license_name": "CC BY-SA 4.0 / CMU Multimodal SDK Research Terms",
+      "license_url": "https://github.com/CMU-MultiComp-Lab/CMU-MultimodalSDK",
+      "commercial_use_allowed": false,
+      "redistribution_allowed": false,
+      "attribution_required": true,
+      "restrictions_note": "Academic/research use per Zadeh et al. (2018) and CMU Multimodal SDK / YouTube content restrictions; community HF CSV mirrors may lack explicit license metadata."
+    },
+    "ODbL-1.0": {
+      "license_name": "Open Data Commons Open Database License (ODbL) v1.0 & DbCL v1.0",
+      "license_url": "https://opendatacommons.org/licenses/odbl/1-0/",
+      "commercial_use_allowed": true,
+      "redistribution_allowed": true,
+      "attribution_required": true,
+      "restrictions_note": "CREMA-D authors also request filling out their user-tracking Google Form when accessing the dataset."
+    },
+    "WTFPL": {
+      "license_name": "Do What The F*ck You Want To Public License (WTFPL)",
+      "license_url": "http://www.wtfpl.net/",
+      "commercial_use_allowed": true,
+      "redistribution_allowed": true,
+      "attribution_required": false,
+      "restrictions_note": "Declared WTFPL in nyuuzyou/stickers; underlying Telegram sticker artwork copyrights belong to respective sticker pack creators."
+    },
+    "Apache-2.0": {
+      "license_name": "Apache License 2.0",
+      "license_url": "https://www.apache.org/licenses/LICENSE-2.0",
+      "commercial_use_allowed": true,
+      "redistribution_allowed": true,
+      "attribution_required": true,
+      "restrictions_note": "Applies to code repository; underlying meme datasets may carry workshop-specific terms."
+    },
+    "Academic-StockTwits-Yahoo-ToS": {
+      "license_name": "No explicit SPDX license; StockTwits & Yahoo Finance Research Terms",
+      "license_url": "https://github.com/adlnlp/StockEmotions",
+      "commercial_use_allowed": false,
+      "redistribution_allowed": false,
+      "attribution_required": true,
+      "restrictions_note": "Repo README cites compliance with StockTwits and Yahoo Finance ToS for academic research (Lee et al., AAAI 2023 Bridge)."
+    },
+    "Academic-SemEval-Unknown": {
+      "license_name": "Academic Research Benchmark (No SPDX file in TweetEval repo)",
+      "license_url": "https://github.com/cardiffnlp/tweeteval",
+      "commercial_use_allowed": false,
+      "redistribution_allowed": false,
+      "attribution_required": true,
+      "restrictions_note": "Derived from SemEval-2017/2018 Twitter shared tasks; cite Barbieri et al. (EMNLP 2020) and original SemEval task papers; subject to Twitter ToS."
+    },
+    "Academic-Research-Unknown": {
+      "license_name": "Academic Research (License unspecified in upstream repo)",
+      "license_url": "https://github.com/bshmueli/ReactionGIF",
+      "commercial_use_allowed": false,
+      "redistribution_allowed": false,
+      "attribution_required": true,
+      "restrictions_note": "Includes tweet IDs/text under academic citation terms; full tweet hydration requires Twitter/X Developer API compliance."
+    },
+    "NonCommercial-Research-Approval": {
+      "license_name": "Non-Commercial Research Only (Signed Copyright Approval Required)",
+      "license_url": "https://github.com/Logos23333/CSMSA",
+      "commercial_use_allowed": false,
+      "redistribution_allowed": false,
+      "attribution_required": true,
+      "restrictions_note": "Requires signed copyright form emailed to authors and online Google Form approval prior to download."
+    }
+  }
+}

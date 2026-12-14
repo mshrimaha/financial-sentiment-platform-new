@@ -1,0 +1,181 @@
+{
+  "raw_stats": {
+    "ravdess_audio_speech": {
+      "rows": 1440,
+      "actors": 24,
+      "splits": {
+        "train": 1080,
+        "validation": 180,
+        "test": 180
+      },
+      "actors_by_split": {
+        "train": 18,
+        "validation": 3,
+        "test": 3
+      },
+      "emotion_counts": {
+        "calm": 192,
+        "happy": 192,
+        "sad": 192,
+        "angry": 192,
+        "fearful": 192,
+        "disgust": 192,
+        "surprised": 192,
+        "neutral": 96
+      },
+      "sample_rates": {
+        "16000": 1440
+      },
+      "channels": {
+        "1": 1440
+      },
+      "duration_sec": {
+        "min": 2.94,
+        "median": 3.67,
+        "mean": 3.7,
+        "max": 5.27
+      },
+      "silent_recordings": 0,
+      "speaker_cross_split_overlap": 0
+    },
+    "crema_d_audio": {
+      "rows": 7442,
+      "actors": 91,
+      "splits": {
+        "train": 5890,
+        "test": 814,
+        "validation": 738
+      },
+      "actors_by_split": {
+        "train": 72,
+        "validation": 9,
+        "test": 10
+      },
+      "emotion_counts": {
+        "angry": 1271,
+        "disgust": 1271,
+        "fearful": 1271,
+        "happy": 1271,
+        "sad": 1271,
+        "neutral": 1087
+      },
+      "sample_rates": {
+        "16000": 7442
+      },
+      "channels": {
+        "1": 7442
+      },
+      "duration_sec": {
+        "min": 1.27,
+        "median": 2.5,
+        "mean": 2.544,
+        "max": 5.0
+      },
+      "silent_recordings": 1,
+      "speaker_cross_split_overlap": 0
+    }
+  },
+  "missing_wav_files": 0,
+  "silent_exclusions": [
+    {
+      "record_id": "crema_d_787015cb0917aa90",
+      "dataset_id": "crema_d_audio",
+      "split": "train",
+      "actor_id": "crema_1076",
+      "emotion_label": "sad",
+      "audio_path_16k": "datasets/raw/audio/crema_d_audio/extracted/data/AudioWAV/1076_MTI_SAD_XX.wav",
+      "duration_sec": 2.57,
+      "rms": 0.0
+    }
+  ],
+  "tracks": {
+    "combined_6class": {
+      "rows": 8497,
+      "actors": 115,
+      "splits": {
+        "train": 6681,
+        "test": 946,
+        "validation": 870
+      },
+      "by_dataset_and_split": {
+        "ravdess_audio_speech": {
+          "train": 792,
+          "validation": 132,
+          "test": 132
+        },
+        "crema_d_audio": {
+          "train": 5889,
+          "validation": 738,
+          "test": 814
+        }
+      },
+      "common_emotion_counts": {
+        "angry": 1463,
+        "disgust": 1463,
+        "fear": 1463,
+        "happy": 1463,
+        "neutral": 1183,
+        "sad": 1462
+      },
+      "speaker_cross_split_overlap": 0
+    },
+    "ravdess_8class": {
+      "rows": 1440,
+      "actors": 24,
+      "splits": {
+        "train": 1080,
+        "test": 180,
+        "validation": 180
+      },
+      "emotion_counts": {
+        "neutral": 96,
+        "calm": 192,
+        "happy": 192,
+        "sad": 192,
+        "angry": 192,
+        "fearful": 192,
+        "disgust": 192,
+        "surprised": 192
+      },
+      "speaker_cross_split_overlap": 0
+    },
+    "ravdess_6class": {
+      "rows": 1056,
+      "actors": 24,
+      "splits": {
+        "train": 792,
+        "test": 132,
+        "validation": 132
+      },
+      "common_emotion_counts": {
+        "angry": 192,
+        "disgust": 192,
+        "fear": 192,
+        "happy": 192,
+        "neutral": 96,
+        "sad": 192
+      },
+      "speaker_cross_split_overlap": 0
+    },
+    "crema_d_6class": {
+      "rows": 7441,
+      "actors": 91,
+      "splits": {
+        "train": 5889,
+        "test": 814,
+        "validation": 738
+      },
+      "common_emotion_counts": {
+        "angry": 1271,
+        "disgust": 1271,
+        "fear": 1271,
+        "happy": 1271,
+        "neutral": 1087,
+        "sad": 1270
+      },
+      "speaker_cross_split_overlap": 0
+    }
+  },
+  "general_emotion_only": true,
+  "financial_sentiment_ground_truth": false
+}
